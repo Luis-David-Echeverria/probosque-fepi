@@ -46,12 +46,13 @@ Cada clave de evidencia (por ejemplo `PSAH-110`) tiene su cita, su numeral y su 
 
 Para comprobar una clave a mano: buscarla en la hoja Cotejo de la Matriz, abrir el archivo que indica en `4_fuentes_oficiales` e ir a la página.
 
+## Mock-ups
+
+Son capturas del MVP corriendo, con datos de ejemplo. Están en `3_generadores/mockups` y se vuelven a tomar con `node mockups/capturas.js`, con el MVP encendido (`npm run build` y `npm start` en `2_codigo_mvp`). El script usa el Edge instalado y no necesita paquetes.
+
 ## Pendientes
 
-- Mock-ups a partir de las historias de usuario.
-- La calculadora de masa forestal no está en los documentos (no tiene necesidad, servicio ni historia), porque no sale de ninguna fuente oficial.
-- Los tres documentos todavía dicen que el MVP cubre los seis programas; el código implementa tres.
-- Actualizar el Plan del MVP, que todavía dice Django, a Node + React.
-- Completar el MVP: documentos escaneados, Guardabosques, proyecto técnico, Manejo Forestal y catálogo oficial de municipios.
+- Completar el MVP: documentos escaneados (HU-16), Guardabosques (HU-22 y HU-23), proyecto técnico (HU-24), copiar parámetros (HU-26), Manejo Forestal (HU-27) y catálogo oficial de municipios.
+- La calculadora de masa forestal está en el Plan del MVP (sección 1.2) como versión provisional, porque no sale de ningún documento oficial. Falta que el profesor defina su alcance.
 - Rehacer presupuestos, evaluación financiera y presentación con el alcance actual.
-- Poner nombres del equipo en las portadas.
+- Poner nombres del equipo en las portadas y asignar los roles de XP.

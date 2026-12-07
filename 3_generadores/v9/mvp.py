@@ -195,6 +195,10 @@ OBJ = {1: 'Recibir una solicitud completa: convocatoria, catálogo de documentos
        2: 'Controlar el expediente: usuarios, bitácora, bandeja, desechamiento, avisos, consulta pública, digitalización y turno.',
        3: 'Cubrir los casos particulares: refrendos, Guardabosques, proyecto técnico, Manejo Forestal Sustentable y parámetros completos.'}
 MVP = [h for h in HU if h['ent'] == 1]
+# historias de la entrega 1 que todavía no están programadas (README de 2_codigo_mvp)
+PEND_MVP = {'HU-16': 'falta adjuntar los documentos escaneados.', 'HU-22': 'Guardabosques no está implementado.', 'HU-23': 'Guardabosques no está implementado.',
+            'HU-24': 'el proyecto técnico es de Restauración, que no está implementado.', 'HU-26': 'falta copiar los parámetros de un ejercicio al siguiente.', 'HU-27': 'Manejo Forestal Sustentable no está implementado.'}
+assert all(k in {h['id'] for h in MVP} for k in PEND_MVP)
 SERV = servicios(D, HU); SDE = {s['hu']: s for s in SERV}   # un servicio por historia
 def como(h): return f"Como {h['rol']}, quiero {h['quiero']}, para {h['para']}."
 
@@ -212,6 +216,19 @@ add(T([2800, 10880], ['', 'MVP'], [
  [b('Historias de usuario'), f"{len(MVP)} historias, {sum(h['pts'] for h in MVP)} puntos, en tres iteraciones de dos semanas"],
  [b('Qué deja funcionando'), ENT[1][2]],
  [b('Qué no incluye'), 'Dictamen, aprobación, contratos, pagos, seguimiento y cierre. Están en el plan de entregas (sección 5) como entregas 2 a 4.']], zebra=False))
+
+add(H2('1.1 Qué está programado'))
+HECHAS = [h for h in MVP if h['id'] not in PEND_MVP]
+add(P(f"El MVP ya está programado y se puede correr. Las historias consideran los seis programas, y el código implementa tres: PSAHEM, Capturando Carbono y Plantaciones Sustentables. De las {len(MVP)} historias de la entrega, {len(HECHAS)} están programadas y {len(PEND_MVP)} faltan."))
+add(T([2800, 10880], ['', 'Estado al 7 de diciembre de 2026'], [
+ [b('Programas implementados'), 'PSAHEM, Capturando Carbono y Plantaciones Sustentables. Restauración Hidrológico-Forestal, Manejo Forestal Sustentable y Guardabosques están en el catálogo y en las historias, y se programan después.'],
+ [b('Historias programadas'), ', '.join(h['id'] for h in HECHAS)],
+ [b('Historias que faltan'), dict(lines=[dict(t=f"{h['id']} {h['t']}: {PEND_MVP[h['id']]}") for h in MVP if h['id'] in PEND_MVP])],
+ [b('Pruebas automáticas'), '25 pruebas de las reglas de negocio y de aceptación, todas en verde.'],
+ [b('Datos de ejemplo'), 'El catálogo de municipios por Delegación es de ejemplo; falta cargar el oficial.']], zebra=False))
+add(H2('1.2 Calculadora de masa forestal'))
+add(P('El profesor pidió en la revisión una calculadora de masa forestal. No sale de una necesidad del análisis ni de una historia, porque ningún documento oficial la describe; por eso la presentamos aparte y como versión provisional.'))
+add(P('Con los datos de la convocatoria, calcula la cobertura o densidad arbolada del predio, revisa los límites de superficie del concepto y estima el apoyo. Usa los mismos parámetros que el resto del sistema (CONV-033, CONV-034, CONV-035, CONV-050, CONV-052, CONV-053). El resultado es orientativo: la superficie factible la determina el dictamen técnico.'))
 
 # 2 metodología
 add(H1('2. Metodología: Programación Extrema (XP)'))
@@ -314,11 +331,11 @@ add(IMG('v9/dep.png', 820, 'Figura 3. Despliegue.'))
 add(P('Un solo servidor atiende a las nueve Delegaciones, a las áreas centrales y a la parte pública. No hay nada que instalar en las Delegaciones. La base de datos y los archivos se respaldan cada día en otro almacenamiento.'))
 add(H2('3.5 Tecnología'))
 add(T([2800, 4200, 6680], ['Capa', 'Tecnología', 'Por qué'], [
- [b('Aplicación'), 'Python con Django', 'Trae usuarios, permisos, formularios y pantalla de administración, que el MVP necesita (NEC-38). Es software libre.'],
- [b('Pantallas'), 'Plantillas del servidor con HTML y CSS', 'Menos código que una aplicación de una sola página, y las pantallas cargan rápido con conexiones lentas.'],
- [b('Base de datos'), 'PostgreSQL', 'Relacional y libre. En la entrega 2 se le agrega PostGIS para guardar polígonos.'],
+ [b('Aplicación'), 'Node.js con Express', 'Un solo lenguaje, JavaScript, en el servidor y en las pantallas. Es software libre.'],
+ [b('Pantallas'), 'React, compilado con Vite', 'Las pantallas se arman en el navegador y piden los datos al servidor. La aplicación compilada pesa menos de 70 kB comprimida y el navegador la guarda.'],
+ [b('Base de datos'), 'PostgreSQL', 'Relacional y libre. En el MVP corre embebido con PGlite, sin instalar un servidor de base de datos. Para guardar polígonos en la entrega 2 se usaría PostGIS en un servidor PostgreSQL.'],
  [b('Servidor web'), 'Nginx con certificado de Let\'s Encrypt', 'Cifra la comunicación sin costo de licencia.'],
- [b('Pruebas'), 'pytest y pytest-django', 'Pruebas unitarias de las reglas y pruebas de aceptación de las historias.'],
+ [b('Pruebas'), 'El corredor de pruebas de Node.js (node:test)', 'Pruebas unitarias de las reglas y pruebas de aceptación de las historias. Hoy son 25.'],
  [b('Integración continua'), 'GitHub Actions', 'Corre todas las pruebas en cada cambio.'],
  [b('Sistema operativo'), 'Linux', 'Libre, y es donde corren las demás piezas.']]))
 add(H2('3.6 Decisiones de arquitectura'))
@@ -328,7 +345,8 @@ add(T([700, 3200, 3200, 6580], ['ID', 'Decisión', 'Alternativa descartada', 'Po
  [b('DA-3'), 'Reglas de negocio en un componente aparte', 'Reglas dentro de cada pantalla', 'Son las que cambian por ejercicio y se verifican contra la convocatoria; separadas se prueban solas.'],
  [b('DA-4'), 'Archivos escaneados en almacenamiento de archivos', 'Archivos dentro de la base de datos', 'La base queda ligera y los respaldos son más simples.'],
  [b('DA-5'), 'Consulta pública separada y sin datos personales', 'Que la persona entre con usuario y contraseña', 'Cumple con la protección de datos (PSAH-055) y no obliga a crear cuentas.'],
- [b('DA-6'), 'Sin conexión automática con otras instituciones', 'Integrar con la Fiduciaria, CONAFOR o el RAN', 'Los documentos no describen ningún intercambio electrónico con ellas.']]))
+ [b('DA-6'), 'Sin conexión automática con otras instituciones', 'Integrar con la Fiduciaria, CONAFOR o el RAN', 'Los documentos no describen ningún intercambio electrónico con ellas.'],
+ [b('DA-7'), 'Node.js con Express y React', 'Python con Django, que era la propuesta inicial', 'Un solo lenguaje en el servidor y en las pantallas, y el MVP corre con un solo comando, sin instalar base de datos.']]))
 add(H2('3.7 Seguridad y perfiles'))
 add(T([3400, 6880, 3400], ['Perfil', 'Qué puede hacer en el MVP', 'Historias'], [
  [b('Oficina receptora'), 'Registrar, completar, avisar y turnar solicitudes de su Delegación. No ve otras Delegaciones.', ''],
@@ -339,17 +357,23 @@ perf = {'Oficina receptora': 'oficina receptora de la Delegación', 'Instancia e
 for r in blocks[-1]['rows']:
     k = r[0]['t']; rol = perf[k]
     r[2] = ', '.join(h['id'] for h in MVP if (h['rol'] == rol if rol else h['rol'] in (PUB, 'persona solicitante')))
-add(H2('3.8 Pantallas del MVP'))
-add(P('El prototipo que ya tenemos cubre la ventanilla de recepción. Estas son sus pantallas y las historias que adelantan. Lo que todavía no tiene el prototipo es la convocatoria, los refrendos, Guardabosques, el proyecto técnico y los usuarios.'))
-def hid(t): return next(h['id'] for h in HU if h['t'] == t)
-add(T([3400, 6880, 3400], ['Pantalla del prototipo', 'Qué hace', 'Historias'], [
- [b('Solicitudes'), 'Bandeja de la Delegación ordenada por fecha límite.', hid('Bandeja de pendientes')],
- [b('Nueva solicitud'), 'Captura en el orden del formato, con la lista de documentos que cambia según el programa y el tipo de persona.', ', '.join([hid('Capturar la solicitud única'), hid('Lista de documentos que aplica'), hid('Marcar documentos y calcular la fecha límite')])],
- [b('Comprobante'), 'Comprobante con folio, faltantes y fecha límite.', ', '.join([hid('Asignar el folio'), hid('Emitir el acuse o el comprobante')])],
- [b('Consulta por folio'), 'Estado de la solicitud sin datos personales.', hid('Consulta pública por folio')],
- [b('Configuración'), 'Fecha de cierre, días inhábiles y lista de documentos.', ', '.join([hid('Catálogo de documentos por programa y tipo de persona'), hid('Plazos y días inhábiles')])]]))
-add(IMG('proto/p2_nueva.png', 330, 'Figura 4. Prototipo: nueva solicitud.'))
-add(IMG('proto/p3_comprobante.png', 520, 'Figura 5. Prototipo: comprobante.'))
+add(H2('3.8 Mock-ups'))
+add(P('Los mock-ups salen de las historias de usuario. Como el MVP ya está programado, usamos sus pantallas reales, con datos de ejemplo. La tabla dice qué historias se ven en cada pantalla.'))
+def hus(*ns): return ', '.join(f'HU-{n:02d}' for n in ns)
+MOCK = [('m1_convocatoria', 'Convocatoria pública', 'Convocatoria publicada, con programas, conceptos, fechas y los documentos que pide cada caso.', hus(19, 20)),
+        ('m2_nueva', 'Nueva solicitud', 'Captura en el orden del formato FO-PB-501A. La lista de documentos cambia según el programa y el tipo de persona, y solo se reciben predios de la Delegación.', hus(4, 5, 6, 7, 8, 9, 18, 21)),
+        ('m3_bandeja', 'Bandeja de solicitudes', 'Solicitudes de la Delegación, con las pendientes primero y ordenadas por fecha límite.', hus(12, 13)),
+        ('m4_detalle', 'Detalle de la solicitud', 'Folio, documentos entregados, fecha límite, acuse o comprobante para imprimir, avisos a la persona y turno al área central.', hus(7, 9, 14, 17)),
+        ('m5_consulta', 'Consulta por folio', 'Estado de la solicitud sin datos personales.', hus(15)),
+        ('m6_configuracion', 'Configuración', 'Fechas de la convocatoria, plazo, días inhábiles, conceptos y montos.', hus(1, 2, 3, 25)),
+        ('m7_usuarios', 'Usuarios y bitácora', 'Alta de usuarios por perfil y Delegación, y registro de cada cambio.', hus(10, 11)),
+        ('m8_calculadora', 'Calculadora de masa forestal', 'Cobertura arbolada, límites del concepto y apoyo estimado. Versión provisional (sección 1.2).', 'Pedida por el profesor')]
+add(T([3400, 6880, 3400], ['Pantalla', 'Qué hace', 'Historias'], [[b(n), q, h] for _, n, q, h in MOCK]))
+def MOCKIMG(f, cap):
+    iw, ih = Image.open(S + 'mockups/' + f + '.png').size; w = round(min(820, 580 * iw / ih))
+    return dict(type='image', path=S + 'mockups/' + f + '.png', w=w, h=round(w * ih / iw), caption=cap)
+for i, (f, n, q, h) in enumerate(MOCK, 4):
+    add(MOCKIMG(f, f'Figura {i}. Mock-up: {n.lower()}' + (f' ({h}).' if h.startswith('HU') else '.')))
 
 # 4 historias
 add(H1('4. Historias de usuario'))
@@ -373,7 +397,7 @@ add(T([1000, 4600, 1200, 1100, 1300, 1000, 1200, 1300], ['ID', 'Título', 'Neces
 
 # 6 iteraciones del MVP
 add(H1('6. Iteraciones del MVP'))
-TAREAS = {1: ['Preparar el repositorio, la integración continua y el servidor de pruebas.', 'Modelo de datos de convocatoria, requisitos, personas, predios y solicitudes, con sus migraciones.',
+TAREAS = {1: ['Preparar el repositorio, la integración continua y el servidor de pruebas.', 'Modelo de datos de convocatoria, requisitos, personas, predios y solicitudes.',
               'Cargar el catálogo de Delegaciones y municipios.', 'Escribir primero las pruebas de las reglas RN-1, RN-2, RN-4 y RN-5 con los casos de la sección 3.3.',
               'Programar el componente de reglas hasta que pasen las pruebas.', 'Pantallas de convocatoria, catálogo y plazos.', 'Pantalla de captura en el orden del formato y lista de documentos.',
               'Acuse y comprobante imprimibles.', 'Pruebas de aceptación de las historias de la iteración.'],
@@ -400,7 +424,7 @@ add(T([700, 4600, 600, 600, 1200, 5980], ['ID', 'Riesgo', 'P', 'I', 'Nivel', 'Qu
  [b('RM-2'), 'La velocidad real es menor que la estimada', c(3), c(4), dict(t='12 Alto', bold=True, fill='FBE0C3'), 'Se mide desde la iteración 1 y el cliente recorta por prioridad.'],
  [b('RM-3'), 'Una regla se programa con una lectura distinta a la de PROBOSQUE', c(3), c(4), dict(t='12 Alto', bold=True, fill='FBE0C3'), 'Cada regla cita su fuente, y las lecturas nuestras están marcadas (RN-1, RN-5) para confirmarlas.'],
  [b('RM-4'), 'Doble captura: las Delegaciones siguen en papel', c(3), c(3), dict(t='9 Medio', bold=True, fill='FFF2B3'), 'Captura en el orden del formato y comprobante impreso para firma y sello.'],
- [b('RM-5'), 'Fallas de conexión en las Delegaciones', c(2), c(3), dict(t='6 Medio', bold=True, fill='FFF2B3'), 'Pantallas ligeras generadas en el servidor (sección 3.5).']], zebra=False))
+ [b('RM-5'), 'Fallas de conexión en las Delegaciones', c(2), c(3), dict(t='6 Medio', bold=True, fill='FFF2B3'), 'La aplicación web pesa poco y el navegador la guarda (sección 3.5).']], zebra=False))
 add(P('P es probabilidad e I es impacto, del 1 al 5. El nivel es su producto: de 15 a 25 crítico, de 10 a 14 alto y de 5 a 9 medio.'))
 
 # 7 trazabilidad

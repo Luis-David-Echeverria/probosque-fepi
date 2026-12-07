@@ -876,6 +876,18 @@
 "resultado": "Textual"
 },
 {
+"clave": "CONV-033",
+"documento": "Convocatoria 2026",
+"archivo": "e0994fb5-Convocatoria2026.pdf",
+"numeral": "Base TERCERA, PSAHEM, Cuenca alta (Prioridad 1)",
+"gaceta": 14,
+"pdf": 4,
+"afirmamos": "PSAHEM Cuenca alta (Prioridad 1), Zonas de Recarga Hídrica de las Cuencas del Estado de México (ZRHCEM): cobertura arbolada de 50 a 100% en bosque templado y de 40 a 100% en bosque tropical caducifolio y vegetación de zonas semiáridas; superficie mínima 20 ha.",
+"texto": "Cuenca alta tropical 40 al 100 con Ambientales cobertura mayor o igual 20 con (Prioridad 1).",
+"nota": "Dato de una tabla. Al extraer el texto del PDF las columnas se mezclan, así que se comprobó viendo la página: el dato coincide con la tabla.",
+"resultado": "Por lectura"
+},
+{
 "clave": "CONV-034",
 "documento": "Convocatoria 2026",
 "archivo": "e0994fb5-Convocatoria2026.pdf",
@@ -884,6 +896,18 @@
 "pdf": 4,
 "afirmamos": "PSAHEM Cuenca alta (Prioridad 1): monto de $3,500.00 por hectárea y superficie máxima de 400 ha.",
 "texto": "México, con cobertura Bosque 50 al 100 400 y mayor o igual al 50%; y $3,500.00 y templado exclusivamente",
+"nota": "Dato de una tabla. Al extraer el texto del PDF las columnas se mezclan, así que se comprobó viendo la página: el dato coincide con la tabla.",
+"resultado": "Por lectura"
+},
+{
+"clave": "CONV-035",
+"documento": "Convocatoria 2026",
+"archivo": "e0994fb5-Convocatoria2026.pdf",
+"numeral": "Base TERCERA, PSAHEM, Cuenca alta (Prioridad 1)",
+"gaceta": 14,
+"pdf": 4,
+"afirmamos": "PSAHEM Cuenca alta (Prioridad 1), exclusivamente predios con certificación FSC: $3,600.00 por hectárea y superficie máxima de hasta 450 ha.",
+"texto": "(Prioridad 1). caducifolio certificación Hidrológicos del al 40%. certificación Vegetación FSC, hasta Estado de FSC $3,600.00 Los criterios técnicos de zonas 40 al 100 450",
 "nota": "Dato de una tabla. Al extraer el texto del PDF las columnas se mezclan, así que se comprobó viendo la página: el dato coincide con la tabla.",
 "resultado": "Por lectura"
 },
@@ -948,6 +972,18 @@
 "resultado": "Por lectura"
 },
 {
+"clave": "CONV-050",
+"documento": "Convocatoria 2026",
+"archivo": "e0994fb5-Convocatoria2026.pdf",
+"numeral": "Base TERCERA, Capturando Carbono (condición)",
+"gaceta": 16,
+"pdf": 6,
+"afirmamos": "Capturando Carbono: superficie mínima de una (1) hectárea y máxima de 200 hectáreas.",
+"texto": "navideñas y reforestaciones, en una superficie mínima de una (1) hectárea y máxima de (200) hectáreas.",
+"nota": "",
+"resultado": "Textual"
+},
+{
 "clave": "CONV-051",
 "documento": "Convocatoria 2026",
 "archivo": "e0994fb5-Convocatoria2026.pdf",
@@ -968,6 +1004,18 @@
 "pdf": 6,
 "afirmamos": "Plantación Forestal Comercial maderable y no maderable: $10,000.00 por hectárea; condición: establecimiento de la plantación y verificación del cumplimiento de las actividades en la superficie asignada.",
 "texto": "Plantación Forestal Comercial maderable y no maderable. Establecimiento de la plantación y verificación del $10,000.00 por hectárea. cumplimiento de las actividades en la superficie asignada.",
+"nota": "Dato de una tabla. Al extraer el texto del PDF las columnas se mezclan, así que se comprobó viendo la página: el dato coincide con la tabla.",
+"resultado": "Por lectura"
+},
+{
+"clave": "CONV-053",
+"documento": "Convocatoria 2026",
+"archivo": "e0994fb5-Convocatoria2026.pdf",
+"numeral": "Base TERCERA, Plantaciones Sustentables, Plantación Forestal Comercial",
+"gaceta": 16,
+"pdf": 6,
+"afirmamos": "Plantación Forestal Comercial: superficie mínima de 1 hectárea y máxima de 150 hectáreas.",
+"texto": "La superficie mínima es de 1 hectárea y la IV. máxima de 150 Plantaciones hectáreas.",
 "nota": "Dato de una tabla. Al extraer el texto del PDF las columnas se mezclan, así que se comprobó viendo la página: el dato coincide con la tabla.",
 "resultado": "Por lectura"
 },

@@ -65,7 +65,7 @@ m = json.load(open(S + 'v9/model_mvp.json', encoding='utf-8')); B = m['blocks']
 MVP = [h for h in HU if h['ent'] == 1]
 m['cover'] = dict(eyebrow=EYE, title='Plan del MVP', subtitle='Sistema de gestión de apoyos forestales de PROBOSQUE, con Programación Extrema (XP)', doc='Documento 3 de 3', series=SERIE, current=2, meta=META,
                   stats=[[str(len(MVP)), 'historias del MVP'], [str(sum(h['pts'] for h in MVP)), 'puntos del MVP'], [str(len({h['it'] for h in MVP})), 'iteraciones del MVP'], [str(len(HU)), 'historias en total'], [str(len({h['it'] for h in HU})), 'iteraciones en total']])
-after_h1(B, '1. Propósito', call('En una frase', 'El MVP es la ventanilla completa para los seis programas: convocatoria, captura de la solicitud, control de documentos y plazos, folio, comprobante y consulta por folio.'))
+after_h1(B, '1. Propósito', call('En una frase', 'El MVP es la ventanilla de recepción: convocatoria, captura de la solicitud, control de documentos y plazos, folio, comprobante y consulta por folio. Las historias consideran los seis programas y el código ya implementa tres.'))
 after_h1(B, '2. Metodología', call('Por qué XP', items=['El equipo es chico y el tiempo es corto.', 'Las historias con sus pruebas de aceptación sustituyen a una especificación de requerimientos aparte.',
        'Lo que más cambia son las reglas de cada ejercicio, y XP lo maneja con entregas pequeñas y pruebas automáticas.', 'Los entregables que pide el curso (historias, backlog, sprints) están en este plan con su equivalente en XP.']))
 after_h1(B, '3. Arquitectura', call(LP, 'Un monolito modular: una sola aplicación web y una sola base de datos para los seis programas, con un componente aparte para las reglas que cambian cada ejercicio.'))
