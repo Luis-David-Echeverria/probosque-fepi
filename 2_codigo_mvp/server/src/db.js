@@ -1,0 +1,77 @@
+// Base de datos: PostgreSQL embebido (PGlite). No hay que instalar nada; los datos quedan en server/datos.
+// El SQL es PostgreSQL estándar, así que en producción se cambia por un servidor PostgreSQL sin tocar las consultas.
+import { PGlite } from '@electric-sql/pglite';
+import { randomBytes, scryptSync } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import * as S from './semilla.js';
+
+const ESQUEMA = `
+create table if not exists delegaciones (clave text primary key, nombre text not null);
+create table if not exists municipios (id serial primary key, nombre text not null unique, delegacion text not null references delegaciones);
+create table if not exists programas (clave text primary key, nombre text not null, formato text not null, en_mvp boolean not null);
+create table if not exists convocatorias (id serial primary key, ejercicio int not null unique, nombre text not null, inicio text not null,
+  cierre text not null, plazo_dias int not null, estado text not null default 'borrador');
+create table if not exists dias_inhabiles (id serial primary key, convocatoria_id int not null references convocatorias, fecha text not null, motivo text);
+create table if not exists conceptos (id serial primary key, convocatoria_id int not null references convocatorias, clave text not null,
+  programa text not null references programas, nombre text not null, monto double precision, sup_min double precision, sup_max double precision,
+  refrendo boolean not null default false, abierto boolean not null default true, params jsonb not null default '{}');
+create table if not exists requisitos (id serial primary key, convocatoria_id int not null references convocatorias, numero int not null,
+  descripcion text not null, regla jsonb not null);
+create table if not exists personas (id serial primary key, tipo text not null, nombre text not null, curp text, creada text not null);
+create table if not exists predios (id serial primary key, nombre text not null, municipio_id int not null references municipios, localidad text,
+  certificado boolean not null default false);
+create table if not exists usuarios (id serial primary key, usuario text not null unique, nombre text not null, perfil text not null,
+  delegacion text references delegaciones, sal text not null, hash text not null, activo boolean not null default true);
+create table if not exists sesiones (token text primary key, usuario_id int not null references usuarios, creada text not null);
+create table if not exists solicitudes (id serial primary key, folio text not null unique, convocatoria_id int not null references convocatorias,
+  delegacion text not null references delegaciones, persona_id int not null references personas, predio_id int not null references predios,
+  representante boolean not null default false, fecha_recepcion text not null, fecha_limite text not null, refrendo_folio text,
+  doc_legal_vigente boolean not null default false, turnada_en text, creada_por int references usuarios);
+create table if not exists solicitud_conceptos (solicitud_id int not null references solicitudes, concepto_id int not null references conceptos,
+  superficie double precision not null, primary key (solicitud_id, concepto_id));
+create table if not exists documentos (id serial primary key, solicitud_id int not null references solicitudes, requisito_id int not null references requisitos,
+  entregado boolean not null default false, observacion text);
+create table if not exists avisos (id serial primary key, solicitud_id int not null references solicitudes, fecha text not null, medio text not null,
+  texto text not null, usuario_id int references usuarios);
+create table if not exists bitacora (id serial primary key, fecha text not null, usuario_id int references usuarios, accion text not null,
+  entidad text not null, entidad_id text, detalle text);
+create table if not exists ajustes (clave text primary key, valor text);
+`;
+
+export function hashClave(clave, sal = randomBytes(16).toString('hex')) {
+  return { sal, hash: scryptSync(clave, sal, 32).toString('hex') };
+}
+
+export async function abrir(dir) {
+  const carpeta = dir === undefined ? path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'datos') : dir;
+  const db = carpeta ? new PGlite(carpeta) : new PGlite(); // sin carpeta: en memoria (pruebas)
+  await db.exec(ESQUEMA);
+  const { rows } = await db.query('select count(*)::int as n from delegaciones');
+  if (rows[0].n === 0) await sembrar(db);
+  return db;
+}
+
+async function sembrar(db) {
+  await db.transaction(async (tx) => {
+    for (const [c, n] of S.DELEGACIONES) await tx.query('insert into delegaciones values ($1,$2)', [c, n]);
+    for (const [n, d] of S.MUNICIPIOS) await tx.query('insert into municipios (nombre, delegacion) values ($1,$2)', [n, d]);
+    for (const p of S.PROGRAMAS) await tx.query('insert into programas values ($1,$2,$3,$4)', p);
+    const c = S.CONVOCATORIA_2026;
+    const { rows } = await tx.query(`insert into convocatorias (ejercicio, nombre, inicio, cierre, plazo_dias, estado) values ($1,$2,$3,$4,$5,'publicada') returning id`,
+      [c.ejercicio, c.nombre, c.inicio, c.cierre, c.plazo_dias]);
+    const id = rows[0].id;
+    for (const [f, m] of c.inhabiles) await tx.query('insert into dias_inhabiles (convocatoria_id, fecha, motivo) values ($1,$2,$3)', [id, f, m]);
+    for (const k of S.CONCEPTOS_2026)
+      await tx.query('insert into conceptos (convocatoria_id, clave, programa, nombre, monto, sup_min, sup_max, refrendo, params) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
+        [id, k.clave, k.programa, k.nombre, k.monto, k.sup_min, k.sup_max, k.refrendo, JSON.stringify(k.params)]);
+    for (const r of S.REQUISITOS_2026)
+      await tx.query('insert into requisitos (convocatoria_id, numero, descripcion, regla) values ($1,$2,$3,$4)', [id, r.numero, r.descripcion, JSON.stringify(r.regla)]);
+    for (const [u, n, p, d] of S.USUARIOS) {
+      const { sal, hash } = hashClave(S.CLAVE_DEMO);
+      await tx.query('insert into usuarios (usuario, nombre, perfil, delegacion, sal, hash) values ($1,$2,$3,$4,$5,$6)', [u, n, p, d, sal, hash]);
+    }
+    // La convocatoria 2026 ya cerró. Para poder demostrar el sistema se simula la fecha de hoy; se cambia o se quita en Configuración.
+    await tx.query(`insert into ajustes values ('fecha_simulada', '2026-03-10')`);
+  });
+}

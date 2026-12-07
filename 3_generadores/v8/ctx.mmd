@@ -1,0 +1,26 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Arial','fontSize':'16px','primaryColor':'#EEF4F0','primaryBorderColor':'#1F4D3A','primaryTextColor':'#1b2a22','lineColor':'#1F4D3A','clusterBkg':'#ffffff','clusterBorder':'#B9CBBE'}}}%%
+flowchart LR
+  subgraph EXT["Personas externas"]
+    SOL["Persona solicitante<br/>o beneficiaria"]
+    GUA["Guardabosque"]
+    PUB["Público en general"]
+  end
+  SIS(["Sistema de gestión<br/>de apoyos forestales"])
+  subgraph PB["Áreas de PROBOSQUE"]
+    DEL["Delegaciones Regionales<br/>Forestales"]
+    ARE["Áreas responsables<br/>e instancia ejecutora"]
+    JUR["Unidad Jurídica"]
+    ADM["Dirección de<br/>Administración"]
+    COM["Comités de<br/>los programas"]
+  end
+  OTR["Otras instituciones<br/>(Fiduciaria, CONAFOR, RAN,<br/>SEMARNAT)"]
+  SOL -- "solicitud, documentos,<br/>comprobación" --> SIS
+  GUA -- "reportes mensuales" --> SIS
+  SIS -- "convocatoria, estado,<br/>resultados" --> PUB
+  SIS -- "avisos y comprobantes" --> SOL
+  DEL <--> SIS
+  ARE <--> SIS
+  JUR <--> SIS
+  ADM <--> SIS
+  COM <--> SIS
+  SIS -. "sin conexión automática:<br/>solo se registra lo que resuelven" .- OTR

@@ -1,0 +1,15 @@
+{
+  "name": "probosque-mvp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MVP del sistema de gestión de apoyos forestales de PROBOSQUE: convocatorias (M1) y solicitudes (M2)",
+  "scripts": {
+    "instalar": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n api,web -c green,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "test": "npm test --prefix server",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "reiniciar-datos": "npm run reiniciar --prefix server"
+  },
+  "devDependencies": { "concurrently": "^9.1.0" }
+}

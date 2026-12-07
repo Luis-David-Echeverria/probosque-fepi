@@ -1,0 +1,67 @@
+[
+ {
+  "prueba": "Plazo de cinco días hábiles",
+  "ok": true,
+  "detalle": "2026-03-10, 2026-03-27, 2026-03-18"
+ },
+ {
+  "prueba": "Estados de los ejemplos",
+  "ok": true,
+  "detalle": "PB2601001:vencida PB2601002:pendiente PB2601003:completa PB2601004:pendiente PB2601005:completa"
+ },
+ {
+  "prueba": "Lista de documentos para núcleo agrario con PSAHEM",
+  "ok": true,
+  "detalle": "6 documentos (1 a 6)"
+ },
+ {
+  "prueba": "Lista de documentos para persona física",
+  "ok": true,
+  "detalle": "4 documentos (1 a 4)"
+ },
+ {
+  "prueba": "El proyecto técnico aparece solo con Restauración Forestal Integral",
+  "ok": true,
+  "detalle": "documento 9"
+ },
+ {
+  "prueba": "Folio con el patrón PB + año + delegación + consecutivo",
+  "ok": true,
+  "detalle": "PB2601006"
+ },
+ {
+  "prueba": "Comprobante con faltante y fecha límite",
+  "ok": true,
+  "detalle": "falta el documento 6; límite 20/03/2026"
+ },
+ {
+  "prueba": "Consulta por folio sin datos personales",
+  "ok": true,
+  "detalle": "muestra estado, faltante y fecha"
+ },
+ {
+  "prueba": "Folio inexistente",
+  "ok": true,
+  "detalle": "mensaje de error"
+ },
+ {
+  "prueba": "No recibe predios de otra Delegación",
+  "ok": true,
+  "detalle": "Este predio le toca a la Delegación Texcoco. No se puede recibir aquí."
+ },
+ {
+  "prueba": "Cambiar el cierre recalcula los plazos",
+  "ok": true,
+  "detalle": "PB2601004 pasa de 19/03 a 2026-03-18"
+ },
+ {
+  "prueba": "Sin errores de consola",
+  "ok": true,
+  "detalle": "ninguno del prototipo (solo la tipografía en línea, que el entorno de prueba no descarga)"
+ },
+ {
+  "prueba": "Sin desbordamiento a 400 px",
+  "ok": true,
+  "detalle": "exceso 0 px"
+ }
+]

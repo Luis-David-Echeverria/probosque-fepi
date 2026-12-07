@@ -1,0 +1,2059 @@
+{
+"PROB": [
+[
+"P-01",
+"NG-01",
+"La misma persona y el mismo predio se vuelven a capturar en cada programa y en cada año. La Solicitud Única sirve para varios programas y pide a mano los folios de refrendo de 2023 a 2025. En 2026, 134 de 964 folios beneficiarios aparecen en más de un programa.",
+"Persona solicitante; Delegación Regional Forestal; área responsable del programa",
+"Un registro único de personas, predios y solicitudes, con un folio que siga a la persona entre programas y años."
+],
+[
+"P-02",
+"NG-02",
+"Los requisitos se revisan a mano contra la lista del formato y solo hay cinco días hábiles para completar lo que falte; si no, la solicitud se desecha. En PSAHEM 2026, 79 de las 143 solicitudes no factibles se rechazaron por incumplir requisitos.",
+"Persona solicitante; Delegación Regional Forestal; área responsable; Unidad Jurídica",
+"Un expediente por solicitud con la lista de requisitos que le toca según el programa y el control del plazo para completar documentos."
+],
+[
+"P-03",
+"NG-03",
+"El dictamen técnico depende de la ubicación exacta del predio, y esa información llega de formas distintas: croquis con una coordenada en PSAHEM, shapefile en Manejo Forestal y en Restauración Forestal Integral, y levantamiento en campo en todos.",
+"Delegación Regional Forestal; área responsable del programa; persona solicitante",
+"Información geográfica de cada predio en un solo lugar (polígono, coordenadas y capas de referencia), disponible para dictaminar y verificar."
+],
+[
+"P-04",
+"NG-04",
+"Cada programa califica con su propia tabla de puntos y sus criterios de desempate, y el puntaje decide quién recibe el apoyo cuando no alcanza el presupuesto. Además hay que revisar contra el listado de incumplidos y contra otros apoyos que hacen inelegible a la persona.",
+"Área responsable del programa; Unidad Jurídica; persona solicitante",
+"Un medio para dictaminar técnica y jurídicamente con criterios y puntajes uniformes, y para revisar inelegibilidades."
+],
+[
+"P-05",
+"NG-05",
+"Cada programa tiene un comité que aprueba las listas de beneficiarios, de espera y de no procedentes. Las reglas piden convocatoria con anticipación, quórum y acta firmada, y cada acuerdo afecta a solicitudes concretas.",
+"Comité del programa; área responsable del programa",
+"Un medio para convocar y documentar las sesiones (quórum, votos, acuerdos y actas) y ligar cada acuerdo con sus solicitudes."
+],
+[
+"P-06",
+"NG-06",
+"Hay más solicitudes factibles que presupuesto. En PSAHEM 2026 quedaron 321 solicitudes factibles sin recurso. Lo que se libera por desistimientos o cancelaciones se reasigna desde la lista de espera con acuerdo del comité.",
+"Comité del programa; área responsable del programa; persona solicitante",
+"Un control del presupuesto por programa que asigne hasta donde alcance, administre la lista de espera y registre las reasignaciones."
+],
+[
+"P-07",
+"NG-07",
+"El contrato de adhesión pasa por tres áreas: lo elabora el área responsable, lo valida la Unidad Jurídica y la Delegación recaba la firma. No firmar en diez días hábiles es causa de baja.",
+"Persona beneficiaria; Delegación Regional Forestal; área responsable; Unidad Jurídica",
+"Un medio para generar los contratos con los datos ya aprobados y controlar que se firmen dentro del plazo."
+],
+[
+"P-08",
+"NG-08",
+"Cada programa paga distinto: 70 y 30 por ciento, 50 y 50, pago único hasta 5 hectáreas o varias ministraciones. PSAHEM paga con cheque a través de una fiduciaria y el cheque vencido cancela el apoyo. La solicitud de pago pasa por la Delegación, el área responsable y la Dirección de Administración.",
+"Persona beneficiaria; Delegación Regional Forestal; área responsable; Dirección de Administración; Fiduciaria",
+"Un control de pagos que programe las ministraciones de cada apoyo, registre su trámite y su entrega, y diga qué falta pagar y por qué."
+],
+[
+"P-09",
+"NG-09",
+"Lo que cada persona beneficiaria se compromete a hacer se registra en formatos distintos según el programa, y el pago final depende de un entregable distinto en cada uno: informe final, bitácora o solicitud de auditoría. Las fechas límite también cambian.",
+"Persona beneficiaria; Delegación Regional Forestal; área responsable del programa",
+"Un seguimiento de los compromisos de cada persona beneficiaria y de los entregables que presenta."
+],
+[
+"P-10",
+"NG-10",
+"Las Delegaciones deben visitar todos los predios beneficiados y la segunda ministración depende de la minuta o del documento de verificación firmado, con plazos de entrega distintos por programa.",
+"Delegación Regional Forestal; persona beneficiaria; área responsable del programa",
+"Una forma de registrar en campo cada visita de verificación con su evidencia (minuta firmada, superficie, sobrevivencia, fotos y ubicación)."
+],
+[
+"P-11",
+"NG-11",
+"Las reglas prevén suspensión, cancelación, baja y reintegro, y la inclusión en un listado de incumplidos que hace inelegible a la persona. Ese listado tiene 310 registros de 2014 a 2025 con varios formatos de folio.",
+"Comité del programa; Unidad Jurídica; Dirección de Administración; persona beneficiaria",
+"Un control de incumplimientos que lleve cada caso hasta su cierre y mantenga un solo listado de incumplidos."
+],
+[
+"P-12",
+"NG-12",
+"El padrón de beneficiarios y los listados de resultados se arman por separado. En los listados publicados de 2026 encontramos un subtotal mal sumado, un conteo erróneo y folios fuera del patrón.",
+"Área responsable del programa; comité del programa; persona solicitante",
+"Un padrón y unos listados de resultados que salgan de los mismos datos, con totales calculados y versión pública."
+],
+[
+"P-13",
+"NG-13",
+"La solicitud solo se recibe en persona en la Delegación, y los avisos se hacen por teléfono, medios electrónicos, visita domiciliaria o «por cualquier medio». Varios plazos corren desde la notificación, así que importa poder probar cuándo se avisó.",
+"Persona solicitante; persona beneficiaria; Delegación Regional Forestal",
+"Un canal para avisar el estado del trámite (faltantes, visita, resultado, cita a firma y pagos) y dejar constancia del aviso."
+],
+[
+"P-14",
+"NG-14",
+"Las quejas y denuncias pueden entrar por cinco canales distintos, y el comité debe recibirlas, analizarlas y turnarlas al Órgano Interno de Control.",
+"Persona solicitante; comité del programa; Órgano Interno de Control",
+"Un registro de quejas y denuncias que reciba por cualquier canal, las turne y permita darles seguimiento."
+],
+[
+"P-15",
+"NG-15",
+"En el trámite se manejan CURP, identificaciones, cuentas bancarias y la ubicación de los predios. Las reglas someten esos datos a la ley estatal de protección de datos personales y clasifican la información de personas vulnerables ante ilícitos.",
+"Persona solicitante; Delegación Regional Forestal; área responsable; Dirección de Administración",
+"Protección de los datos personales, con acceso según el área y la Delegación de cada persona usuaria."
+],
+[
+"P-16",
+"NG-16",
+"La instancia ejecutora presenta un informe anual al comité y varias instancias auditan los programas. Ninguna de las seis reglas tiene una sección de indicadores.",
+"Instancia ejecutora; comité del programa; Órgano Interno de Control; UIPPE",
+"Informes de resultados por programa y la evidencia que piden las auditorías, sacados de los mismos registros."
+],
+[
+"P-17",
+"NG-17",
+"La planta se entrega con un vale que vence (30 días en Plantaciones, 15 días hábiles en Restauración). Si la planta no se establece, la persona debe reintegrar su valor.",
+"Persona beneficiaria; viveros de PROBOSQUE; Delegación Regional Forestal",
+"Un control de la planta entregada como apoyo: vale, vivero, especie, cantidad, plazo de recolección y planta establecida."
+],
+[
+"P-18",
+"NG-18",
+"El pago del guardabosque depende de un reporte mensual que entrega en la Delegación, con fotos georreferenciadas en zonas estratégicas. No presentar tres reportes en el ejercicio es causa de cancelación o baja.",
+"Guardabosque; Delegación Regional Forestal; Dirección de Protección Forestal",
+"Una bitácora de campo para registrar recorridos e incidentes y armar con ella los reportes."
+],
+[
+"P-19",
+"NG-19",
+"En varios apoyos participa un prestador de servicios técnicos que la persona beneficiaria elige y que es corresponsable. En la certificación FSC participan además una certificadora y un administrador de recursos.",
+"Persona beneficiaria; prestador de servicios técnicos; área responsable del programa",
+"Un registro de los prestadores y certificadoras que participan en cada apoyo, con su acreditación vigente."
+],
+[
+"P-20",
+"NG-21",
+"Las reglas se modifican cada ejercicio: cambian conceptos, modalidades, montos, superficies, porcentajes, plazos, requisitos y puntajes. La Convocatoria 2026 tiene 28 combinaciones de concepto, modalidad o zona con monto o condición propia.",
+"Comité del programa; área responsable del programa; Unidad de Tecnologías de la Información",
+"Poder ajustar cada año las reglas de cada programa sin rehacer lo demás."
+]
+],
+"PEV": {
+"P-01": [
+"FORM-001",
+"FORM-002",
+"FORM-012",
+"FORM-016",
+"PSAH-068",
+"PLAN-050",
+"REST-045",
+"PEGR-006",
+"CONV-086",
+"LST-020",
+"LST-021",
+"CC-147"
+],
+"P-02": [
+"CONV-077",
+"CONV-083",
+"CONV-085",
+"CONV-087",
+"FORM-009",
+"FORM-015",
+"MFS-116",
+"PSAH-144",
+"REST-108",
+"PEGR-108",
+"PLAN-051",
+"MFS-047",
+"LST-003",
+"MGO-175",
+"MGO-173",
+"CC-051",
+"CC-071",
+"CC-072"
+],
+"P-03": [
+"PSAH-009",
+"PSAH-014",
+"PSAH-015",
+"PSAH-017",
+"PSAH-062",
+"PSAH-081",
+"PSAH-101",
+"PLAN-006",
+"PLAN-080",
+"REST-056",
+"REST-070",
+"MFS-043",
+"MFS-052",
+"FORM-018",
+"PTRFI-021",
+"PTRFI-028",
+"PTRFI-031",
+"MGO-086",
+"CC-012",
+"CC-061",
+"CC-092"
+],
+"P-04": [
+"PSAH-032",
+"PSAH-036",
+"PSAH-037",
+"PSAH-038",
+"PSAH-043",
+"PSAH-169",
+"PSAH-170",
+"PLAN-063",
+"PLAN-069",
+"REST-030",
+"REST-103",
+"MFS-054",
+"MFS-057",
+"MFS-060",
+"PEGR-030",
+"PEGR-088",
+"FORM-007",
+"CC-076",
+"CC-078",
+"CC-142",
+"CC-143"
+],
+"P-05": [
+"MFS-107",
+"MFS-108",
+"MFS-109",
+"MFS-110",
+"PLAN-109",
+"PLAN-110",
+"PLAN-112",
+"PEGR-096",
+"PEGR-097",
+"PEGR-098",
+"PSAH-135",
+"PSAH-149",
+"REST-098",
+"CONV-128",
+"CC-121",
+"CC-134"
+],
+"P-06": [
+"PSAH-021",
+"PSAH-091",
+"PSAH-127",
+"CONV-093",
+"CONV-126",
+"CONV-127",
+"CONV-130",
+"PEGR-081",
+"PEGR-138",
+"MFS-089",
+"PLAN-096",
+"REST-084",
+"LST-002",
+"LST-011",
+"LST-014",
+"CC-039",
+"CC-117",
+"CC-159"
+],
+"P-07": [
+"MFS-120",
+"MFS-121",
+"MFS-085",
+"PSAH-152",
+"PSAH-154",
+"PSAH-120",
+"REST-113",
+"REST-114",
+"REST-077",
+"PLAN-089",
+"PLAN-120",
+"PEGR-112",
+"CONV-097",
+"CONV-108",
+"CC-152",
+"CC-153",
+"CC-105"
+],
+"P-08": [
+"CONV-099",
+"CONV-100",
+"CONV-110",
+"CONV-111",
+"CONV-119",
+"CONV-120",
+"CONV-121",
+"CONV-122",
+"REST-012",
+"REST-019",
+"PLAN-011",
+"PLAN-020",
+"PSAH-022",
+"PSAH-023",
+"PSAH-110",
+"PSAH-121",
+"PSAH-159",
+"PSAH-160",
+"MFS-007",
+"MFS-040",
+"MFS-041",
+"MFS-113",
+"MFS-122",
+"PLAN-056",
+"PLAN-058",
+"PLAN-121",
+"REST-050",
+"REST-115",
+"PEGR-010",
+"PEGR-011",
+"PEGR-115",
+"LST-001",
+"MGO-167",
+"MGO-181",
+"CC-014",
+"CC-018",
+"CC-020",
+"CC-066",
+"CC-068",
+"CC-154",
+"CC-155"
+],
+"P-09": [
+"PSAH-083",
+"PSAH-084",
+"PSAH-085",
+"PSAH-104",
+"PSAH-111",
+"MFS-076",
+"MFS-077",
+"MFS-078",
+"CONV-120",
+"CONV-122",
+"REST-122",
+"PLAN-032",
+"PLAN-033",
+"REST-041",
+"REST-121",
+"REST-123",
+"PEGR-059",
+"CONV-101",
+"CC-019",
+"CC-033",
+"CC-035",
+"CC-036"
+],
+"P-10": [
+"PSAH-024",
+"PSAH-005",
+"PSAH-164",
+"PSAH-165",
+"PLAN-034",
+"PLAN-035",
+"PLAN-123",
+"PLAN-124",
+"PLAN-025",
+"REST-003",
+"REST-024",
+"REST-117",
+"REST-124",
+"REST-126",
+"CONV-044",
+"CONV-047",
+"CONV-056",
+"MFS-075",
+"CC-007",
+"CC-022",
+"CC-037",
+"CC-088",
+"CC-097"
+],
+"P-11": [
+"PSAH-116",
+"PSAH-117",
+"PSAH-124",
+"PSAH-129",
+"MFS-081",
+"MFS-083",
+"MFS-086",
+"PLAN-087",
+"PLAN-090",
+"PLAN-093",
+"REST-074",
+"REST-079",
+"REST-082",
+"PEGR-068",
+"PEGR-075",
+"PEGR-076",
+"LST-018",
+"LST-019",
+"CC-103",
+"CC-104",
+"CC-113",
+"CC-116"
+],
+"P-12": [
+"PSAH-096",
+"MFS-069",
+"PLAN-073",
+"REST-062",
+"PEGR-045",
+"PEGR-099",
+"CONV-124",
+"CONV-125",
+"PSAH-151",
+"MFS-111",
+"PLAN-113",
+"PSAH-167",
+"LST-005",
+"LST-007",
+"LST-017",
+"CC-085",
+"CC-138",
+"CC-157"
+],
+"P-13": [
+"CONV-076",
+"CONV-078",
+"CONV-109",
+"FORM-008",
+"FORM-013",
+"PSAH-097",
+"PSAH-150",
+"PSAH-161",
+"PLAN-120",
+"PEGR-104",
+"PEGR-029",
+"REST-077",
+"CC-105",
+"CC-086",
+"MFS-085"
+],
+"P-14": [
+"CONV-132",
+"CONV-134",
+"CONV-139",
+"CONV-144",
+"PSAH-183",
+"PSAH-185",
+"MFS-136",
+"MFS-137",
+"PLAN-138",
+"PLAN-141",
+"REST-138",
+"REST-139",
+"CC-171",
+"CC-173",
+"CC-178"
+],
+"P-15": [
+"PSAH-055",
+"PSAH-098",
+"PSAH-176",
+"MFS-037",
+"MFS-130",
+"PLAN-043",
+"PLAN-131",
+"REST-038",
+"REST-131",
+"PEGR-125",
+"CONV-003",
+"MFS-040",
+"MGO-031",
+"CC-054",
+"CC-087",
+"CC-164"
+],
+"P-16": [
+"MFS-132",
+"MFS-134",
+"MFS-135",
+"PLAN-133",
+"PLAN-135",
+"PLAN-136",
+"REST-134",
+"REST-137",
+"PSAH-180",
+"PSAH-181",
+"PSAH-182",
+"PEGR-127",
+"PEGR-129",
+"MFS-133",
+"PSAH-112",
+"MGO-043",
+"MGO-047",
+"LST-025",
+"CC-167",
+"CC-169",
+"CC-170"
+],
+"P-17": [
+"PLAN-007",
+"PLAN-077",
+"PLAN-078",
+"PLAN-079",
+"PLAN-092",
+"PLAN-093",
+"REST-006",
+"REST-063",
+"REST-067",
+"REST-068",
+"REST-112",
+"REST-083",
+"PTRFI-049",
+"PTRFI-051"
+],
+"P-18": [
+"PEGR-055",
+"PEGR-056",
+"PEGR-058",
+"PEGR-060",
+"PEGR-061",
+"PEGR-062",
+"PEGR-008",
+"PEGR-065",
+"PEGR-072",
+"PEGR-073",
+"PEGC-008",
+"PEGC-033",
+"PSAH-102",
+"PLAN-082",
+"REST-071",
+"CC-093",
+"CC-096",
+"CC-109"
+],
+"P-19": [
+"PSAH-019",
+"PSAH-131",
+"MFS-035",
+"MFS-070",
+"MFS-073",
+"MFS-084",
+"MFS-090",
+"MFS-002",
+"REST-043",
+"FORM-017",
+"PTRFI-009"
+],
+"P-20": [
+"PSAH-002",
+"PSAH-141",
+"PEGR-102",
+"CONV-034",
+"CONV-038",
+"CONV-052",
+"CONV-060",
+"CONV-070",
+"CONV-146",
+"LST-024",
+"OBS-001",
+"CC-017",
+"CC-018",
+"CC-020",
+"MGO-076"
+]
+},
+"NEC": [
+[
+"NEC-01",
+"M1",
+"Instancia ejecutora y área responsable del programa",
+"Mecanismo para elaborar la convocatoria de cada ejercicio: los programas y conceptos que se abren, las fechas de recepción y de cierre, y las Delegaciones que reciben las solicitudes.",
+"PROBOSQUE emite cada año la convocatoria de los programas, por medio de la Secretaría del Campo. En ella fija las fechas de recepción: en 2026, para PSAHEM y Capturando Carbono, desde el día hábil siguiente a la publicación hasta el 27 de marzo. Las solicitudes se reciben en la Delegación que corresponde al municipio del predio. Si al final de la aprobación quedan recursos, se puede emitir una segunda convocatoria.",
+"Todos",
+"P-20",
+[
+"CONV-001",
+"PSAH-174",
+"CC-162",
+"MFS-129",
+"CONV-091",
+"CONV-076",
+"CONV-130"
+]
+],
+[
+"NEC-02",
+"M1",
+"Instancia ejecutora",
+"Mecanismo para publicar la convocatoria de cada programa y para que las personas interesadas consulten sus requisitos, plazos, montos y formatos.",
+"La convocatoria se publica con las reglas de operación en la Gaceta del Gobierno y en la página web de PROBOSQUE. Las personas interesadas consiguen el formato de solicitud en la Delegación o en la página y reúnen los requisitos del programa que les interesa. Tienen derecho a recibir información oportuna sobre la convocatoria y las reglas.",
+"Todos",
+"P-13, P-20",
+[
+"CONV-001",
+"CONV-075",
+"CONV-029",
+"PSAH-174",
+"REST-130",
+"CC-162",
+"MFS-129",
+"PSAH-097"
+]
+],
+[
+"NEC-03",
+"M1",
+"Comité y área responsable del programa",
+"Mecanismo para actualizar cada ejercicio los parámetros de cada programa (conceptos, modalidades, montos, superficies, porcentajes, plazos, requisitos y tabla de puntos) sin cambiar el resto del proceso.",
+"Las reglas se modifican cada ejercicio por acuerdo del comité. Montos y superficies cambian por concepto y modalidad (la Convocatoria 2026 tiene 28 combinaciones de concepto, modalidad o zona con monto o condición propia), y las reglas tienen huecos de numeración que el área responsable debe interpretar (la tabla de puntaje de PSAHEM pasa del criterio 9 al 12). Los sistemas de PROBOSQUE los desarrolla e implanta su Unidad de Comunicación Social y Tecnologías de la Información.",
+"Todos",
+"P-20",
+[
+"PSAH-002",
+"PSAH-141",
+"PEGR-102",
+"CONV-034",
+"CONV-038",
+"CONV-052",
+"CONV-060",
+"CONV-070",
+"CONV-146",
+"LST-024",
+"OBS-001",
+"CC-017",
+"CC-018",
+"CC-020",
+"MGO-076"
+]
+],
+[
+"NEC-04",
+"M2",
+"Persona solicitante",
+"Mecanismo para la presentación e integración de la solicitud única con los documentos que pide cada programa según el tipo de persona solicitante.",
+"La persona entrega en persona la Solicitud Única, el Registro de Información y los requisitos en la oficina receptora de la Delegación que corresponde al municipio del predio, de lunes a viernes de 9:00 a 17:00. Una misma solicitud sirve para varios programas, y la lista de documentos cambia según el programa y según se trate de una persona física, una sociedad o un núcleo agrario.",
+"Todos",
+"P-01, P-02",
+[
+"CONV-076",
+"CONV-078",
+"CONV-079",
+"FORM-002",
+"FORM-009",
+"REST-037"
+]
+],
+[
+"NEC-05",
+"M2",
+"Persona solicitante",
+"Mecanismo para el refrendo de una solicitud de ejercicios anteriores, citando el folio anterior y reutilizando la documentación legal que ya está en los archivos de PROBOSQUE.",
+"La Solicitud Única registra los folios de refrendo o mantenimiento de 2023, 2024 y 2025. En los refrendos, si la documentación legal ya está en los archivos de PROBOSQUE y no tiene más de tres años, solo se presenta la solicitud, la CURP y la documentación actualizada, citando el folio del expediente donde está. El formato lo permite solo en PSAHEM, Capturando Carbono, Restauración (Restauración Forestal Integral modalidad dos y Preservación) y Plantaciones (mantenimiento). En Guardabosques lo que existe es la ratificación anual del guardabosque.",
+"PSAHEM, Restauración, Capturando Carbono, Plantaciones",
+"P-01, P-02",
+[
+"FORM-001",
+"FORM-012"
+]
+],
+[
+"NEC-06",
+"M2",
+"Asamblea y órgano de representación del núcleo agrario",
+"Mecanismo para registrar la designación del guardabosque por acuerdo de asamblea y presentar su solicitud a nombre del núcleo agrario.",
+"En Guardabosques quien solicita no es la persona que recibirá el apoyo, sino el núcleo agrario que la propone. La Asamblea General designa a la persona, y los representantes del núcleo presentan la Solicitud Única con el acta de asamblea inscrita ante el Registro Agrario Nacional o con el acuse de su trámite. Solo se selecciona una persona por núcleo agrario.",
+"Guardabosques",
+"P-01, P-02",
+[
+"PEGR-004",
+"PEGR-014",
+"PEGR-006",
+"PEGR-017",
+"PEGR-040"
+]
+],
+[
+"NEC-07",
+"M2",
+"Órgano de representación del núcleo agrario",
+"Mecanismo para la ratificación anual del guardabosque por el órgano de representación del núcleo agrario, mientras este siga vigente.",
+"Para que el guardabosque continúe el año siguiente basta un escrito de ratificación firmado por el órgano de representación. El guardabosque dura lo que dura el órgano que lo propuso, y el comité del programa (CASPEG) aprueba las ratificaciones.",
+"Guardabosques",
+"P-01",
+[
+"PEGR-041",
+"PEGR-083",
+"PEGR-100"
+]
+],
+[
+"NEC-08",
+"M2",
+"Persona solicitante",
+"Mecanismo que permita adjuntar el proyecto técnico, con su shapefile, al expediente abierto de la solicitud.",
+"En Restauración Forestal Integral, modalidad uno, la persona entrega el Proyecto Técnico de Restauración Forestal Integral (PTRFI), en físico o digital, para ejecutarse en cinco años. La superficie declarada debe coincidir con la del shapefile, que va como anexo con todos sus archivos juntos. En la modalidad dos se entrega actualizado si la superficie del año anterior no coincide.",
+"Restauración",
+"P-02, P-03",
+[
+"REST-041",
+"PTRFI-013",
+"PTRFI-026",
+"PTRFI-017"
+]
+],
+[
+"NEC-09",
+"M2",
+"Persona beneficiaria",
+"Mecanismo que permita sustituir el proyecto técnico en la solicitud ya aprobada cuando el comité asigna una superficie distinta a la solicitada.",
+"Si se asigna una superficie distinta, la persona modifica el PTRFI y lo entrega en la Delegación en diez días hábiles. No entregarlo sin causa justificada es causa de baja.",
+"Restauración",
+"P-03, P-09",
+[
+"REST-049",
+"REST-076"
+]
+],
+[
+"NEC-10",
+"M2",
+"Delegación Regional Forestal",
+"Mecanismo para la recepción, revisión y control de la documentación del expediente, así como su turnado a las áreas centrales.",
+"La oficina receptora revisa la solicitud contra la lista de documentos del formato. Si falta algo lo informa en el acuse, y la persona tiene cinco días hábiles desde la recepción, sin pasar del cierre, para completarlo; si no, la solicitud se desecha. La Delegación responde por la correcta integración del expediente y lo entrega a oficinas centrales para dictaminar.",
+"Todos",
+"P-02",
+[
+"CONV-077",
+"CONV-083",
+"CONV-084",
+"CONV-085",
+"CONV-087",
+"FORM-015",
+"PSAH-051",
+"MFS-067",
+"PEGR-107"
+]
+],
+[
+"NEC-11",
+"M2",
+"Instancia ejecutora",
+"Mecanismo para el registro, validación y digitalización de los expedientes, con un folio que identifique a la persona y al predio entre programas y años, y para su envío a las áreas que dictaminan.",
+"Las áreas de la Dirección de Restauración y Fomento Forestal revisan, registran, integran, validan y digitalizan los expedientes y los remiten a las unidades que dictaminan. El folio de la solicitud codifica el año y la Delegación. En los listados de 2026, 134 de 964 folios beneficiarios aparecen en más de un programa.",
+"Todos",
+"P-01, P-02",
+[
+"PSAH-144",
+"REST-108",
+"MFS-116",
+"PEGR-108",
+"LST-020",
+"LST-021"
+]
+],
+[
+"NEC-12",
+"M2",
+"Instancia ejecutora y Delegación Regional Forestal",
+"Mecanismo para notificar a la persona solicitante cuando su expediente necesita documentos o información complementaria, y para que consulte con su folio el estado de su solicitud.",
+"Si después de la recepción se determina que hay que volver a presentar documentos o información complementaria, se notifica a la persona a través de la Delegación. Las personas tienen derecho a recibir información oportuna sobre la convocatoria y las reglas.",
+"Todos",
+"P-13",
+[
+"FORM-013",
+"PSAH-097"
+]
+],
+[
+"NEC-13",
+"M3",
+"Delegación Regional Forestal (personal técnico)",
+"Mecanismo para registrar el levantamiento del polígono y los datos técnicos durante la visita técnica en campo.",
+"Después de turnar los expedientes, el personal técnico de la Delegación levanta en campo la poligonal y recopila datos técnicos. La persona solicitante acude para mostrar y delimitar el polígono y cuantificar la superficie. Con eso se arma el diagnóstico técnico que usa el dictamen.",
+"PSAHEM, Restauración, Capturando Carbono, Plantaciones, MFS",
+"P-03, P-10",
+[
+"PSAH-143",
+"PSAH-100",
+"REST-107",
+"CC-146",
+"CC-088",
+"CC-007",
+"PLAN-076",
+"MFS-118"
+]
+],
+[
+"NEC-14",
+"M3",
+"Área responsable del programa",
+"Mecanismo para emitir el dictamen técnico de cada solicitud, con el análisis cartográfico del predio y la calificación con la tabla de puntos del programa.",
+"El dictamen técnico determina la factibilidad del terreno con lo que recaban los técnicos de la Delegación y con el Sistema de Información Geográfica de PROBOSQUE. La superficie factible sale del análisis cartográfico, las visitas de campo y la documentación. Cada programa califica con su propia tabla de puntos.",
+"PSAHEM, Restauración, Capturando Carbono, Plantaciones, MFS",
+"P-03, P-04",
+[
+"PSAH-009",
+"PSAH-028",
+"REST-005",
+"CC-008",
+"CC-009",
+"PLAN-004",
+"MFS-004",
+"PSAH-032"
+]
+],
+[
+"NEC-15",
+"M3",
+"Unidad Jurídica, de Igualdad de Género y Erradicación de la Violencia",
+"Mecanismo para emitir el dictamen jurídico de cada solicitud: identidad de la persona, propiedad o posesión del predio, representación del núcleo agrario y revisión del listado de incumplidos.",
+"La Unidad Jurídica dictamina la procedencia legal de la documentación de cada solicitud o predio. También revisa el listado de personas beneficiarias incumplidas y los predios con procedimientos o sanciones administrativas. Es un dictamen distinto del técnico y lo emite otra área.",
+"Todos",
+"P-04, P-11",
+[
+"PSAH-169",
+"PSAH-170",
+"REST-103",
+"CC-142",
+"MFS-057",
+"PLAN-118",
+"PEGR-088"
+]
+],
+[
+"NEC-16",
+"M3",
+"Instancia ejecutora",
+"Mecanismo para integrar el dictamen técnico y el jurídico en el listado preliminar de solicitudes factibles y no factibles, con el motivo de cada rechazo.",
+"La instancia ejecutora, con la Unidad Jurídica y el área responsable, emite los dictámenes y el listado preliminar. Los rechazos por dictamen deben fundarse y motivarse. En PSAHEM 2026, 79 de las 143 solicitudes no factibles se rechazaron por incumplir requisitos del numeral 8.1.1.2.",
+"Todos",
+"P-04, P-12",
+[
+"PSAH-146",
+"REST-109",
+"CC-149",
+"MFS-117",
+"PEGR-109",
+"PSAH-149",
+"LST-003"
+]
+],
+[
+"NEC-17",
+"M4",
+"Comité del programa",
+"Mecanismo para convocar y documentar las sesiones del comité (quórum, votos, acuerdos y actas) y ligar cada acuerdo con las solicitudes que afecta.",
+"Cada programa tiene un comité que aprueba listas de beneficiarios, lista de espera y no procedentes. Las reglas fijan anticipación de la convocatoria (3 o 5 días hábiles), quórum de mitad más uno y acta firmada. Restauración, Plantaciones, MFS, Capturando Carbono y Guardabosques prevén convocar a sesión en plataforma digital.",
+"Todos",
+"P-05",
+[
+"MFS-107",
+"MFS-108",
+"MFS-109",
+"MFS-110",
+"PLAN-109",
+"PLAN-110",
+"PLAN-112",
+"PEGR-096",
+"PEGR-097",
+"PEGR-098",
+"PSAH-135",
+"PSAH-149",
+"REST-098",
+"CONV-128",
+"CC-121",
+"CC-134"
+]
+],
+[
+"NEC-18",
+"M4",
+"Comité y área responsable del programa",
+"Mecanismo para asignar los apoyos según la disponibilidad presupuestal, con el orden de recepción y el puntaje de cada programa, y para administrar la lista de espera y las reasignaciones.",
+"Las solicitudes se dictaminan conforme se reciben y el comité asigna apoyos a las factibles hasta donde alcance el presupuesto. Si no alcanza, se asigna de mayor a menor puntaje y en empate por fecha de registro. Lo que se libera por desistimientos o ajustes de superficie se reasigna desde la lista de espera con autorización del comité. En PSAHEM 2026 quedaron 321 solicitudes factibles sin recurso.",
+"Todos",
+"P-06",
+[
+"PSAH-031",
+"PSAH-036",
+"CC-039",
+"CC-081",
+"PLAN-064",
+"PLAN-063",
+"MFS-066",
+"CONV-126",
+"CONV-127",
+"LST-002"
+]
+],
+[
+"NEC-19",
+"M4",
+"Instancia ejecutora",
+"Mecanismo para la publicación de los resultados (beneficiarias, lista de espera y no factibles), con totales calculados de los mismos datos, y para su consulta por las personas solicitantes y el público en general.",
+"Con autorización del comité, la instancia ejecutora tramita la publicación de las listas en las Delegaciones y en la página web de PROBOSQUE, con carácter inapelable. En los listados publicados de 2026 encontramos un subtotal mal sumado y un conteo erróneo.",
+"Todos",
+"P-12, P-13",
+[
+"CONV-124",
+"CONV-125",
+"CONV-094",
+"REST-111",
+"CC-151",
+"MFS-111",
+"PLAN-113",
+"PEGR-111",
+"LST-005",
+"LST-017"
+]
+],
+[
+"NEC-20",
+"M4",
+"Instancia ejecutora",
+"Mecanismo para integrar y mantener actualizado el padrón de personas beneficiarias de cada programa.",
+"Cada instancia ejecutora debe mantener sus padrones integrados, actualizados y disponibles. El padrón y los listados de resultados hoy se arman por separado.",
+"Todos",
+"P-12",
+[
+"PSAH-096",
+"MFS-069",
+"PLAN-073",
+"REST-062",
+"PEGR-045",
+"PEGR-099"
+]
+],
+[
+"NEC-21",
+"M5",
+"Delegación Regional Forestal",
+"Mecanismo para notificar a las personas beneficiarias su aprobación y citarlas a firma, dejando constancia de la fecha del aviso.",
+"Publicados los resultados, la Delegación avisa a la persona beneficiaria y la cita a firmar el contrato. En varios programas los diez días hábiles para firmar corren desde la notificación, y no acudir es causa de baja.",
+"Todos",
+"P-07, P-13",
+[
+"CONV-097",
+"CC-105",
+"MFS-085",
+"REST-077"
+]
+],
+[
+"NEC-22",
+"M5",
+"Área responsable del programa, con la Unidad Jurídica",
+"Mecanismo para la formalización del contrato de adhesión con sus documentos adjuntos: el modelo validado por la Unidad Jurídica, el programa de actividades acordado, los datos bancarios y la firma dentro del plazo.",
+"Después de la aprobación del comité, el área responsable elabora y requisita los contratos de adhesión a partir de un modelo que revisa y valida la Unidad Jurídica. La persona beneficiaria lo firma en la Delegación, y lo sella si es núcleo agrario. Para recibir la primera ministración entrega el documento bancario con número de cuenta y CLABE; los núcleos agrarios entregan además el contrato de cuenta mancomunada.",
+"Todos",
+"P-07, P-09",
+[
+"PSAH-152",
+"PSAH-154",
+"REST-113",
+"REST-114",
+"CC-152",
+"CC-153",
+"MFS-120",
+"MFS-121",
+"PEGR-112",
+"CC-066",
+"REST-050",
+"REST-051",
+"PLAN-056",
+"MFS-040",
+"PEGR-024"
+]
+],
+[
+"NEC-23",
+"M5",
+"Delegación Regional Forestal y área responsable del programa",
+"Mecanismo para solicitar cada ministración con el soporte que la libera (contrato firmado, verificación en campo, informe o entregable).",
+"La Delegación envía un oficio de solicitud de pago y el área responsable genera la solicitud del recurso. Para la segunda ministración, el área responsable arma el listado preliminar de quienes concluyeron, ajusta montos y envía la solicitud a la Dirección de Administración.",
+"Todos",
+"P-08",
+[
+"REST-115",
+"CC-154",
+"PLAN-121",
+"MFS-122",
+"PEGR-113",
+"REST-118",
+"CC-156",
+"PLAN-125",
+"MFS-124"
+]
+],
+[
+"NEC-24",
+"M5",
+"Dirección de Administración, Finanzas y de Gestión Documental",
+"Mecanismo para la dispersión de las ministraciones a las personas beneficiarias, así como su notificación.",
+"La Dirección de Administración dispersa cada ministración por transferencia electrónica a la cuenta de la persona beneficiaria, y por cheque solo por excepción. Cada programa reparte el apoyo en ministraciones distintas, y la segunda depende de que se cumpla lo comprometido.",
+"Todos",
+"P-08",
+[
+"CONV-099",
+"CONV-100",
+"CC-155",
+"CC-014",
+"REST-116",
+"PLAN-122",
+"MFS-113",
+"PEGR-114"
+]
+],
+[
+"NEC-25",
+"M5",
+"Delegación Regional Forestal",
+"Mecanismo para registrar la confirmación de la persona beneficiaria de que recibió el pago.",
+"Las reglas de Guardabosques piden que la Delegación recabe la firma del acuse de recibo de cada depósito. En PSAHEM la persona recoge el cheque donde se le indica y debe cobrarlo en máximo tres meses. Las demás reglas no piden una constancia de recepción; la proponemos para todos porque sin ella no hay forma de probar que el pago llegó.",
+"Guardabosques, PSAHEM",
+"P-08",
+[
+"PEGR-115",
+"PSAH-110"
+]
+],
+[
+"NEC-26",
+"M6",
+"Persona beneficiaria",
+"Mecanismo para la comprobación de las actividades realizadas (evidencias, informe final o entregable) y el aviso de término a la Delegación.",
+"La persona ejecuta las actividades del contrato, avisa a la Delegación que terminó y presenta el soporte que libera el último pago: informe final, bitácora o solicitud de auditoría, según el programa.",
+"PSAHEM, Restauración, Capturando Carbono, Plantaciones, MFS",
+"P-09",
+[
+"CONV-101",
+"CONV-120",
+"CONV-122",
+"PSAH-111",
+"CC-036",
+"REST-123",
+"PLAN-033",
+"MFS-076"
+]
+],
+[
+"NEC-27",
+"M6",
+"Delegación Regional Forestal",
+"Mecanismo para el registro de las visitas de supervisión y verificación en campo con su evidencia (minuta firmada, superficie trabajada, sobrevivencia, fotos y ubicación).",
+"Durante la ejecución la Delegación da acompañamiento técnico en campo, y al final acude a todos los predios beneficiados a verificar las acciones del contrato. De la verificación sale un documento que se remite al área responsable con copia a la Dirección de Restauración y Fomento Forestal, y de él depende el último pago.",
+"PSAHEM, Restauración, Capturando Carbono, Plantaciones, MFS",
+"P-10",
+[
+"PSAH-092",
+"PSAH-164",
+"PSAH-165",
+"PLAN-123",
+"PLAN-124",
+"REST-117",
+"CC-037",
+"MFS-075"
+]
+],
+[
+"NEC-28",
+"M6",
+"Viveros de PROBOSQUE y Delegación Regional Forestal",
+"Mecanismo para el registro de la entrega de planta (vale de salida, vivero, especie, cantidad y fecha de recolección) y de la planta que quedó establecida.",
+"La planta se entrega con un Vale de Salida en los viveros de PROBOSQUE y debe recogerse en 30 días (Plantaciones) o 15 días hábiles (Restauración); vencido el vale, la planta regresa a existencias. Si en la verificación la planta no se estableció, se reintegra su valor con el precio oficial de la Secretaría de Finanzas.",
+"Restauración, Plantaciones",
+"P-17",
+[
+"PLAN-007",
+"PLAN-077",
+"PLAN-078",
+"PLAN-079",
+"PLAN-092",
+"PLAN-093",
+"REST-006",
+"REST-063",
+"REST-067",
+"REST-068",
+"REST-112",
+"REST-083",
+"PTRFI-049",
+"PTRFI-051"
+]
+],
+[
+"NEC-29",
+"M6",
+"Guardabosque",
+"Mecanismo para el registro de los recorridos de vigilancia y los incidentes, y para la entrega del reporte mensual de actividades.",
+"El guardabosque hace recorridos sistemáticos de vigilancia en su área de influencia y denuncia lo que detecta. Cada mes entrega en la Delegación un reporte en formato preestablecido, y en zonas estratégicas anexa fotos georreferenciadas. Su pago depende de esos reportes.",
+"Guardabosques",
+"P-18, P-09",
+[
+"PEGR-055",
+"PEGR-056",
+"PEGR-058",
+"PEGR-060",
+"PEGR-061",
+"PEGR-011"
+]
+],
+[
+"NEC-30",
+"M6",
+"Dirección de Protección Forestal",
+"Mecanismo para la evaluación de los reportes mensuales del guardabosque antes de solicitar su pago.",
+"La Dirección de Protección Forestal hace la evaluación interna de los reportes para constatar que se cumplieron las actividades. Después de esa evaluación, la instancia ejecutora genera la solicitud del recurso.",
+"Guardabosques",
+"P-18, P-08",
+[
+"PEGR-008",
+"PEGR-113"
+]
+],
+[
+"NEC-31",
+"M6",
+"Instancia ejecutora",
+"Mecanismo para registrar la capacitación de cada guardabosque y la entrega de su credencial.",
+"Las reglas dan al guardabosque derecho a recibir capacitación y una credencial gratuitas, y lo obligan a asistir a la capacitación en el lugar que designe PROBOSQUE, sobre su actividad y sobre sus derechos y obligaciones.",
+"Guardabosques",
+"P-09",
+[
+"PEGR-047",
+"PEGR-048",
+"PEGR-051"
+]
+],
+[
+"NEC-32",
+"M6",
+"Guardabosque",
+"Mecanismo para registrar la evidencia de que el guardabosque informó a su núcleo agrario de las actividades que realizó.",
+"Al final del ejercicio o de sus funciones, el guardabosque debe presentar evidencia documental de que informó a su núcleo agrario de las actividades que realizó.",
+"Guardabosques",
+"P-09",
+[
+"PEGR-059"
+]
+],
+[
+"NEC-33",
+"M6",
+"Área responsable del programa",
+"Mecanismo para el registro de los prestadores de servicios técnicos y las certificadoras que participan en cada apoyo, con su acreditación vigente.",
+"La persona beneficiaria elige libremente al prestador acreditado (Registro Forestal Nacional), que es corresponsable y causa la baja si falsea información. La Solicitud Única de MFS pide sus datos y la guía del proyecto técnico pide su código de inscripción. En FSC participan certificadoras acreditadas y un administrador de recursos.",
+"PSAHEM, Restauración, MFS",
+"P-19",
+[
+"PSAH-019",
+"PSAH-131",
+"MFS-035",
+"MFS-070",
+"MFS-073",
+"MFS-084",
+"MFS-090",
+"MFS-002",
+"REST-043",
+"FORM-017",
+"PTRFI-009"
+]
+],
+[
+"NEC-34",
+"M7",
+"Instancia ejecutora, comité y Unidad Jurídica",
+"Mecanismo para la suspensión, cancelación o baja de un apoyo y la solicitud de reintegro, con su seguimiento hasta el cierre, y para mantener un solo listado de personas beneficiarias incumplidas.",
+"Todas las reglas prevén suspensión temporal, cancelación, baja y reintegro de ministraciones (o del valor de la planta). Todas salvo las de Guardabosques prevén además la inclusión en el Listado de Personas Beneficiarias Incumplidas, que hace inelegible a la persona. Ese listado tiene hoy 310 registros de 2014 a 2025 y mezcla varios formatos de folio.",
+"Todos",
+"P-11",
+[
+"PSAH-116",
+"PSAH-117",
+"PSAH-124",
+"PSAH-129",
+"MFS-081",
+"MFS-083",
+"MFS-086",
+"PLAN-087",
+"PLAN-090",
+"PLAN-093",
+"REST-074",
+"REST-079",
+"REST-082",
+"PEGR-068",
+"PEGR-075",
+"PEGR-076",
+"LST-018",
+"LST-019",
+"CC-103",
+"CC-104",
+"CC-113",
+"CC-116"
+]
+],
+[
+"NEC-35",
+"M7",
+"Instancia ejecutora",
+"Mecanismo para la emisión de los listados de resultados finales y del informe anual de cada programa ante su comité.",
+"La instancia ejecutora emite los listados de resultados finales y los presenta al comité para su aprobación. Al final del ejercicio presenta un informe anual sobre la ejecución del programa.",
+"Todos",
+"P-12, P-16",
+[
+"PSAH-167",
+"PSAH-180",
+"REST-119",
+"REST-134",
+"CC-157",
+"CC-167",
+"PLAN-127",
+"PLAN-133",
+"MFS-132",
+"PEGR-127"
+]
+],
+[
+"NEC-36",
+"M7",
+"Instancia ejecutora y órganos de control",
+"Mecanismo para la emisión de estadísticas por programa y la entrega de la evidencia que piden las auditorías.",
+"La instancia ejecutora presenta un informe anual al comité. Auditan el OSFEM, la Secretaría de la Contraloría y el Órgano Interno de Control, además de las auditorías internas y externas de la certificación ISO 9001. Ninguna de las seis reglas de operación tiene una sección de indicadores; los que existen los reporta la UIPPE a la Secretaría de Finanzas. Las evaluaciones externas dependen del presupuesto.",
+"Todos",
+"P-16",
+[
+"MFS-132",
+"MFS-134",
+"MFS-135",
+"PLAN-133",
+"PLAN-135",
+"PLAN-136",
+"REST-134",
+"REST-137",
+"PSAH-180",
+"PSAH-181",
+"PSAH-182",
+"PEGR-127",
+"PEGR-129",
+"MFS-133",
+"PSAH-112",
+"MGO-043",
+"MGO-047",
+"LST-025",
+"CC-167",
+"CC-169",
+"CC-170"
+]
+],
+[
+"NEC-37",
+"BC",
+"Comité del programa y Órgano Interno de Control",
+"Mecanismo para el registro de las quejas y denuncias recibidas por cualquier canal, su turno al Órgano Interno de Control y su seguimiento.",
+"Todas las reglas abren cinco canales (escrito, teléfono, internet con el SAM y correo, en persona y la app Denuncia EDOMÉX). El comité recibe, analiza y turna las denuncias al Órgano Interno de Control.",
+"PSAHEM, Restauración, Capturando Carbono, Plantaciones, MFS",
+"P-14",
+[
+"CONV-132",
+"CONV-134",
+"CONV-139",
+"CONV-144",
+"PSAH-183",
+"PSAH-185",
+"MFS-136",
+"MFS-137",
+"PLAN-138",
+"PLAN-141",
+"REST-138",
+"REST-139",
+"CC-171",
+"CC-173",
+"CC-178"
+]
+],
+[
+"NEC-38",
+"BC",
+"Todas las áreas que manejan expedientes",
+"Mecanismo para controlar el acceso a los datos personales según el área y la Delegación de cada persona usuaria.",
+"Todas las reglas someten los datos del Registro de Información a la Ley de Protección de Datos Personales del Estado de México. La información de personas beneficiarias vulnerables ante ilícitos es clasificada. Se manejan CURP, identificaciones, cuentas bancarias y ubicación de predios.",
+"Todos",
+"P-15",
+[
+"PSAH-055",
+"PSAH-098",
+"PSAH-176",
+"MFS-037",
+"MFS-130",
+"PLAN-043",
+"PLAN-131",
+"REST-038",
+"REST-131",
+"PEGR-125",
+"CONV-003",
+"MFS-040",
+"MGO-031",
+"CC-054",
+"CC-087",
+"CC-164"
+]
+]
+],
+"PART": {
+"Pago por Servicios Ambientales Hidrológicos (PSAHEM)": [
+[
+"NEC-05",
+"Si la documentación legal del predio está en los archivos de PROBOSQUE desde hace tres años o menos, el refrendo se simplifica.",
+[
+"PSAH-068"
+]
+],
+[
+"NEC-05",
+"Los refrendos de los tres años anteriores se validan solo con visita en campo y, en su caso, actualización de la documentación legal, y sí requieren nuevo dictamen jurídico.",
+[
+"PSAH-145"
+]
+],
+[
+"NEC-13",
+"A quienes ya son beneficiarios del fondo concurrente con CONAFOR no se les hace visita técnica ni dictamen jurídico, salvo que cambie la representación o la situación jurídica del predio.",
+[
+"PSAH-071"
+]
+],
+[
+"NEC-14",
+"El monto depende de la zona del predio en la capa ZRHCEM: $3,500 por hectárea en Cuenca Alta, con máximo de 400 hectáreas, y $1,500 en Cuencas Media y Baja.",
+[
+"PSAH-014",
+"PSAH-015",
+"PSAH-017"
+]
+],
+[
+"NEC-15",
+"Si gestiona el representante de un núcleo agrario, se revisan el acta de elección del órgano de representación y el acta de consentimiento, inscritas o en trámite ante el Registro Agrario Nacional.",
+[
+"PSAH-063",
+"PSAH-064"
+]
+],
+[
+"NEC-16",
+"Antes del comité, la Comisión de Verificación Técnica analiza cada dictamen y clasifica las solicitudes como factibles o no factibles de pago.",
+[
+"PSAH-147",
+"PSAH-148"
+]
+],
+[
+"NEC-18",
+"El presupuesto se reparte en el orden de recepción de las solicitudes aprobatorias. En empate de puntos cuentan los criterios de priorización y la fecha de registro. Los reasignados firman a más tardar el último día hábil de septiembre.",
+[
+"PSAH-021",
+"PSAH-037",
+"CONV-098"
+]
+],
+[
+"NEC-19",
+"La lista de factibles se publica también en la Gaceta del Gobierno, y a las personas no aprobadas se les notifica a través de la Secretaría Técnica del Comité.",
+[
+"PSAH-151",
+"PSAH-150"
+]
+],
+[
+"NEC-22",
+"El programa de actividades va en el formato FO-PB-520 A, que se presenta al firmar el contrato. Con CONAFOR se firma un convenio de concertación en lugar del contrato.",
+[
+"PSAH-104",
+"PSAH-084",
+"PSAH-008",
+"PSAH-152"
+]
+],
+[
+"NEC-24",
+"El pago es con cheque a través de la Fiduciaria del FIPASAHEM, en 70 y 30 por ciento. La Secretaría Técnica del Comité pide cada pago a la Fiduciaria en máximo cinco días hábiles, y la Delegación avisa a la persona por teléfono, medios electrónicos o visita domiciliaria.",
+[
+"PSAH-160",
+"PSAH-159",
+"PSAH-161"
+]
+],
+[
+"NEC-25",
+"Si el cheque pierde vigencia, el apoyo se cancela.",
+[
+"PSAH-110",
+"PSAH-121"
+]
+],
+[
+"NEC-26",
+"Lo aplicado se comprueba con notas, facturas, listas de raya y evidencia fotográfica que valida la Delegación. El informe final con la comprobación de gastos se entrega a más tardar el último día de vigencia del contrato.",
+[
+"PSAH-085",
+"PSAH-111"
+]
+]
+],
+"Restauración Hidrológico-Forestal": [
+[
+"NEC-05",
+"En Preservación o en la modalidad dos sin cambios, basta la Solicitud Única, el Registro de Información y la CURP si la documentación legal está en los archivos de PROBOSQUE.",
+[
+"REST-045"
+]
+],
+[
+"NEC-13",
+"Con la visita, la Delegación emite el diagnóstico técnico del terreno, previo al dictamen técnico.",
+[
+"REST-003",
+"REST-004"
+]
+],
+[
+"NEC-24",
+"En la modalidad uno se paga 70% después de la asignación y la firma del contrato, y 30% al concluir las actividades.",
+[
+"REST-012"
+]
+],
+[
+"NEC-26",
+"Bosques de agua, Preservación y la modalidad dos terminan a más tardar el último día hábil de septiembre; la modalidad uno, en octubre.",
+[
+"REST-121",
+"REST-122"
+]
+],
+[
+"NEC-27",
+"La Delegación entrega el formato de verificación de conclusión en diez días hábiles después de la fecha límite. El ajuste técnico y administrativo no puede ser menor al 70% de la superficie asignada.",
+[
+"REST-124",
+"REST-125"
+]
+]
+],
+"Capturando Carbono": [
+[
+"NEC-05",
+"Los refrendos de los tres años anteriores se validan con visita en campo y requieren un nuevo dictamen jurídico.",
+[
+"CC-147",
+"CC-148"
+]
+],
+[
+"NEC-14",
+"La superficie factible se determina con el análisis cartográfico y el diagnóstico técnico forestal.",
+[
+"CC-023"
+]
+],
+[
+"NEC-22",
+"Las actividades se registran en el formato FO-PB-520-B. El documento bancario no debe tener más de tres meses, y los núcleos agrarios entregan el contrato de cuenta mancomunada.",
+[
+"CC-033",
+"CC-067",
+"CC-068"
+]
+],
+[
+"NEC-24",
+"Si la superficie es de cinco hectáreas o menos hay un pago único del 100%; si es mayor, se paga en 70 y 30 por ciento.",
+[
+"CC-018",
+"CC-020"
+]
+],
+[
+"NEC-26",
+"Las actividades terminan a más tardar el 13 de noviembre y el término se avisa por correo, teléfono o en persona. El informe final va en el formato FO-PB-509-A, firmado por la persona y por el personal comisionado.",
+[
+"CC-035",
+"CC-036",
+"CC-019"
+]
+],
+[
+"NEC-27",
+"La Delegación tiene quince días hábiles después de la conclusión para entregar el informe final o la minuta de verificación.",
+[
+"CC-037"
+]
+],
+[
+"NEC-35",
+"Se considera graduada a la persona que concluye todas las actividades del contrato.",
+[
+"CC-118"
+]
+]
+],
+"Plantaciones Sustentables": [
+[
+"NEC-05",
+"Si solo se pide el concepto II y la documentación legal del predio está en los archivos y vigente, basta la Solicitud Única, el Registro de Información y la CURP.",
+[
+"PLAN-050"
+]
+],
+[
+"NEC-14",
+"El Sistema de Información Geográfica de PROBOSQUE identifica las áreas potenciales para plantaciones forestales comerciales.",
+[
+"PLAN-006"
+]
+],
+[
+"NEC-21",
+"Las Delegaciones tienen cinco días hábiles después de publicados los resultados para notificar y citar a firma.",
+[
+"PLAN-120"
+]
+],
+[
+"NEC-24",
+"En el concepto I la primera ministración es del 70%, después de la asignación y la firma del contrato.",
+[
+"PLAN-011"
+]
+],
+[
+"NEC-26",
+"Las actividades terminan a más tardar el último día hábil de septiembre.",
+[
+"PLAN-032"
+]
+],
+[
+"NEC-34",
+"Si la planta no se estableció, se reintegra su valor con el precio oficial de la Secretaría de Finanzas o con el costo de producción.",
+[
+"PLAN-093"
+]
+]
+],
+"Manejo Forestal Sustentable": [
+[
+"NEC-04",
+"Usa su propio formato, el FO-PB-501B. La solicitud incluye los datos del asesor técnico y, para estudios técnicos forestales, el polígono en shapefile levantado con apoyo de un técnico externo.",
+[
+"FORM-016",
+"MFS-035",
+"MFS-043",
+"MFS-074"
+]
+],
+[
+"NEC-14",
+"Revisa que los polígonos tengan superficie arbolada factible. Los estudios técnicos y la certificación tienen tablas de puntos distintas.",
+[
+"MFS-052",
+"MFS-053",
+"MFS-055"
+]
+],
+[
+"NEC-18",
+"Los reasignados firman a más tardar el último día de septiembre.",
+[
+"CONV-118"
+]
+],
+[
+"NEC-22",
+"Para pagar se necesita además el contrato de prestación de servicios técnicos firmado.",
+[
+"MFS-123"
+]
+],
+[
+"NEC-24",
+"Estudios técnicos forestales: 70 y 30 por ciento. Certificación FSC: 50 y 50.",
+[
+"MFS-026",
+"MFS-027",
+"MFS-028",
+"MFS-029"
+]
+],
+[
+"NEC-26",
+"En estudios técnicos se entrega la bitácora para la autorización del programa de manejo o el resolutivo; en certificación, la solicitud o el plan de auditoría.",
+[
+"MFS-076",
+"MFS-077",
+"MFS-078"
+]
+],
+[
+"NEC-35",
+"La graduación ocurre cuando la persona recibe el recurso y cumple todas las actividades del contrato.",
+[
+"MFS-091"
+]
+]
+],
+"Programa Estatal de Guardabosques": [
+[
+"NEC-01",
+"Solo se emite convocatoria para nuevas personas beneficiarias si hay suficiencia presupuestal y no existe lista de espera.",
+[
+"PEGR-105"
+]
+],
+[
+"NEC-12",
+"Si hay que reponer documentación, se notifica a la persona solicitante dentro de diez días naturales.",
+[
+"PEGR-029"
+]
+],
+[
+"NEC-18",
+"Se seleccionan las personas con mayor puntaje en los criterios de priorización hasta alcanzar la capacidad de atención.",
+[
+"PEGR-030"
+]
+],
+[
+"NEC-22",
+"El contrato lo firma el guardabosque después de la aprobación del Comité de Admisión y Seguimiento (CASPEG).",
+[
+"PEGR-112",
+"PEGR-052"
+]
+],
+[
+"NEC-24",
+"El apoyo es de $25,550 al año, dividido hasta en cuatro ministraciones por transferencia, y cada una depende de los reportes mensuales.",
+[
+"PEGR-009",
+"PEGR-010",
+"PEGR-011"
+]
+],
+[
+"NEC-34",
+"El incumplimiento sin causa justificada lleva a la suspensión o a la cancelación del apoyo, y en caso de baja el CASPEG aprueba la sustitución con alguien de la lista de espera.",
+[
+"PEGR-117",
+"PEGR-118",
+"PEGR-119"
+]
+],
+[
+"NEC-34",
+"Si un guardabosque recibe dinero que no le corresponde, la instancia ejecutora avisa a la Unidad Jurídica, que con acuerdo del CASPEG le notifica el requerimiento de pago. El guardabosque deposita de inmediato en la cuenta que indique la Dirección de Administración, y el CASPEG puede reasignar ese monto a otro guardabosque factible.",
+[
+"PEGR-106",
+"PEGR-076",
+"PEGR-075",
+"PEGR-080",
+"PEGR-081"
+]
+],
+[
+"NEC-35",
+"El cierre y la graduación se dan cuando el CASPEG sesiona y acuerda el cierre del ejercicio.",
+[
+"PEGR-082"
+]
+]
+]
+},
+"ETAPAS": [
+[
+"M1",
+"Convocatorias",
+"Elabora y publica la convocatoria de cada ejercicio y guarda los parámetros de cada programa: conceptos, montos, requisitos, plazos y tabla de puntos."
+],
+[
+"M2",
+"Solicitudes y expedientes",
+"Recibe la solicitud con sus documentos, incluidos los refrendos y, en Guardabosques, la designación y ratificación que hace el núcleo agrario. Controla faltantes y plazos, asigna el folio, guarda el expediente digital y avisa a la persona cómo va."
+],
+[
+"M3",
+"Dictaminación",
+"Registra la visita técnica y permite emitir por separado el dictamen técnico y el jurídico, y con ellos el listado preliminar."
+],
+[
+"M4",
+"Aprobación y resultados",
+"Lleva las sesiones del comité, asigna los apoyos según el presupuesto, administra la lista de espera y publica los resultados y el padrón."
+],
+[
+"M5",
+"Formalización y pagos",
+"Cita a firma, genera el contrato con sus documentos adjuntos y lleva cada ministración desde su solicitud hasta la constancia de que se recibió."
+],
+[
+"M6",
+"Seguimiento",
+"Recibe la comprobación de actividades y los reportes del guardabosque, y registra las visitas de verificación, la entrega de planta, la capacitación de los guardabosques y los prestadores que participan."
+],
+[
+"M7",
+"Cierre y estadísticas",
+"Lleva los incumplimientos y reintegros, emite los resultados finales, el informe anual y las estadísticas, y reúne la evidencia para auditoría."
+],
+[
+"BC",
+"Base común",
+"Usuarios, permisos por área y por Delegación, protección de datos personales y registro de quejas y denuncias. La usan todos los módulos."
+]
+],
+"USA": {
+"M1": "Instancia ejecutora\nComité y área responsable del programa\nPersonas interesadas (consulta)",
+"M2": "Persona solicitante\nDelegación Regional Forestal\nInstancia ejecutora\nNúcleo agrario (Guardabosques)",
+"M3": "Delegación Regional Forestal (personal técnico)\nÁrea responsable del programa\nUnidad Jurídica\nInstancia ejecutora",
+"M4": "Comité del programa\nÁrea responsable del programa\nInstancia ejecutora\nPúblico en general (consulta de resultados)",
+"M5": "Delegación Regional Forestal\nÁrea responsable del programa\nUnidad Jurídica\nDirección de Administración\nPersona beneficiaria (firma y confirma el pago)",
+"M6": "Persona beneficiaria\nGuardabosque\nDelegación Regional Forestal\nViveros de PROBOSQUE\nDirección de Protección Forestal\nÁrea responsable del programa\nInstancia ejecutora",
+"M7": "Instancia ejecutora\nComité del programa\nUnidad Jurídica\nÓrganos de control",
+"BC": "Todas las áreas\nÓrgano Interno de Control"
+},
+"MOD": {
+"M1": [
+"Convocatorias",
+"Dejar publicada la convocatoria de cada programa y guardar las reglas del ejercicio que usan los demás módulos.",
+[
+[
+"Elaborar la convocatoria de cada ejercicio con los programas y conceptos que se abren, las fechas de recepción y cierre, y las Delegaciones que reciben.",
+"Reglas de operación del ejercicio",
+"Convocatoria lista para publicar",
+"NEC-01"
+],
+[
+"Publicar la convocatoria y mostrarla para consulta, con sus requisitos, plazos, montos y formatos.",
+"Convocatoria del ejercicio",
+"Convocatoria publicada y consultable",
+"NEC-02"
+],
+[
+"Configurar por ejercicio los parámetros de cada programa: conceptos, modalidades, montos, superficies, porcentajes de pago, plazos, requisitos y tabla de puntos.",
+"Reglas de operación del ejercicio",
+"Catálogo de parámetros vigente por programa",
+"NEC-03"
+]
+]
+],
+"M2": [
+"Solicitudes y expedientes",
+"Recibir cada solicitud con sus documentos, controlar lo que falta y dejar un expediente digital con folio.",
+[
+[
+"Registrar la solicitud única con los datos de la persona, el predio y los programas que pide, y armar la lista de documentos que le corresponde.",
+"Solicitud Única y documentos; parámetros de M1",
+"Solicitud registrada con su lista de requisitos",
+"NEC-04"
+],
+[
+"Registrar el refrendo de una solicitud citando el folio anterior y reutilizando la documentación legal vigente en archivo.",
+"Folio anterior y documentación actualizada",
+"Solicitud de refrendo con su expediente anterior ligado",
+"NEC-05"
+],
+[
+"Registrar la solicitud del núcleo agrario con la designación del guardabosque por acta de asamblea.",
+"Solicitud Única y acta de asamblea",
+"Solicitud del núcleo agrario registrada",
+"NEC-06"
+],
+[
+"Registrar el escrito de ratificación anual del guardabosque y su aprobación por el comité.",
+"Escrito de ratificación",
+"Guardabosque ratificado para el ejercicio",
+"NEC-07"
+],
+[
+"Adjuntar el proyecto técnico y su shapefile al expediente abierto.",
+"Proyecto técnico (PTRFI) y shapefile",
+"Expediente con proyecto técnico",
+"NEC-08"
+],
+[
+"Sustituir el proyecto técnico de una solicitud aprobada cuando se asigna otra superficie, con control de los diez días hábiles.",
+"Proyecto técnico modificado",
+"Proyecto vigente y fecha de entrega",
+"NEC-09"
+],
+[
+"Marcar los documentos recibidos, calcular el plazo para completar, emitir el acuse y turnar el expediente a las áreas centrales.",
+"Documentos entregados en ventanilla",
+"Acuse con faltantes y fecha límite; expediente turnado",
+"NEC-10"
+],
+[
+"Asignar un folio que identifique a la persona y al predio entre programas y años, validar y digitalizar el expediente.",
+"Expediente turnado",
+"Expediente digital con folio",
+"NEC-11"
+],
+[
+"Avisar a la persona cuando falta documentación y mostrarle con su folio el estado de la solicitud.",
+"Estado del expediente",
+"Aviso con constancia de fecha; consulta por folio",
+"NEC-12"
+]
+]
+],
+"M3": [
+"Dictaminación",
+"Registrar lo que se levanta en campo y emitir, por separado, el dictamen técnico y el jurídico.",
+[
+[
+"Registrar el levantamiento del polígono y los datos técnicos de la visita en campo.",
+"Visita técnica de la Delegación",
+"Polígono, superficie y diagnóstico técnico",
+"NEC-13"
+],
+[
+"Emitir el dictamen técnico con el análisis cartográfico y la calificación de la tabla de puntos del programa.",
+"Diagnóstico técnico; tabla de puntos de M1",
+"Dictamen técnico con puntaje",
+"NEC-14"
+],
+[
+"Emitir el dictamen jurídico: identidad, propiedad o posesión, representación y revisión del listado de incumplidos.",
+"Documentación legal; listado de incumplidos de M7",
+"Dictamen jurídico",
+"NEC-15"
+],
+[
+"Integrar ambos dictámenes en el listado preliminar de solicitudes factibles y no factibles, con el motivo de cada rechazo.",
+"Dictamen técnico y dictamen jurídico",
+"Listado preliminar con motivos",
+"NEC-16"
+]
+]
+],
+"M4": [
+"Aprobación y resultados",
+"Documentar lo que decide el comité, asignar los apoyos según el presupuesto y publicar los resultados.",
+[
+[
+"Registrar las sesiones del comité: convocatoria, quórum, votos, acuerdos y acta, ligando cada acuerdo con sus solicitudes.",
+"Listado preliminar; orden del día",
+"Acta y acuerdos por solicitud",
+"NEC-17"
+],
+[
+"Asignar los apoyos hasta donde alcance el presupuesto, por orden de recepción y puntaje, y administrar la lista de espera y las reasignaciones.",
+"Acuerdos del comité; presupuesto del programa",
+"Lista de beneficiarias, lista de espera y no factibles",
+"NEC-18"
+],
+[
+"Publicar los resultados con totales calculados de los mismos datos y dejarlos para consulta pública.",
+"Listas aprobadas",
+"Listados publicados",
+"NEC-19"
+],
+[
+"Mantener actualizado el padrón de personas beneficiarias de cada programa.",
+"Listas aprobadas; bajas y sustituciones",
+"Padrón vigente",
+"NEC-20"
+]
+]
+],
+"M5": [
+"Formalización y pagos",
+"Llevar cada apoyo aprobado desde la cita a firma hasta la constancia de que el pago se recibió.",
+[
+[
+"Notificar la aprobación, citar a firma y dejar constancia de la fecha del aviso.",
+"Lista de beneficiarias",
+"Notificación con fecha; plazo de firma corriendo",
+"NEC-21"
+],
+[
+"Generar el contrato de adhesión desde el modelo validado, con el programa de actividades y los datos bancarios adjuntos, y controlar la firma dentro del plazo.",
+"Apoyo aprobado; modelo de contrato; documento bancario",
+"Contrato firmado con sus adjuntos",
+"NEC-22"
+],
+[
+"Preparar la solicitud de cada ministración con el soporte que la libera.",
+"Contrato firmado; verificación o entregable de M6",
+"Solicitud de pago",
+"NEC-23"
+],
+[
+"Registrar la dispersión de cada ministración y notificarla a la persona beneficiaria.",
+"Solicitud de pago",
+"Ministración dispersada y notificada",
+"NEC-24"
+],
+[
+"Registrar la confirmación de que la persona recibió el pago.",
+"Acuse de la persona beneficiaria",
+"Constancia de recepción",
+"NEC-25"
+]
+]
+],
+"M6": [
+"Seguimiento",
+"Reunir la evidencia de que cada persona beneficiaria cumplió lo que firmó.",
+[
+[
+"Recibir la comprobación de actividades (evidencias, informe final o entregable) y el aviso de término.",
+"Informe, evidencias o entregable",
+"Comprobación registrada",
+"NEC-26"
+],
+[
+"Registrar las visitas de supervisión y verificación en campo con su evidencia.",
+"Visita de la Delegación",
+"Minuta o documento de verificación",
+"NEC-27"
+],
+[
+"Registrar la entrega de planta y la planta que quedó establecida.",
+"Vale de salida; verificación",
+"Control de planta por apoyo",
+"NEC-28"
+],
+[
+"Registrar los recorridos e incidentes del guardabosque y recibir su reporte mensual.",
+"Recorridos de vigilancia",
+"Reporte mensual",
+"NEC-29"
+],
+[
+"Evaluar los reportes mensuales del guardabosque antes de solicitar su pago.",
+"Reporte mensual",
+"Evaluación que libera el pago",
+"NEC-30"
+],
+[
+"Registrar la capacitación de cada guardabosque y la entrega de su credencial.",
+"Capacitación impartida",
+"Guardabosque capacitado y con credencial",
+"NEC-31"
+],
+[
+"Recibir la evidencia de que el guardabosque informó a su núcleo agrario de sus actividades.",
+"Evidencia documental",
+"Rendición de cuentas registrada",
+"NEC-32"
+],
+[
+"Registrar a los prestadores de servicios técnicos y certificadoras de cada apoyo, con su acreditación vigente.",
+"Datos y acreditación del prestador",
+"Registro de prestadores",
+"NEC-33"
+]
+]
+],
+"M7": [
+"Cierre y estadísticas",
+"Cerrar cada apoyo y cada ejercicio, y sacar de los mismos datos los informes y las estadísticas.",
+[
+[
+"Llevar cada suspensión, cancelación, baja y reintegro hasta su cierre y mantener un solo listado de incumplidos.",
+"Incumplimientos detectados en M5 y M6",
+"Caso cerrado; listado de incumplidos",
+"NEC-34"
+],
+[
+"Emitir los listados de resultados finales y el informe anual de cada programa.",
+"Datos de todos los módulos",
+"Resultados finales e informe anual",
+"NEC-35"
+],
+[
+"Emitir estadísticas por programa y reunir la evidencia que piden las auditorías.",
+"Datos de todos los módulos",
+"Estadísticas y expediente de auditoría",
+"NEC-36"
+]
+]
+],
+"BC": [
+"Base común",
+"Dar a todos los módulos el control de acceso y el registro de lo que no pertenece a una sola etapa.",
+[
+[
+"Registrar las quejas y denuncias de cualquier canal, turnarlas al Órgano Interno de Control y seguirlas.",
+"Queja o denuncia",
+"Folio de queja y su seguimiento",
+"NEC-37"
+],
+[
+"Controlar el acceso a los datos personales según el área y la Delegación de cada persona usuaria, y guardar bitácora de cambios.",
+"Usuarios y permisos",
+"Acceso por perfil y bitácora",
+"NEC-38"
+]
+]
+]
+},
+"MAPN": {
+"X-CREAR": "NEC-01",
+"NEC-01": "NEC-02",
+"NEC-02": "NEC-03",
+"NEC-03": "NEC-04",
+"X-REFR": "NEC-05",
+"X-DESIG": "NEC-06",
+"X-RATIF": "NEC-07",
+"NEC-04": "NEC-08",
+"NEC-05": "NEC-09",
+"NEC-06": "NEC-10",
+"NEC-07": "NEC-11",
+"NEC-08": "NEC-12",
+"NEC-09": "NEC-13",
+"NEC-10": "NEC-14",
+"NEC-11": "NEC-15",
+"NEC-12": "NEC-16",
+"NEC-13": "NEC-17",
+"NEC-14": "NEC-18",
+"NEC-15": "NEC-19",
+"NEC-16": "NEC-20",
+"NEC-17": "NEC-21",
+"NEC-18": "NEC-22",
+"NEC-19": "NEC-23",
+"NEC-20": "NEC-24",
+"NEC-21": "NEC-25",
+"NEC-22": "NEC-26",
+"NEC-23": "NEC-27",
+"NEC-24": "NEC-28",
+"NEC-25": "NEC-29",
+"NEC-26": "NEC-30",
+"X-CAPAC": "NEC-31",
+"X-RENDIC": "NEC-32",
+"NEC-27": "NEC-33",
+"NEC-29": "NEC-34",
+"NEC-30": "NEC-35",
+"NEC-31": "NEC-36",
+"NEC-32": "NEC-37",
+"NEC-33": "NEC-38"
+},
+"MAPP": {
+"P-01": "P-01",
+"P-02": "P-02",
+"P-03": "P-03",
+"P-04": "P-04",
+"P-05": "P-05",
+"P-06": "P-06",
+"P-07": "P-07",
+"P-08": "P-08",
+"P-09": "P-09",
+"P-10": "P-10",
+"P-11": "P-11",
+"P-12": "P-12",
+"P-13": "P-13",
+"P-14": "P-14",
+"P-15": "P-15",
+"P-16": "P-16",
+"P-17": "P-17",
+"P-18": "P-18",
+"P-19": "P-19",
+"P-21": "P-20"
+}
+}

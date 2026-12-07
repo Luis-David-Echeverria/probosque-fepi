@@ -1,0 +1,27 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Arial','fontSize':'16px','primaryColor':'#EEF4F0','primaryBorderColor':'#1F4D3A','primaryTextColor':'#1b2a22','lineColor':'#1F4D3A','clusterBkg':'#ffffff','clusterBorder':'#B9CBBE'}}}%%
+flowchart LR
+  subgraph NAV["Navegador"]
+    UI1["Pantallas internas<br/>(Delegación y áreas)"]
+    UI2["Parte pública<br/>(convocatoria y consulta por folio)"]
+  end
+  subgraph APP["Aplicación web (un solo proyecto)"]
+    C1["convocatorias<br/>M1"]
+    C2["solicitudes<br/>M2"]
+    C3["reglas<br/>plazos, folio y<br/>lista de documentos"]
+    C4["cuentas<br/>usuarios, permisos<br/>y bitácora"]
+    C5["consulta pública"]
+  end
+  DB[("Base de datos<br/>relacional")]
+  FS["Archivos<br/>digitalizados"]
+  UI1 --> C1
+  UI1 --> C2
+  UI2 --> C5
+  C2 --> C3
+  C1 -- "parámetros del ejercicio" --> C3
+  C5 --> C2
+  C1 --> DB
+  C2 --> DB
+  C4 --> DB
+  C2 --> FS
+  C4 -. "permisos en cada petición" .- C1
+  C4 -. " " .- C2

@@ -1,0 +1,52 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Arial','fontSize':'16px','primaryColor':'#EEF4F0','primaryBorderColor':'#1F4D3A','primaryTextColor':'#1b2a22','lineColor':'#1F4D3A','clusterBkg':'#ffffff','clusterBorder':'#B9CBBE'}}}%%
+erDiagram
+  PROGRAMA ||--o{ CONVOCATORIA : "se abre en"
+  CONVOCATORIA ||--o{ CONCEPTO : "ofrece"
+  CONVOCATORIA ||--o{ REQUISITO : "pide"
+  CONVOCATORIA ||--o{ DIA_INHABIL : "considera"
+  DELEGACION ||--o{ MUNICIPIO : "atiende"
+  MUNICIPIO ||--o{ PREDIO : "ubica"
+  PERSONA ||--o{ SOLICITUD : "presenta"
+  PREDIO ||--o{ SOLICITUD : "es objeto de"
+  DELEGACION ||--o{ SOLICITUD : "recibe"
+  SOLICITUD ||--|{ SOLICITUD_CONCEPTO : "pide"
+  CONCEPTO ||--o{ SOLICITUD_CONCEPTO : "se pide en"
+  SOLICITUD ||--o{ DOCUMENTO : "integra"
+  REQUISITO ||--o{ DOCUMENTO : "se cumple con"
+  SOLICITUD ||--o{ AVISO : "genera"
+  SOLICITUD |o--o| SOLICITUD : "refrenda a"
+  SOLICITUD ||--o| DESIGNACION : "en Guardabosques"
+  DELEGACION ||--o{ USUARIO : "adscribe"
+  USUARIO ||--o{ BITACORA : "deja"
+  SOLICITUD {
+    string folio
+    date fecha_recepcion
+    date fecha_limite
+    string estado
+  }
+  REQUISITO {
+    int numero
+    string descripcion
+    string aplica_a
+  }
+  CONVOCATORIA {
+    int ejercicio
+    date inicio_recepcion
+    date cierre
+    string estado
+  }
+  PERSONA {
+    string tipo
+    string curp
+    string nombre
+  }
+  PREDIO {
+    string nombre
+    string localidad
+    bool certificado
+  }
+  DOCUMENTO {
+    bool entregado
+    string archivo
+    string observacion
+  }

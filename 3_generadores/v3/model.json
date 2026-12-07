@@ -1,0 +1,1940 @@
+{
+ "titulo": "Ventanilla digital para la Solicitud Única de PROBOSQUE",
+ "subtitulo": "Propuesta de proyecto. Formulación y Evaluación de Proyectos Informáticos.",
+ "fecha": "Noviembre de 2026",
+ "blocks": [
+  {
+   "type": "h1",
+   "t": "1. De qué trata",
+   "brk": false
+  },
+  {
+   "type": "p",
+   "t": "PROBOSQUE recibe cada año las solicitudes de sus programas de apoyo forestal en sus nueve Delegaciones Regionales Forestales (MGO-186). Quien quiere participar tiene que ir a la Delegación que le toca según el municipio donde está su predio y entregar ahí la Solicitud Única con sus documentos. Si le falta alguno, tiene cinco días hábiles para llevarlo. Si no lo lleva, la solicitud se desecha (CONV-076, CONV-085, CONV-087)."
+  },
+  {
+   "type": "p",
+   "t": "Revisamos los listados de resultados de 2026 y encontramos que en PSAHEM, 79 de las 143 solicitudes que quedaron como no factibles se rechazaron por no cumplir requisitos. Casi siempre fueron documentos del predio o de quién representa al ejido (LST-003)."
+  },
+  {
+   "type": "p",
+   "t": "Proponemos una aplicación web para la ventanilla de las Delegaciones. Sirve para registrar la solicitud, saber qué documentos le tocan a cada caso y cuáles faltan, llevar la cuenta de los cinco días y entregar un comprobante con folio. Con ese folio, la persona solicitante puede consultar cómo va su trámite."
+  },
+  {
+   "type": "p",
+   "t": "El proyecto se queda en la ventanilla. El dictamen, el comité y los pagos también los analizamos, pero los dejamos fuera para que sea algo que sí se pueda terminar."
+  },
+  {
+   "type": "h1",
+   "t": "2. De dónde sale la información",
+   "brk": false
+  },
+  {
+   "type": "p",
+   "t": "Lo que decimos sobre cómo trabaja PROBOSQUE viene de documentos oficiales: la Convocatoria 2026 y las Reglas de Operación publicadas en la Gaceta del Gobierno, el Manual General de Organización, los formatos de Solicitud Única y los listados de resultados que PROBOSQUE publica en su portal. No usamos notas de prensa ni entrevistas: el análisis es documental y trabaja solo con lo que está publicado. Cuando un documento no dice algo, lo señalamos y no lo suponemos."
+  },
+  {
+   "type": "p",
+   "t": "Cada dato lleva una clave entre paréntesis, por ejemplo CONV-085. En el anexo está la frase tal como aparece en el documento y la página. Las claves que empiezan con LST son conteos que hicimos nosotros sobre los listados publicados."
+  },
+  {
+   "type": "table",
+   "widths": [
+    1300,
+    4760,
+    3300
+   ],
+   "header": [
+    "Clave",
+    "Documento",
+    "Publicación"
+   ],
+   "rows": [
+    [
+     {
+      "t": "CONV",
+      "bold": true
+     },
+     "Convocatoria 2026 para PSAHEM, Restauración Hidrológico-Forestal, Capturando Carbono, Plantaciones Sustentables y Manejo Forestal Sustentable",
+     "Gaceta del Gobierno, 27 de enero de 2026, pp. 11-22"
+    ],
+    [
+     {
+      "t": "PSAH",
+      "bold": true
+     },
+     "Reglas de Operación 2026 del Programa Pago por Servicios Ambientales Hidrológicos del Estado de México (PSAHEM)",
+     "Misma Gaceta, pp. 23-43"
+    ],
+    [
+     {
+      "t": "CC, PLAN, MFS",
+      "bold": true
+     },
+     "Reglas de Operación 2026 de Capturando Carbono, Plantaciones Sustentables y Manejo Forestal Sustentable",
+     "Misma Gaceta, pp. 63-129"
+    ],
+    [
+     {
+      "t": "PEGR",
+      "bold": true
+     },
+     "Reglas de Operación del Programa Estatal de Guardabosques",
+     "Gaceta del Gobierno, 23 de marzo de 2026, pp. 3-16"
+    ],
+    [
+     {
+      "t": "MGO",
+      "bold": true
+     },
+     "Manual General de Organización de PROBOSQUE",
+     "Gaceta del Gobierno, 16 de diciembre de 2025, pp. 18-55"
+    ],
+    [
+     {
+      "t": "FORM",
+      "bold": true
+     },
+     "Formatos de Solicitud Única FO-PB-501A y FO-PB-501B",
+     "PROBOSQUE, revisión del 29 de enero de 2026"
+    ],
+    [
+     {
+      "t": "LST",
+      "bold": true
+     },
+     "Listados de resultados de la Convocatoria 2026 (beneficiarios, factibles sin recurso y no factibles)",
+     "Portal de convocatorias de PROBOSQUE"
+    ]
+   ],
+   "opts": {}
+  },
+  {
+   "type": "h1",
+   "t": "3. Cómo se recibe hoy una solicitud",
+   "brk": false
+  },
+  {
+   "type": "p",
+   "t": "Estos son los pasos de la recepción según la Base CUARTA de la convocatoria y el formato de Solicitud Única. Son iguales para los cinco programas de la convocatoria."
+  },
+  {
+   "type": "table",
+   "widths": [
+    450,
+    4710,
+    2200,
+    2000
+   ],
+   "header": [
+    "#",
+    "Qué pasa",
+    "Quién",
+    "Evidencia"
+   ],
+   "rows": [
+    [
+     "1",
+     "Consigue el formato de solicitud en la Delegación o en la página de PROBOSQUE y junta los documentos que piden las reglas del programa.",
+     {
+      "t": "Persona interesada",
+      "bold": true
+     },
+     "CONV-075, CONV-029"
+    ],
+    [
+     "2",
+     "Entrega la solicitud en la oficina receptora de la Delegación que corresponde al municipio del predio, de lunes a viernes de 9:00 a 17:00. No se recibe en oficinas centrales ni en otra Delegación. En 2026 la recepción cerró el 27 de marzo.",
+     {
+      "t": "Persona solicitante",
+      "bold": true
+     },
+     "CONV-076, CONV-078, CONV-079, CONV-091"
+    ],
+    [
+     "3",
+     "Revisa los documentos contra la lista que viene en el formato, marcando con una X los que se entregan, y anota observaciones. El formato general tiene 11 documentos; los primeros 8 aplican a todos los programas. Manejo Forestal Sustentable usa su propio formato.",
+     {
+      "t": "Oficina receptora de la Delegación",
+      "bold": true
+     },
+     "FORM-009, FORM-015, FORM-016"
+    ],
+    [
+     "4",
+     "Si la solicitud cumple con todo, entrega un comprobante de recepción con el nombre y la firma de quien recibe. El comprobante lleva el folio y la fecha y lugar de la visita técnica de campo.",
+     {
+      "t": "Oficina receptora de la Delegación",
+      "bold": true
+     },
+     "CONV-083, FORM-008"
+    ],
+    [
+     "5",
+     "Si falta documentación, la Delegación lo informa y la persona tiene cinco días hábiles desde la recepción para completarla, sin pasarse de la fecha de cierre. Si no la completa, la solicitud se tiene por desechada.",
+     {
+      "t": "Delegación y persona solicitante",
+      "bold": true
+     },
+     "CONV-084, CONV-085, CONV-086, CONV-087"
+    ],
+    [
+     "6",
+     "La Delegación responde por que el expediente esté bien integrado y lo turna al área ejecutora. En PSAHEM, esa área lo revisa, registra y digitaliza.",
+     {
+      "t": "Delegación; Dirección de Restauración y Fomento Forestal",
+      "bold": true
+     },
+     "CONV-077, PSAH-051, PSAH-144"
+    ]
+   ],
+   "opts": {
+    "center": [
+     0
+    ],
+    "small": [
+     3
+    ]
+   }
+  },
+  {
+   "type": "p",
+   "t": "Después vienen la evaluación en campo, el dictamen técnico y jurídico y la aprobación del comité. En PSAHEM y Capturando Carbono la evaluación puede durar hasta el último día hábil de junio y la aprobación hasta el último día hábil de julio, con fallo inapelable (CONV-092, CONV-094). Una solicitud entregada en marzo puede tardar hasta cuatro meses en tener respuesta."
+  },
+  {
+   "type": "h1",
+   "t": "4. El problema",
+   "brk": false
+  },
+  {
+   "type": "p",
+   "t": "El trámite depende de que la persona llegue a la ventanilla con todos los documentos correctos, y los documentos no son los mismos para todos. Cambian según el programa, según si quien solicita es una persona física, una sociedad o un núcleo agrario, y según si es la primera vez o un refrendo (FORM-009, PSAH-058, PSAH-059, PSAH-063, FORM-012)."
+  },
+  {
+   "type": "p",
+   "t": "Lo que sí podemos medir es cuántas solicitudes terminan rechazadas por requisitos. Usamos PSAHEM porque su listado de no factibles trae el motivo de cada rechazo con el numeral de las reglas, y eso permite contarlos. En 2026 hubo 733 solicitudes entre los tres listados publicados: 269 beneficiarias, 321 factibles que se quedaron sin recurso y 143 no factibles. De las 143 no factibles, 79 se rechazaron por incumplir requisitos del numeral 8.1.1.2 de las reglas. La fracción más citada es la VII, que son las actas de asamblea y los documentos de representación de los núcleos agrarios; aparece 53 veces. Le sigue la VI, que es acreditar la propiedad o posesión del predio (LST-001, LST-002, LST-003)."
+  },
+  {
+   "type": "p",
+   "t": "Esas 79 solicitudes tienen folio, o sea que se recibieron en ventanilla y el problema con sus documentos salió después, en la revisión. Esa revisión se hace al cierre de la convocatoria (CONV-092), cuando ya no hay forma de completar nada."
+  },
+  {
+   "type": "p",
+   "t": "Hay dos cosas que los documentos no dicen. Una es cuántas solicitudes se desecharon en la propia ventanilla por no completar a tiempo, porque eso no se publica. La otra es si a esas 79 personas se les avisó del faltante dentro de los cinco días."
+  },
+  {
+   "type": "h2",
+   "t": "4.1 Árbol de problemas"
+  },
+  {
+   "type": "p",
+   "t": "Lo armamos solo con cosas que están en las fuentes. Las causas son condiciones documentadas del trámite. Que expliquen los rechazos es la lectura que hacemos nosotros."
+  },
+  {
+   "type": "table",
+   "widths": [
+    1700,
+    7660
+   ],
+   "header": [
+    "Nivel",
+    "Qué encontramos"
+   ],
+   "rows": [
+    [
+     {
+      "t": "Efectos",
+      "bold": true
+     },
+     "La solicitud incompleta se desecha (CONV-087).\nEn PSAHEM 2026, 79 de 143 solicitudes no factibles fueron por requisitos (LST-003).\nEl resultado se publica meses después y el fallo es inapelable (CONV-094, CONV-124).\nPROBOSQUE no reembolsa lo que la persona gastó en participar si no se aprueba (CONV-090)."
+    ],
+    [
+     {
+      "t": "Problema",
+      "bold": true,
+      "fill": "CFE3D6"
+     },
+     {
+      "t": "Hay solicitudes que se reciben en ventanilla con documentos incompletos o que no cumplen, y terminan desechadas o como no factibles.",
+      "bold": true,
+      "fill": "CFE3D6"
+     }
+    ],
+    [
+     {
+      "t": "Causas",
+      "bold": true
+     },
+     "Los documentos que se piden cambian según el programa, el tipo de persona y si es refrendo (FORM-009, PSAH-058, PSAH-059, PSAH-063, FORM-012).\nLa revisión en ventanilla se hace marcando con X la lista que trae el formato (FORM-009, FORM-015).\nEl plazo para completar es de cinco días hábiles y no puede pasar del cierre (CONV-085, CONV-086).\nLa solicitud solo se entrega en persona, en la Delegación del municipio y en horario de oficina (CONV-076, CONV-079).\nAlgunos documentos dependen de un tercero: las actas de asamblea deben estar inscritas o en trámite ante el Registro Agrario Nacional (PSAH-063, PSAH-064)."
+    ]
+   ],
+   "opts": {
+    "zebra": false
+   }
+  },
+  {
+   "type": "h1",
+   "t": "5. Alternativas que consideramos",
+   "brk": false
+  },
+  {
+   "type": "p",
+   "t": "Del análisis general salieron cuatro ideas de proyecto. Las comparamos por tres cosas: qué tan bien documentado está el problema, a cuánta gente le sirve y qué tan grande es el desarrollo."
+  },
+  {
+   "type": "table",
+   "widths": [
+    2000,
+    2760,
+    2700,
+    1900
+   ],
+   "header": [
+    "Alternativa",
+    "Qué resolvería",
+    "Qué tan documentado está",
+    "Tamaño"
+   ],
+   "rows": [
+    [
+     {
+      "t": "A. Ventanilla para la Solicitud Única",
+      "bold": true
+     },
+     "Solicitudes incompletas y control del plazo de cinco días.",
+     "Bien. La convocatoria describe el paso completo y hay un dato medido de rechazos (CONV-085, LST-003).",
+     "Chico. Una etapa del trámite y un tipo de usuario principal."
+    ],
+    [
+     {
+      "t": "B. Seguimiento de pagos",
+      "bold": true
+     },
+     "Saber qué se ha pagado y qué falta de cada apoyo.",
+     "A medias. Las reglas dicen cómo se paga (CONV-099, PSAH-110, PSAH-160), pero no tenemos los procedimientos internos de Administración.",
+     "Grande. Cada programa paga distinto e intervienen varias áreas y una fiduciaria."
+    ],
+    [
+     {
+      "t": "C. Bitácora del guardabosque",
+      "bold": true
+     },
+     "Registrar recorridos y armar el reporte mensual.",
+     "Bien en las reglas (PEGR-055, PEGR-060), pero en 2026 fueron 35 núcleos beneficiarios (LST-016).",
+     "Mediano. Sería una aplicación para teléfono, que es otro tipo de desarrollo."
+    ],
+    [
+     {
+      "t": "D. Listados con totales calculados",
+      "bold": true
+     },
+     "Errores de suma y conteo en los listados publicados.",
+     "Bien. Encontramos errores concretos (LST-005, LST-017).",
+     "Chico, pero necesita que alguien capture antes los datos."
+    ]
+   ],
+   "opts": {
+    "small": []
+   }
+  },
+  {
+   "type": "p",
+   "t": "Nos quedamos con la A. Es la que tiene el problema mejor documentado y además medido, le sirve a los cinco programas de la convocatoria porque todos se reciben igual, y es el primer paso del trámite. Lo que se capture ahí es lo que después necesitarían las otras tres."
+  },
+  {
+   "type": "h1",
+   "t": "6. Matriz de necesidades",
+   "brk": false
+  },
+  {
+   "type": "p",
+   "t": "La tabla lleva los campos que pidió el profesor: rol, identificador, necesidad, prioridad y origen. Cada necesidad dice qué le hace falta a ese rol para cumplir con la regla, y el origen es el documento, el numeral y la página de donde sale. Los requerimientos de la sección 8 son los que cumplen estas necesidades."
+  },
+  {
+   "type": "table",
+   "widths": [
+    1600,
+    1400,
+    2400,
+    1100,
+    2860
+   ],
+   "header": [
+    "Rol",
+    "Identificador",
+    "Necesidad",
+    "Prioridad",
+    "Origen"
+   ],
+   "rows": [
+    [
+     {
+      "t": "Oficina receptora de la Delegación Regional Forestal",
+      "bold": true
+     },
+     {
+      "t": "N-01",
+      "bold": true
+     },
+     "Saber qué documentos le tocan a cada solicitud y cuáles faltan.",
+     {
+      "t": "Alta",
+      "bold": true,
+      "color": "9B2C2C"
+     },
+     "Convocatoria 2026, Base CUARTA, Gaceta p. 18 (CONV-077)\nFormato FO-PB-501A, Sección IV (FORM-009)\nReglas PSAHEM 2026, 8.1.1.2 fr. VI inciso a, Gaceta p. 32 (PSAH-058)\nReglas PSAHEM 2026, 8.1.1.2 fr. VI inciso b, Gaceta p. 32 (PSAH-059)\nReglas PSAHEM 2026, 8.1.1.2 fr. VII inciso a.1, Gaceta p. 33 (PSAH-063)\nListado de Solicitudes No Factibles PSAHEM 2026 (LST-003)"
+    ],
+    [
+     {
+      "t": "Oficina receptora de la Delegación Regional Forestal",
+      "bold": true
+     },
+     {
+      "t": "N-02",
+      "bold": true
+     },
+     "Llevar la cuenta del plazo que tiene cada solicitud para completar documentos.",
+     {
+      "t": "Alta",
+      "bold": true,
+      "color": "9B2C2C"
+     },
+     "Convocatoria 2026, Base CUARTA, Gaceta p. 19 (CONV-085, CONV-086, CONV-087)\nReglas Plantaciones 2026, 8.1.1.2 fr. XII, Gaceta p. 91 (PLAN-051)\nReglas MFS 2026, 8.1.1.2, Gaceta p. 115 (MFS-047)\nReglas Capturando Carbono 2026, 8.1.1.2 fr. XIV, Gaceta p. 73 (CC-071)"
+    ],
+    [
+     {
+      "t": "Oficina receptora de la Delegación Regional Forestal",
+      "bold": true
+     },
+     {
+      "t": "N-03",
+      "bold": true
+     },
+     "Un registro de solicitudes con folio que sirva para varios programas y de un año al siguiente.",
+     {
+      "t": "Media",
+      "bold": true,
+      "color": "8A6D1F"
+     },
+     "Formato FO-PB-501A, Encabezado (FORM-001)\nFormato FO-PB-501A, Sección III (FORM-002)\nFormato FO-PB-501A, Nota de refrendos (FORM-012)\nCruce de folios hecho por el equipo sobre los listados FO-PB-516 de 2026 (LST-020, LST-021)"
+    ],
+    [
+     {
+      "t": "Persona solicitante",
+      "bold": true
+     },
+     {
+      "t": "N-04",
+      "bold": true
+     },
+     "Saber qué documentos le faltan y hasta qué día puede entregarlos.",
+     {
+      "t": "Alta",
+      "bold": true,
+      "color": "9B2C2C"
+     },
+     "Convocatoria 2026, Base CUARTA, Gaceta p. 19 (CONV-084, CONV-085, CONV-087)"
+    ],
+    [
+     {
+      "t": "Persona solicitante",
+      "bold": true
+     },
+     {
+      "t": "N-05",
+      "bold": true
+     },
+     "Saber cómo va su trámite sin tener que ir a la Delegación.",
+     {
+      "t": "Media",
+      "bold": true,
+      "color": "8A6D1F"
+     },
+     "Reglas PSAHEM 2026, 8.1.6 fr. I, Gaceta p. 37 (PSAH-097)\nConvocatoria 2026, Base CUARTA, Gaceta p. 18 (CONV-076)\nFormato FO-PB-501A, Nota de refrendos (FORM-013)"
+    ]
+   ],
+   "opts": {
+    "small": [
+     4
+    ]
+   }
+  },
+  {
+   "type": "p",
+   "t": "Pusimos prioridad alta a las necesidades de las que depende que una solicitud se acepte o se deseche. Las otras dos mejoran la atención, pero no deciden el resultado del trámite."
+  },
+  {
+   "type": "h1",
+   "t": "7. Lo que proponemos",
+   "brk": false
+  },
+  {
+   "type": "p",
+   "t": "La aplicación la usa sobre todo quien atiende la ventanilla en cada Delegación. Cuando llega alguien a entregar su solicitud, captura los datos de la persona y del predio en el mismo orden en que vienen en el formato FO-PB-501A y marca los programas que pide. Con eso la aplicación arma la lista de documentos que le corresponden a ese caso, y quien atiende va marcando los que sí trae."
+  },
+  {
+   "type": "p",
+   "t": "Si están todos, la aplicación genera el folio y el comprobante de recepción, que se imprime para firma y sello como se hace hoy. Si falta alguno, el comprobante dice cuáles faltan y hasta qué día se pueden entregar, y la solicitud queda como pendiente. La Delegación ve una lista de las pendientes ordenada por fecha de vencimiento."
+  },
+  {
+   "type": "p",
+   "t": "La persona solicitante puede entrar a una página de consulta, escribir su folio y ver si su solicitud está completa, pendiente o desechada. No ve datos de nadie más."
+  },
+  {
+   "type": "p",
+   "t": "Dejamos fuera varias cosas a propósito. La aplicación no sustituye la entrega en persona ni la firma y el sello, porque la convocatoria y el formato los piden (CONV-076, CONV-083, FORM-020). En esta primera versión tampoco guarda los documentos escaneados; solo registra si se entregaron. No dictamina, no calcula montos y no se conecta con otros sistemas de PROBOSQUE."
+  },
+  {
+   "type": "p",
+   "t": "Hay un punto de la regla que no nos quedó claro. La convocatoria menciona que se genera el folio en el mismo párrafo donde habla de los cinco días, y no se entiende si el folio se da al recibir la solicitud o hasta que se completa (CONV-086). Lo planteamos al recibirla, porque sin folio no hay cómo darle seguimiento al faltante, y lo dejamos anotado como supuesto."
+  },
+  {
+   "type": "h1",
+   "t": "8. Requerimientos",
+   "brk": false
+  },
+  {
+   "type": "p",
+   "t": "Cada requerimiento cumple una o más necesidades de la matriz de la sección 6 y cita la regla o el formato de donde sale. La última columna dice cómo vamos a saber que se cumple."
+  },
+  {
+   "type": "h2",
+   "t": "8.1 Funcionales"
+  },
+  {
+   "type": "table",
+   "widths": [
+    900,
+    2600,
+    1150,
+    1600,
+    1100,
+    2010
+   ],
+   "header": [
+    "ID",
+    "Requerimiento",
+    "Necesidad",
+    "Regla o formato",
+    "Prioridad",
+    "Cómo sabemos que se cumple"
+   ],
+   "rows": [
+    [
+     {
+      "t": "RF-01",
+      "bold": true
+     },
+     "Registrar a la persona solicitante y su predio con los datos de la Solicitud Única: tipo de persona, nombre o denominación, representantes, segunda persona beneficiaria, nombre y municipio del predio.",
+     "N-03",
+     "FORM-003, FORM-005, PSAH-052",
+     {
+      "t": "Alta",
+      "bold": true,
+      "color": "9B2C2C"
+     },
+     "Se captura una solicitud con los mismos datos de las secciones I y II del FO-PB-501A."
+    ],
+    [
+     {
+      "t": "RF-02",
+      "bold": true
+     },
+     "Registrar en una misma solicitud uno o varios programas, con la superficie que se pide en cada uno.",
+     "N-03",
+     "FORM-002",
+     {
+      "t": "Alta",
+      "bold": true,
+      "color": "9B2C2C"
+     },
+     "Una solicitud puede llevar PSAHEM y Restauración al mismo tiempo."
+    ],
+    [
+     {
+      "t": "RF-03",
+      "bold": true
+     },
+     "Mostrar la lista de documentos que aplica según el programa y el tipo de persona, y marcar cada uno como entregado o faltante.",
+     "N-01",
+     "FORM-009, PSAH-058, PSAH-059, PSAH-063",
+     {
+      "t": "Alta",
+      "bold": true,
+      "color": "9B2C2C"
+     },
+     "A un núcleo agrario que pide PSAHEM con representante le aparece el acta de asamblea de elección; a una persona física no."
+    ],
+    [
+     {
+      "t": "RF-04",
+      "bold": true
+     },
+     "Calcular la fecha límite para completar documentos: cinco días hábiles desde la recepción, sin pasar de la fecha de cierre de la convocatoria.",
+     "N-02",
+     "CONV-085, CONV-086, CONV-091",
+     {
+      "t": "Alta",
+      "bold": true,
+      "color": "9B2C2C"
+     },
+     "Una solicitud recibida el martes 3 de marzo de 2026 vence el martes 10. Una recibida el miércoles 25 de marzo vence el viernes 27, que fue el cierre."
+    ],
+    [
+     {
+      "t": "RF-05",
+      "bold": true
+     },
+     "Clasificar cada solicitud como completa, pendiente o vencida, y mostrarle a la Delegación las pendientes ordenadas por fecha de vencimiento.",
+     "N-01, N-02",
+     "CONV-083, CONV-084, CONV-087",
+     {
+      "t": "Alta",
+      "bold": true,
+      "color": "9B2C2C"
+     },
+     "Una solicitud pendiente cuyo plazo ya pasó aparece como vencida para que la Delegación la dé por desechada."
+    ],
+    [
+     {
+      "t": "RF-06",
+      "bold": true
+     },
+     "Generar el folio y el comprobante de recepción con predio, municipio, quién recibe y fecha. Si faltan documentos, el comprobante dice cuáles y hasta cuándo se pueden entregar.",
+     "N-03, N-04",
+     "CONV-083, CONV-084, CONV-086, FORM-008, LST-021",
+     {
+      "t": "Alta",
+      "bold": true,
+      "color": "9B2C2C"
+     },
+     "El folio sigue el patrón que se ve en los listados (PB, año, delegación y consecutivo) y no se repite."
+    ],
+    [
+     {
+      "t": "RF-07",
+      "bold": true
+     },
+     "Dar una consulta por folio donde la persona vea el estado de su solicitud y, si está pendiente, qué le falta y la fecha límite.",
+     "N-05",
+     "PSAH-097, CONV-084",
+     {
+      "t": "Media",
+      "bold": true,
+      "color": "8A6D1F"
+     },
+     "Con el folio se ve el estado. No aparecen nombres, CURP ni datos del predio."
+    ]
+   ],
+   "opts": {
+    "small": [
+     3
+    ]
+   }
+  },
+  {
+   "type": "h2",
+   "t": "8.2 No funcionales"
+  },
+  {
+   "type": "table",
+   "widths": [
+    900,
+    2600,
+    1150,
+    1600,
+    1100,
+    2010
+   ],
+   "header": [
+    "ID",
+    "Requerimiento",
+    "Necesidad",
+    "Regla o formato",
+    "Prioridad",
+    "Cómo sabemos que se cumple"
+   ],
+   "rows": [
+    [
+     {
+      "t": "RNF-01",
+      "bold": true
+     },
+     "Proteger los datos personales: cada Delegación entra con usuario y contraseña y solo ve sus solicitudes, y la consulta pública no muestra datos personales.",
+     "N-03, N-05",
+     "PSAH-055, PSAH-098",
+     {
+      "t": "Alta",
+      "bold": true,
+      "color": "9B2C2C"
+     },
+     "Un usuario de la Delegación Toluca no puede abrir una solicitud de Texcoco."
+    ],
+    [
+     {
+      "t": "RNF-02",
+      "bold": true
+     },
+     "Poder cambiar la lista de documentos, la fecha de cierre y los días inhábiles sin tocar el código, porque las reglas se modifican cada año.",
+     "N-01, N-02",
+     "PSAH-002, CONV-146",
+     {
+      "t": "Alta",
+      "bold": true,
+      "color": "9B2C2C"
+     },
+     "Se agrega un documento nuevo a un programa desde una pantalla de configuración."
+    ],
+    [
+     {
+      "t": "RNF-03",
+      "bold": true
+     },
+     "Pedir los datos en el mismo orden que el formato FO-PB-501A, para que capturar no implique aprender algo distinto.",
+     "N-03",
+     "FORM-002, FORM-009",
+     {
+      "t": "Media",
+      "bold": true,
+      "color": "8A6D1F"
+     },
+     "Las pantallas siguen las secciones I, II, III y IV del formato."
+    ]
+   ],
+   "opts": {
+    "small": [
+     3
+    ]
+   }
+  },
+  {
+   "type": "h1",
+   "t": "9. Riesgos",
+   "brk": false
+  },
+  {
+   "type": "p",
+   "t": "Son riesgos del proyecto: que el sistema no se termine, que no se use o que cause un problema. Calificamos probabilidad e impacto del 1 al 3 y los multiplicamos: de 6 a 9 es alto, 3 o 4 es medio y 1 o 2 es bajo. La calificación es nuestra; lo que citamos es de dónde sale cada riesgo."
+  },
+  {
+   "type": "table",
+   "widths": [
+    650,
+    3300,
+    420,
+    420,
+    900,
+    2470,
+    1200
+   ],
+   "header": [
+    "ID",
+    "Riesgo",
+    "P",
+    "I",
+    "Nivel",
+    "Qué vamos a hacer",
+    "De dónde sale"
+   ],
+   "rows": [
+    [
+     {
+      "t": "R-01",
+      "bold": true
+     },
+     "El análisis es documental. Las reglas dicen cómo debe ser el trámite, y en la operación diaria puede haber detalles que no están escritos y que el sistema no contemple.",
+     {
+      "t": "2",
+      "align": "center"
+     },
+     {
+      "t": "3",
+      "align": "center"
+     },
+     {
+      "t": "6 Alto",
+      "bold": true,
+      "fill": "F4C7C3"
+     },
+     "Apegar las pantallas al formato oficial (RNF-03), dejar configurable lo que puede variar (RNF-02) y anotar como supuesto cada punto donde la regla es ambigua.",
+     "Método del proyecto; CONV-086"
+    ],
+    [
+     {
+      "t": "R-02",
+      "bold": true
+     },
+     "Las reglas y los requisitos cambian cada año. Si la lista de documentos no se actualiza, el sistema pediría cosas equivocadas.",
+     {
+      "t": "3",
+      "align": "center"
+     },
+     {
+      "t": "2",
+      "align": "center"
+     },
+     {
+      "t": "6 Alto",
+      "bold": true,
+      "fill": "F4C7C3"
+     },
+     "Lista de documentos y fechas configurables (RNF-02) y revisión de la convocatoria cada enero.",
+     "PSAH-002, CONV-146"
+    ],
+    [
+     {
+      "t": "R-03",
+      "bold": true
+     },
+     "El comprobante lleva firma y sello, y la solicitud se llena en un formato de Word. Si el personal tiene que capturar lo mismo dos veces, deja de usar el sistema.",
+     {
+      "t": "2",
+      "align": "center"
+     },
+     {
+      "t": "3",
+      "align": "center"
+     },
+     {
+      "t": "6 Alto",
+      "bold": true,
+      "fill": "F4C7C3"
+     },
+     "El comprobante sale impreso del sistema listo para firma y sello (RF-06) y la captura sigue el orden del formato (RNF-03).",
+     "FORM-008, FORM-020"
+    ],
+    [
+     {
+      "t": "R-04",
+      "bold": true
+     },
+     "Contar mal los cinco días, por un día inhábil o porque PROBOSQUE los cuente de otra forma, y marcar como vencida una solicitud que seguía en plazo.",
+     {
+      "t": "2",
+      "align": "center"
+     },
+     {
+      "t": "3",
+      "align": "center"
+     },
+     {
+      "t": "6 Alto",
+      "bold": true,
+      "fill": "F4C7C3"
+     },
+     "Calendario de días inhábiles configurable. El sistema solo avisa; quien da por desechada la solicitud es la Delegación (RF-05).",
+     "CONV-085, CONV-087"
+    ],
+    [
+     {
+      "t": "R-05",
+      "bold": true
+     },
+     "Que el proyecto crezca hacia dictamen o pagos y no se termine nada.",
+     {
+      "t": "2",
+      "align": "center"
+     },
+     {
+      "t": "3",
+      "align": "center"
+     },
+     {
+      "t": "6 Alto",
+      "bold": true,
+      "fill": "F4C7C3"
+     },
+     "El alcance es el de este documento. Lo demás queda anotado para después.",
+     "Decisión del equipo"
+    ],
+    [
+     {
+      "t": "R-06",
+      "bold": true
+     },
+     "En PROBOSQUE los sistemas los desarrolla o gestiona su Unidad de Comunicación Social y Tecnologías de la Información ante la Agencia Digital del Estado. La propuesta podría no adoptarse tal cual.",
+     {
+      "t": "2",
+      "align": "center"
+     },
+     {
+      "t": "2",
+      "align": "center"
+     },
+     {
+      "t": "4 Medio",
+      "bold": true,
+      "fill": "FFF2B3"
+     },
+     "Documentar la instalación y presentarle la propuesta a esa Unidad.",
+     "MGO-074, MGO-076"
+    ],
+    [
+     {
+      "t": "R-07",
+      "bold": true
+     },
+     "La consulta por folio no le sirve a quien no tiene internet. El formato pregunta si la persona pertenece a un grupo en situación de vulnerabilidad, así que es parte de la población que se atiende.",
+     {
+      "t": "2",
+      "align": "center"
+     },
+     {
+      "t": "2",
+      "align": "center"
+     },
+     {
+      "t": "4 Medio",
+      "bold": true,
+      "fill": "FFF2B3"
+     },
+     "La consulta es un extra. La ventanilla y el comprobante impreso se mantienen.",
+     "FORM-004, CONV-076"
+    ],
+    [
+     {
+      "t": "R-08",
+      "bold": true
+     },
+     "Que se expongan datos personales como CURP o ubicación de predios.",
+     {
+      "t": "1",
+      "align": "center"
+     },
+     {
+      "t": "3",
+      "align": "center"
+     },
+     {
+      "t": "3 Medio",
+      "bold": true,
+      "fill": "FFF2B3"
+     },
+     "Acceso por Delegación y consulta pública sin datos personales (RNF-01).",
+     "PSAH-055, PSAH-176"
+    ]
+   ],
+   "opts": {
+    "small": [
+     6
+    ],
+    "zebra": false
+   }
+  },
+  {
+   "type": "h1",
+   "t": "10. MVP y sprints",
+   "brk": false
+  },
+  {
+   "type": "p",
+   "t": "El MVP es la ventanilla completa: los siete requerimientos funcionales y los tres no funcionales. Lo repartimos en dos sprints de dos semanas. Al terminar el primero, una Delegación ya puede recibir una solicitud, revisar sus documentos y entregar el comprobante con folio. El segundo agrega el control del plazo, la consulta por folio, la configuración y los usuarios."
+  },
+  {
+   "type": "h2",
+   "t": "10.1 Sprint 1 (13 puntos)"
+  },
+  {
+   "type": "table",
+   "widths": [
+    800,
+    3500,
+    2560,
+    1600,
+    900
+   ],
+   "header": [
+    "ID",
+    "Historia",
+    "Criterios de aceptación",
+    "Requerimiento",
+    "Puntos"
+   ],
+   "rows": [
+    [
+     {
+      "t": "HU-01",
+      "bold": true
+     },
+     "Como persona que atiende la ventanilla, quiero registrar a quien solicita y su predio una sola vez, para no volver a capturarlos si pide otro programa.",
+     "Se capturan los datos de las secciones I y II del formato. Si la persona ya estaba registrada, se usa ese registro.",
+     "RF-01",
+     {
+      "t": "3",
+      "align": "center"
+     }
+    ],
+    [
+     {
+      "t": "HU-02",
+      "bold": true
+     },
+     "Como persona que atiende la ventanilla, quiero marcar en una misma solicitud los programas que se piden y su superficie.",
+     "Se pueden elegir varios programas, cada uno con su superficie.",
+     "RF-02",
+     {
+      "t": "2",
+      "align": "center"
+     }
+    ],
+    [
+     {
+      "t": "HU-03",
+      "bold": true
+     },
+     "Como persona que atiende la ventanilla, quiero ver la lista de documentos que le tocan a esta solicitud y marcar los que sí se entregaron, para saber qué falta antes de dar el comprobante.",
+     "La lista cambia según programa y tipo de persona. Cada documento queda como entregado o faltante.",
+     "RF-03",
+     {
+      "t": "5",
+      "align": "center"
+     }
+    ],
+    [
+     {
+      "t": "HU-04",
+      "bold": true
+     },
+     "Como persona solicitante, quiero recibir un comprobante con mi folio y con lo que me falta, para tener constancia de mi trámite.",
+     "El comprobante se imprime con folio, predio, municipio, quién recibió y fecha. Si faltan documentos, los enlista.",
+     "RF-06",
+     {
+      "t": "3",
+      "align": "center"
+     }
+    ]
+   ],
+   "opts": {}
+  },
+  {
+   "type": "h2",
+   "t": "10.2 Sprint 2 (14 puntos)"
+  },
+  {
+   "type": "table",
+   "widths": [
+    800,
+    3500,
+    2560,
+    1600,
+    900
+   ],
+   "header": [
+    "ID",
+    "Historia",
+    "Criterios de aceptación",
+    "Requerimiento",
+    "Puntos"
+   ],
+   "rows": [
+    [
+     {
+      "t": "HU-05",
+      "bold": true
+     },
+     "Como persona que atiende la ventanilla, quiero que el sistema calcule la fecha límite y me enseñe qué solicitudes están por vencer, para avisar a tiempo.",
+     "Cuenta cinco días hábiles con tope en el cierre. La lista de pendientes sale ordenada por vencimiento.",
+     "RF-04, RF-05",
+     {
+      "t": "5",
+      "align": "center"
+     }
+    ],
+    [
+     {
+      "t": "HU-06",
+      "bold": true
+     },
+     "Como persona solicitante, quiero consultar con mi folio cómo va mi solicitud, para no ir a la Delegación solo a preguntar.",
+     "Muestra estado, documentos faltantes y fecha límite. No muestra datos personales.",
+     "RF-07",
+     {
+      "t": "3",
+      "align": "center"
+     }
+    ],
+    [
+     {
+      "t": "HU-07",
+      "bold": true
+     },
+     "Como responsable del programa, quiero actualizar la lista de documentos y las fechas de la convocatoria cada año.",
+     "Se agregan, quitan o cambian documentos por programa y tipo de persona. Se registran fecha de cierre y días inhábiles.",
+     "RNF-02",
+     {
+      "t": "3",
+      "align": "center"
+     }
+    ],
+    [
+     {
+      "t": "HU-08",
+      "bold": true
+     },
+     "Como responsable de una Delegación, quiero que solo mi personal pueda ver las solicitudes de mi Delegación.",
+     "Acceso con usuario y contraseña. Cada usuario pertenece a una Delegación.",
+     "RNF-01",
+     {
+      "t": "3",
+      "align": "center"
+     }
+    ]
+   ],
+   "opts": {}
+  },
+  {
+   "type": "p",
+   "t": "El requerimiento RNF-03, que las pantallas sigan el orden del formato, no tiene historia propia porque se cumple al hacer las historias 1 a 3."
+  },
+  {
+   "type": "h2",
+   "t": "10.3 Cuándo damos por terminada una historia"
+  },
+  {
+   "type": "bullets",
+   "items": [
+    "Cumple sus criterios de aceptación y lo revisó alguien del equipo que no la programó.",
+    "Las reglas que usa, como el plazo o la lista de documentos, tienen anotada la clave de evidencia de donde salen.",
+    "Los cálculos de fechas y folios tienen pruebas automáticas y pasan."
+   ]
+  },
+  {
+   "type": "h2",
+   "t": "10.4 Trazabilidad"
+  },
+  {
+   "type": "p",
+   "t": "Esta tabla junta todo lo anterior. Para cada necesidad dice qué requerimientos la cumplen, qué historias los construyen y qué riesgos la tocan."
+  },
+  {
+   "type": "table",
+   "widths": [
+    1250,
+    3110,
+    2000,
+    1700,
+    1300
+   ],
+   "header": [
+    "Necesidad",
+    "Qué dice",
+    "Requerimientos que la cumplen",
+    "Historias",
+    "Riesgos"
+   ],
+   "rows": [
+    [
+     {
+      "t": "N-01",
+      "bold": true
+     },
+     "Saber qué documentos le tocan a cada solicitud y cuáles faltan.",
+     "RF-03, RF-05, RNF-02",
+     "HU-03, HU-05, HU-07",
+     "R-01, R-02"
+    ],
+    [
+     {
+      "t": "N-02",
+      "bold": true
+     },
+     "Llevar la cuenta del plazo que tiene cada solicitud para completar documentos.",
+     "RF-04, RF-05, RNF-02",
+     "HU-05, HU-07",
+     "R-04"
+    ],
+    [
+     {
+      "t": "N-03",
+      "bold": true
+     },
+     "Un registro de solicitudes con folio que sirva para varios programas y de un año al siguiente.",
+     "RF-01, RF-02, RF-06, RNF-01, RNF-03",
+     "HU-01, HU-02, HU-04, HU-08",
+     "R-03, R-08"
+    ],
+    [
+     {
+      "t": "N-04",
+      "bold": true
+     },
+     "Saber qué documentos le faltan y hasta qué día puede entregarlos.",
+     "RF-06",
+     "HU-04",
+     "R-03, R-04"
+    ],
+    [
+     {
+      "t": "N-05",
+      "bold": true
+     },
+     "Saber cómo va su trámite sin tener que ir a la Delegación.",
+     "RF-07, RNF-01",
+     "HU-06, HU-08",
+     "R-07, R-08"
+    ]
+   ],
+   "opts": {}
+  },
+  {
+   "type": "h1",
+   "t": "11. Lo que falta",
+   "brk": false
+  },
+  {
+   "type": "bullets",
+   "items": [
+    "Confirmar con el profesor a qué se refiere con «mecanismos». Lo que las reglas llaman así son los mecanismos de enrolamiento (numeral 8) y los de participación social (numeral 12).",
+    "Hacer el prototipo de las pantallas a partir del formato FO-PB-501A y probarlo.",
+    "Armar el presupuesto y la evaluación financiera. Los costos no salen de documentos de PROBOSQUE, así que irán como supuestos del equipo con su fuente."
+   ]
+  }
+ ],
+ "anexo": [
+  {
+   "id": "CONV-029",
+   "grupo": "Convocatoria 2026",
+   "texto": "que cumplan con los requisitos y especificaciones técnicas establecidas en las diferentes Reglas de Operación de cada uno de los Programas que se publiquen por parte de la Secretaría del Campo",
+   "cita": true,
+   "ubic": "Base SEGUNDA, p. 14"
+  },
+  {
+   "id": "CONV-075",
+   "grupo": "Convocatoria 2026",
+   "texto": "Las personas interesadas deberán presentar su solicitud conforme a los formatos que están disponibles en las Delegaciones Regionales Forestales y en la página web de PROBOSQUE",
+   "cita": true,
+   "ubic": "Base CUARTA, p. 18"
+  },
+  {
+   "id": "CONV-076",
+   "grupo": "Convocatoria 2026",
+   "texto": "únicamente en la oficina receptora de la Delegación Regional Forestal que le corresponda, de acuerdo al municipio donde se ubica el predio",
+   "cita": true,
+   "ubic": "Base CUARTA, p. 18"
+  },
+  {
+   "id": "CONV-077",
+   "grupo": "Convocatoria 2026",
+   "texto": "ésta será responsable de la correcta integración de los requisitos, establecidos en las presentes Reglas, en los expedientes respectivos",
+   "cita": true,
+   "ubic": "Base CUARTA, p. 18"
+  },
+  {
+   "id": "CONV-078",
+   "grupo": "Convocatoria 2026",
+   "texto": "en ningún caso se podrán recibir solicitudes en oficinas centrales del Organismo o en una Delegación Regional Forestal que no le corresponda",
+   "cita": true,
+   "ubic": "Base CUARTA, p. 18"
+  },
+  {
+   "id": "CONV-079",
+   "grupo": "Convocatoria 2026",
+   "texto": "la documentación deberá estar completa, el horario de atención es de 9:00 a 17:00 horas, de lunes a viernes, en las siguientes oficinas",
+   "cita": true,
+   "ubic": "Base CUARTA, p. 18"
+  },
+  {
+   "id": "CONV-083",
+   "grupo": "Convocatoria 2026",
+   "texto": "La oficina receptora entregará al solicitante, comprobante de recepción, con el nombre y firma de quien le recibe, siempre y cuando cumplan con todos los requisitos",
+   "cita": true,
+   "ubic": "Base CUARTA, p. 19"
+  },
+  {
+   "id": "CONV-084",
+   "grupo": "Convocatoria 2026",
+   "texto": "La documentación deberá estar completa para que la solicitud sea atendida, en su caso la Delegación Regional Forestal correspondiente informará lo conducente conforme al acuse",
+   "cita": true,
+   "ubic": "Base CUARTA, p. 19"
+  },
+  {
+   "id": "CONV-085",
+   "grupo": "Convocatoria 2026",
+   "texto": "contará con un término de cinco días hábiles a partir de la recepción de la solicitud para la presentación de la documentación faltante",
+   "cita": true,
+   "ubic": "Base CUARTA, p. 19"
+  },
+  {
+   "id": "CONV-086",
+   "grupo": "Convocatoria 2026",
+   "texto": "siempre y cuando este tiempo no exceda la fecha límite, establecida en la Convocatoria, para la recepción de solicitudes; generando el folio de solicitud correspondiente",
+   "cita": true,
+   "ubic": "Base CUARTA, p. 19"
+  },
+  {
+   "id": "CONV-087",
+   "grupo": "Convocatoria 2026",
+   "texto": "en caso de no complementar la documentación faltante dentro de los plazos establecidos se tendrá por desechada su solicitud.",
+   "cita": true,
+   "ubic": "Base CUARTA, p. 19"
+  },
+  {
+   "id": "CONV-090",
+   "grupo": "Convocatoria 2026",
+   "texto": "“PROBOSQUE” no tendrá responsabilidad alguna respecto a los gastos que los interesados hubieren realizado para su participación, por lo que es de advertirse como improcedente cualquier reclamación o solicitud de reembolso",
+   "cita": true,
+   "ubic": "Base CUARTA, p. 19"
+  },
+  {
+   "id": "CONV-091",
+   "grupo": "Convocatoria 2026",
+   "texto": "Para los Programas PSAHEM y CAPTURANDO CARBONO: ACTIVIDAD PLAZO I. Recepción y registro de A partir del día hábil siguiente de la publicación de la Convocatoria y hasta el 27 de marzo de 2026.",
+   "cita": true,
+   "ubic": "Base QUINTA, PSAHEM y Capturando Carbono fr. I, p. 19"
+  },
+  {
+   "id": "CONV-092",
+   "grupo": "Convocatoria 2026",
+   "texto": "Al cierre de la Convocatoria se realizarán las evaluaciones correspondientes el cual no deberá calificación en campo; exceder al último día hábil del mes de junio de 2026 para la validación de las solicitudes.",
+   "cita": true,
+   "ubic": "Base QUINTA, PSAHEM y Capturando Carbono fr. II, p. 19"
+  },
+  {
+   "id": "CONV-094",
+   "grupo": "Convocatoria 2026",
+   "texto": "fallo será inapelable; así mismo, el periodo determinado será del término del punto anterior hasta el último día hábil del mes de julio de 2026.",
+   "cita": true,
+   "ubic": "Base QUINTA, PSAHEM y Capturando Carbono fr. III, p. 19"
+  },
+  {
+   "id": "CONV-099",
+   "grupo": "Convocatoria 2026",
+   "texto": "VI. Entrega del recurso económico Se entregará la primera ministración por el 70% o 100% del monto total aprobado según sea el caso, (dependerá de la disponibilidad del posterior a la firma del Contrato de Adhesión.",
+   "cita": true,
+   "ubic": "Base QUINTA, PSAHEM y Capturando Carbono fr. VI, p. 20"
+  },
+  {
+   "id": "CONV-124",
+   "grupo": "Convocatoria 2026",
+   "texto": "“PROBOSQUE”, con base en el fallo que emita el Comité de cada Programa, dará a conocer con carácter de inapelable, a través de la página web",
+   "cita": true,
+   "ubic": "Base SEXTA, p. 21"
+  },
+  {
+   "id": "CONV-146",
+   "grupo": "Convocatoria 2026",
+   "texto": "La presente Convocatoria entrará en vigor al día siguiente de su publicación en el Periódico Oficial “Gaceta del Gobierno” y estará vigente, hasta en tanto no se emita otra, o concluya el Programa.",
+   "cita": true,
+   "ubic": "Transitorio SEGUNDO, p. 22"
+  },
+  {
+   "id": "PSAH-002",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "Que mediante Acuerdo FIPASAHEM 25/EXT039/01, de fecha 18 de diciembre 2025, el Comité Técnico del Fideicomiso Pago por Servicios Ambientales Hidrológicos del Estado de México, acordó por unanimidad de votos, aprobar la modificación a las Reglas 2026",
+   "cita": true,
+   "ubic": "Considerandos, p. 25"
+  },
+  {
+   "id": "PSAH-051",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "la cual será incorporada al expediente respectivo, siendo responsabilidad de dicha Unidad administrativa turnar en forma conjunta con los demás requisitos al área ejecutora.",
+   "cita": true,
+   "ubic": "8.1.1.2 fr. II, p. 32"
+  },
+  {
+   "id": "PSAH-052",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "En dicha solicitud se deberá de designar una Segunda persona beneficiaria, quien por imposibilidad del titular o mediante causa justificada, podrá recibir el apoyo directamente",
+   "cita": true,
+   "ubic": "8.1.1.2 fr. II, p. 32"
+  },
+  {
+   "id": "PSAH-055",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "Los datos personales recabados, serán tratados en términos de la Ley de Protección de Datos Personales en Posesión de Sujetos Obligados del Estado de México y Municipios",
+   "cita": true,
+   "ubic": "8.1.1.2 fr. III, p. 32"
+  },
+  {
+   "id": "PSAH-058",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "conformada por la Resolución Presidencial, Acta de Posesión y Deslinde y en su caso Plano definitivo; o resolución ejecutoriada por la autoridad competente. Los Núcleos Agrarios que ya se encuentren certificados por el PROCEDE, presentarán únicamente el ADDATE o ADDATBC.",
+   "cita": true,
+   "ubic": "8.1.1.2 fr. VI inciso a, p. 32"
+  },
+  {
+   "id": "PSAH-059",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "Las Personas Físicas y/o Jurídico Colectivas: Documento legible que acredite la propiedad o posesión del predio que se destinará al Programa inmatriculación administrativa, escritura pública, sentencia ejecutoriada emitida por autoridad competente",
+   "cita": true,
+   "ubic": "8.1.1.2 fr. VI inciso b, p. 32"
+  },
+  {
+   "id": "PSAH-063",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "Copia del acta de asamblea de elección vigente, respecto del órgano de representación, inscrita o presentada para su trámite ante el RAN",
+   "cita": true,
+   "ubic": "8.1.1.2 fr. VII inciso a.1, p. 33"
+  },
+  {
+   "id": "PSAH-064",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "Acta de asamblea en donde se manifieste el consentimiento para incorporarse a los beneficios de los Programas, debiendo estar inscrita o presentada ante el Registro Agrario Nacional (RAN)",
+   "cita": true,
+   "ubic": "8.1.1.2 fr. VII inciso a.2, p. 33"
+  },
+  {
+   "id": "PSAH-097",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "Recibir la información necesaria en tiempo y forma respecto a la aplicación de la Convocatoria y las presentes Reglas, a través de la instancia ejecutora y del personal de las Delegaciones Regionales Forestales de PROBOSQUE",
+   "cita": true,
+   "ubic": "8.1.6 fr. I, p. 37"
+  },
+  {
+   "id": "PSAH-098",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "Recibir de conformidad el apoyo otorgado en caso de ser aprobado; III. Reserva y privacidad de su información personal conforme a la normatividad aplicable del INFOEM.",
+   "cita": true,
+   "ubic": "8.1.6 fr. II-III, p. 37"
+  },
+  {
+   "id": "PSAH-110",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "a través de cheque, por lo que la persona beneficiaria deberá recoger donde se le indique y hacer efectivo el cobro en un periodo no mayor a 3 meses. Solo se podrá reexpedir otro cheque bajo causa plenamente justificada",
+   "cita": true,
+   "ubic": "8.1.7 fr. XVI, p. 38"
+  },
+  {
+   "id": "PSAH-144",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "La Instancia Ejecutora a través de las áreas de la Dirección de Restauración y Fomento Forestal, revisa, registra, integra, valida y digitaliza los expedientes con la documentación anexa",
+   "cita": true,
+   "ubic": "10.1 fr. II, p. 41"
+  },
+  {
+   "id": "PSAH-160",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "Los pagos del monto total aprobado (70% y 30%), según corresponda, se solicitarán a la Fiduciaria a través de la Secretaría Técnica del Comité Técnico del FIPASAHEM, en un plazo máximo de 5 días hábiles",
+   "cita": true,
+   "ubic": "10.1 fr. X, p. 41"
+  },
+  {
+   "id": "PSAH-176",
+   "grupo": "Reglas PSAHEM 2026",
+   "texto": "considerando como información clasificada a todas aquellas personas beneficiarias que sean vulnerables ante cualquier ilícito por la superficie y monto aprobado.",
+   "cita": true,
+   "ubic": "14, p. 42"
+  },
+  {
+   "id": "CC-071",
+   "grupo": "Reglas Capturando Carbono 2026",
+   "texto": "contará con un término de cinco días hábiles a partir de la recepción de la solicitud para la presentación de la documentación faltante, siempre y cuando este tiempo no exceda la fecha límite",
+   "cita": true,
+   "ubic": "8.1.1.2 fr. XIV, p. 73"
+  },
+  {
+   "id": "PLAN-051",
+   "grupo": "Reglas Plantaciones 2026",
+   "texto": "contará con un término de cinco días hábiles a partir de la recepción de la solicitud para la presentación de la documentación faltante",
+   "cita": true,
+   "ubic": "8.1.1.2 fr. XII, p. 91"
+  },
+  {
+   "id": "MFS-047",
+   "grupo": "Reglas MFS 2026",
+   "texto": "contará con un término de cinco días hábiles a partir de la recepción de la solicitud para la presentación de la documentación faltante, siempre y cuando este tiempo no exceda la fecha límite",
+   "cita": true,
+   "ubic": "8.1.1.2, p. 115"
+  },
+  {
+   "id": "PEGR-055",
+   "grupo": "Reglas Guardabosques 2026",
+   "texto": "Realizar recorridos de vigilancia forestal, en forma sistemática en su área de influencia para la detección oportuna de tala ilegal, incendios forestales, daños a la reforestación, presencia de plagas y enfermedades forestales,",
+   "cita": true,
+   "ubic": "8.1.7 g), p. 11"
+  },
+  {
+   "id": "PEGR-060",
+   "grupo": "Reglas Guardabosques 2026",
+   "texto": "Entregar reportes mensuales de las actividades realizadas, en las oficinas de las Delegaciones Regionales Forestales (en formato preestablecido).",
+   "cita": true,
+   "ubic": "8.1.7 l), p. 11"
+  },
+  {
+   "id": "MGO-074",
+   "grupo": "Manual General de Organización",
+   "texto": "Gestionar ante la Agencia Digital del Estado de México, el desarrollo, modificaciones y actualizaciones de sistemas informáticos, así como el soporte de los contenidos y la arquitectura en el portal web.",
+   "cita": true,
+   "ubic": "Unidad de Comunicación Social y Tecnologías de la Información, función 2, p. 38"
+  },
+  {
+   "id": "MGO-076",
+   "grupo": "Manual General de Organización",
+   "texto": "Desarrollar e implantar sistemas informáticos a solicitud de las unidades administrativas de PROBOSQUE.",
+   "cita": true,
+   "ubic": "Unidad de Comunicación Social y Tecnologías de la Información, función 7, p. 38"
+  },
+  {
+   "id": "MGO-186",
+   "grupo": "Manual General de Organización",
+   "texto": "Promover, programar, operar, verificar e informar el seguimiento de la ejecución de los programas y acciones de PROBOSQUE en materia de protección, restauración y fomento forestal",
+   "cita": true,
+   "ubic": "Delegaciones Regionales Forestales, objetivo, p. 53"
+  },
+  {
+   "id": "FORM-001",
+   "grupo": "Formato FO-PB-501A",
+   "texto": "Folios de Refrendo / Mantenimiento (2023, 2024, 2025)",
+   "cita": true,
+   "ubic": "Encabezado"
+  },
+  {
+   "id": "FORM-002",
+   "grupo": "Formato FO-PB-501A",
+   "texto": "III. Programa a solicitar",
+   "cita": true,
+   "ubic": "Sección III"
+  },
+  {
+   "id": "FORM-003",
+   "grupo": "Formato FO-PB-501A",
+   "texto": "Segunda persona beneficiaria:",
+   "cita": true,
+   "ubic": "Sección I.1-I.3"
+  },
+  {
+   "id": "FORM-004",
+   "grupo": "Formato FO-PB-501A",
+   "texto": "¿La persona solicitante forma parte de uno de estos grupos? De ser así, Indicar cual:",
+   "cita": true,
+   "ubic": "Sección I.4"
+  },
+  {
+   "id": "FORM-005",
+   "grupo": "Formato FO-PB-501A",
+   "texto": "Nombre del Predio (Con base en la documentación legal)",
+   "cita": true,
+   "ubic": "Sección II"
+  },
+  {
+   "id": "FORM-008",
+   "grupo": "Formato FO-PB-501A",
+   "texto": "Lugar de reunión y fecha para visita técnica de campo y/u Observaciones:",
+   "cita": true,
+   "ubic": "Comprobante de recepción"
+  },
+  {
+   "id": "FORM-009",
+   "grupo": "Formato FO-PB-501A",
+   "texto": "Nota: Los Requisitos del número 1 al 8 aplican para todos los programas.",
+   "cita": true,
+   "ubic": "Sección IV"
+  },
+  {
+   "id": "FORM-012",
+   "grupo": "Formato FO-PB-501A",
+   "texto": "mencionando el folio del expediente donde se ubica dicha documentación",
+   "cita": true,
+   "ubic": "Nota de refrendos"
+  },
+  {
+   "id": "FORM-013",
+   "grupo": "Formato FO-PB-501A",
+   "texto": "se le notificará a la persona solicitante a través de la Delegación Regional Forestal correspondiente",
+   "cita": true,
+   "ubic": "Nota de refrendos"
+  },
+  {
+   "id": "FORM-015",
+   "grupo": "Formato FO-PB-501A",
+   "texto": "Observaciones a los documentos presentados por la persona solicitante:",
+   "cita": true,
+   "ubic": "Hoja 2"
+  },
+  {
+   "id": "FORM-016",
+   "grupo": "Formato FO-PB-501B",
+   "texto": "Concepto y modalidad a solicitar",
+   "cita": true,
+   "ubic": "Sección III"
+  },
+  {
+   "id": "FORM-020",
+   "grupo": "Formato FO-PB-501B",
+   "texto": "De este anexo se otorga copia al solicitante con firma y sello de la Delegación",
+   "cita": true,
+   "ubic": "Hoja 2"
+  },
+  {
+   "id": "LST-001",
+   "grupo": "Listados de resultados 2026 (conteos del equipo)",
+   "texto": "PSAHEM 2026: 269 personas beneficiarias, 52,539.23 ha y $148,901,391.00 asignados.",
+   "cita": false,
+   "ubic": "Listado de Personas Beneficiarias PSAHEM 2026, renglón TOTAL GENERAL (ListPersBeneficiariasPasahem202606.pdf)"
+  },
+  {
+   "id": "LST-002",
+   "grupo": "Listados de resultados 2026 (conteos del equipo)",
+   "texto": "PSAHEM 2026: 321 solicitudes factibles se quedaron sin recurso (32,319.00 ha; $74,715,600.00).",
+   "cita": false,
+   "ubic": "Listado de Solicitudes Factibles sin Recursos PSAHEM 2026, renglón TOTAL GENERAL (ListSoliciFactSinRecPasahem202606.pdf)"
+  },
+  {
+   "id": "LST-003",
+   "grupo": "Listados de resultados 2026 (conteos del equipo)",
+   "texto": "PSAHEM 2026: 143 solicitudes no factibles. En 79 el motivo empieza con «por incumplimiento» de requisitos del numeral 8.1.1.2 (la fracción VII se cita 53 veces y la VI más de 20). Las otras 64 son 42 por criterios de selección y 22 por inelegibilidad.",
+   "cita": false,
+   "ubic": "Listado de Solicitudes No Factibles PSAHEM 2026, columna de motivo (ListSolNoFactPasahem202606.pdf)"
+  },
+  {
+   "id": "LST-005",
+   "grupo": "Listados de resultados 2026 (conteos del equipo)",
+   "texto": "En el listado de no factibles de Restauración Forestal Integral modalidad uno, el subtotal de Toluca dice 10 registros y la lista tiene 11; el total dice 38 y hay 39 folios.",
+   "cita": false,
+   "ubic": "ListSolNoFact-RestFtalIntegral-ModaUno202607.pdf, p. 1 y renglón TOTAL"
+  },
+  {
+   "id": "LST-016",
+   "grupo": "Listados de resultados 2026 (conteos del equipo)",
+   "texto": "Guardabosques 2026: 35 núcleos agrarios beneficiarios, $25,550.00 cada uno, $894,250.00 en total.",
+   "cita": false,
+   "ubic": "Listado de Personas Beneficiarias Guardabosques 2026, renglón TOTAL (ListPersBenefGuardabosques202609.pdf)"
+  },
+  {
+   "id": "LST-017",
+   "grupo": "Listados de resultados 2026 (conteos del equipo)",
+   "texto": "En el listado de Guardabosques el subtotal de Naucalpan dice $25,500.00 y su único registro es de $25,550.00.",
+   "cita": false,
+   "ubic": "ListPersBenefGuardabosques202609.pdf, p. 1, subtotal Naucalpan"
+  },
+  {
+   "id": "LST-020",
+   "grupo": "Listados de resultados 2026 (conteos del equipo)",
+   "texto": "Los 14 listados de personas beneficiarias 2026 suman 964 folios distintos; 134 aparecen en más de un programa.",
+   "cita": false,
+   "ubic": "Cruce de folios hecho por el equipo sobre los listados FO-PB-516 de 2026"
+  },
+  {
+   "id": "LST-021",
+   "grupo": "Listados de resultados 2026 (conteos del equipo)",
+   "texto": "Los folios siguen el patrón PB + dos dígitos del año + dos dígitos de la delegación + consecutivo. En el listado de PSAHEM las 269 claves de delegación coinciden.",
+   "cita": false,
+   "ubic": "Cruce de folios hecho por el equipo sobre los listados FO-PB-516 de 2026"
+  }
+ ],
+ "nec": [
+  {
+   "rol": "Oficina receptora de la Delegación Regional Forestal",
+   "id": "N-01",
+   "necesidad": "Saber qué documentos le tocan a cada solicitud y cuáles faltan.",
+   "prioridad": "Alta",
+   "origen": "Convocatoria 2026, Base CUARTA, Gaceta p. 18 (CONV-077)\nFormato FO-PB-501A, Sección IV (FORM-009)\nReglas PSAHEM 2026, 8.1.1.2 fr. VI inciso a, Gaceta p. 32 (PSAH-058)\nReglas PSAHEM 2026, 8.1.1.2 fr. VI inciso b, Gaceta p. 32 (PSAH-059)\nReglas PSAHEM 2026, 8.1.1.2 fr. VII inciso a.1, Gaceta p. 33 (PSAH-063)\nListado de Solicitudes No Factibles PSAHEM 2026 (LST-003)",
+   "evid": [
+    "CONV-077",
+    "FORM-009",
+    "PSAH-058",
+    "PSAH-059",
+    "PSAH-063",
+    "LST-003"
+   ]
+  },
+  {
+   "rol": "Oficina receptora de la Delegación Regional Forestal",
+   "id": "N-02",
+   "necesidad": "Llevar la cuenta del plazo que tiene cada solicitud para completar documentos.",
+   "prioridad": "Alta",
+   "origen": "Convocatoria 2026, Base CUARTA, Gaceta p. 19 (CONV-085, CONV-086, CONV-087)\nReglas Plantaciones 2026, 8.1.1.2 fr. XII, Gaceta p. 91 (PLAN-051)\nReglas MFS 2026, 8.1.1.2, Gaceta p. 115 (MFS-047)\nReglas Capturando Carbono 2026, 8.1.1.2 fr. XIV, Gaceta p. 73 (CC-071)",
+   "evid": [
+    "CONV-085",
+    "CONV-086",
+    "CONV-087",
+    "PLAN-051",
+    "MFS-047",
+    "CC-071"
+   ]
+  },
+  {
+   "rol": "Oficina receptora de la Delegación Regional Forestal",
+   "id": "N-03",
+   "necesidad": "Un registro de solicitudes con folio que sirva para varios programas y de un año al siguiente.",
+   "prioridad": "Media",
+   "origen": "Formato FO-PB-501A, Encabezado (FORM-001)\nFormato FO-PB-501A, Sección III (FORM-002)\nFormato FO-PB-501A, Nota de refrendos (FORM-012)\nCruce de folios hecho por el equipo sobre los listados FO-PB-516 de 2026 (LST-020, LST-021)",
+   "evid": [
+    "FORM-001",
+    "FORM-002",
+    "FORM-012",
+    "LST-020",
+    "LST-021"
+   ]
+  },
+  {
+   "rol": "Persona solicitante",
+   "id": "N-04",
+   "necesidad": "Saber qué documentos le faltan y hasta qué día puede entregarlos.",
+   "prioridad": "Alta",
+   "origen": "Convocatoria 2026, Base CUARTA, Gaceta p. 19 (CONV-084, CONV-085, CONV-087)",
+   "evid": [
+    "CONV-084",
+    "CONV-085",
+    "CONV-087"
+   ]
+  },
+  {
+   "rol": "Persona solicitante",
+   "id": "N-05",
+   "necesidad": "Saber cómo va su trámite sin tener que ir a la Delegación.",
+   "prioridad": "Media",
+   "origen": "Reglas PSAHEM 2026, 8.1.6 fr. I, Gaceta p. 37 (PSAH-097)\nConvocatoria 2026, Base CUARTA, Gaceta p. 18 (CONV-076)\nFormato FO-PB-501A, Nota de refrendos (FORM-013)",
+   "evid": [
+    "PSAH-097",
+    "CONV-076",
+    "FORM-013"
+   ]
+  }
+ ],
+ "rf": [
+  {
+   "id": "RF-01",
+   "texto": "Registrar a la persona solicitante y su predio con los datos de la Solicitud Única: tipo de persona, nombre o denominación, representantes, segunda persona beneficiaria, nombre y municipio del predio.",
+   "n": [
+    "N-03"
+   ],
+   "regla": "FORM-003, FORM-005, PSAH-052",
+   "prioridad": "Alta",
+   "acepta": "Se captura una solicitud con los mismos datos de las secciones I y II del FO-PB-501A."
+  },
+  {
+   "id": "RF-02",
+   "texto": "Registrar en una misma solicitud uno o varios programas, con la superficie que se pide en cada uno.",
+   "n": [
+    "N-03"
+   ],
+   "regla": "FORM-002",
+   "prioridad": "Alta",
+   "acepta": "Una solicitud puede llevar PSAHEM y Restauración al mismo tiempo."
+  },
+  {
+   "id": "RF-03",
+   "texto": "Mostrar la lista de documentos que aplica según el programa y el tipo de persona, y marcar cada uno como entregado o faltante.",
+   "n": [
+    "N-01"
+   ],
+   "regla": "FORM-009, PSAH-058, PSAH-059, PSAH-063",
+   "prioridad": "Alta",
+   "acepta": "A un núcleo agrario que pide PSAHEM con representante le aparece el acta de asamblea de elección; a una persona física no."
+  },
+  {
+   "id": "RF-04",
+   "texto": "Calcular la fecha límite para completar documentos: cinco días hábiles desde la recepción, sin pasar de la fecha de cierre de la convocatoria.",
+   "n": [
+    "N-02"
+   ],
+   "regla": "CONV-085, CONV-086, CONV-091",
+   "prioridad": "Alta",
+   "acepta": "Una solicitud recibida el martes 3 de marzo de 2026 vence el martes 10. Una recibida el miércoles 25 de marzo vence el viernes 27, que fue el cierre."
+  },
+  {
+   "id": "RF-05",
+   "texto": "Clasificar cada solicitud como completa, pendiente o vencida, y mostrarle a la Delegación las pendientes ordenadas por fecha de vencimiento.",
+   "n": [
+    "N-01",
+    "N-02"
+   ],
+   "regla": "CONV-083, CONV-084, CONV-087",
+   "prioridad": "Alta",
+   "acepta": "Una solicitud pendiente cuyo plazo ya pasó aparece como vencida para que la Delegación la dé por desechada."
+  },
+  {
+   "id": "RF-06",
+   "texto": "Generar el folio y el comprobante de recepción con predio, municipio, quién recibe y fecha. Si faltan documentos, el comprobante dice cuáles y hasta cuándo se pueden entregar.",
+   "n": [
+    "N-03",
+    "N-04"
+   ],
+   "regla": "CONV-083, CONV-084, CONV-086, FORM-008, LST-021",
+   "prioridad": "Alta",
+   "acepta": "El folio sigue el patrón que se ve en los listados (PB, año, delegación y consecutivo) y no se repite."
+  },
+  {
+   "id": "RF-07",
+   "texto": "Dar una consulta por folio donde la persona vea el estado de su solicitud y, si está pendiente, qué le falta y la fecha límite.",
+   "n": [
+    "N-05"
+   ],
+   "regla": "PSAH-097, CONV-084",
+   "prioridad": "Media",
+   "acepta": "Con el folio se ve el estado. No aparecen nombres, CURP ni datos del predio."
+  },
+  {
+   "id": "RNF-01",
+   "texto": "Proteger los datos personales: cada Delegación entra con usuario y contraseña y solo ve sus solicitudes, y la consulta pública no muestra datos personales.",
+   "n": [
+    "N-03",
+    "N-05"
+   ],
+   "regla": "PSAH-055, PSAH-098",
+   "prioridad": "Alta",
+   "acepta": "Un usuario de la Delegación Toluca no puede abrir una solicitud de Texcoco."
+  },
+  {
+   "id": "RNF-02",
+   "texto": "Poder cambiar la lista de documentos, la fecha de cierre y los días inhábiles sin tocar el código, porque las reglas se modifican cada año.",
+   "n": [
+    "N-01",
+    "N-02"
+   ],
+   "regla": "PSAH-002, CONV-146",
+   "prioridad": "Alta",
+   "acepta": "Se agrega un documento nuevo a un programa desde una pantalla de configuración."
+  },
+  {
+   "id": "RNF-03",
+   "texto": "Pedir los datos en el mismo orden que el formato FO-PB-501A, para que capturar no implique aprender algo distinto.",
+   "n": [
+    "N-03"
+   ],
+   "regla": "FORM-002, FORM-009",
+   "prioridad": "Media",
+   "acepta": "Las pantallas siguen las secciones I, II, III y IV del formato."
+  }
+ ],
+ "riesgos": [
+  {
+   "id": "R-01",
+   "riesgo": "El análisis es documental. Las reglas dicen cómo debe ser el trámite, y en la operación diaria puede haber detalles que no están escritos y que el sistema no contemple.",
+   "P": 2,
+   "I": 3,
+   "accion": "Apegar las pantallas al formato oficial (RNF-03), dejar configurable lo que puede variar (RNF-02) y anotar como supuesto cada punto donde la regla es ambigua.",
+   "origen": "Método del proyecto; CONV-086"
+  },
+  {
+   "id": "R-02",
+   "riesgo": "Las reglas y los requisitos cambian cada año. Si la lista de documentos no se actualiza, el sistema pediría cosas equivocadas.",
+   "P": 3,
+   "I": 2,
+   "accion": "Lista de documentos y fechas configurables (RNF-02) y revisión de la convocatoria cada enero.",
+   "origen": "PSAH-002, CONV-146"
+  },
+  {
+   "id": "R-03",
+   "riesgo": "El comprobante lleva firma y sello, y la solicitud se llena en un formato de Word. Si el personal tiene que capturar lo mismo dos veces, deja de usar el sistema.",
+   "P": 2,
+   "I": 3,
+   "accion": "El comprobante sale impreso del sistema listo para firma y sello (RF-06) y la captura sigue el orden del formato (RNF-03).",
+   "origen": "FORM-008, FORM-020"
+  },
+  {
+   "id": "R-04",
+   "riesgo": "Contar mal los cinco días, por un día inhábil o porque PROBOSQUE los cuente de otra forma, y marcar como vencida una solicitud que seguía en plazo.",
+   "P": 2,
+   "I": 3,
+   "accion": "Calendario de días inhábiles configurable. El sistema solo avisa; quien da por desechada la solicitud es la Delegación (RF-05).",
+   "origen": "CONV-085, CONV-087"
+  },
+  {
+   "id": "R-05",
+   "riesgo": "Que el proyecto crezca hacia dictamen o pagos y no se termine nada.",
+   "P": 2,
+   "I": 3,
+   "accion": "El alcance es el de este documento. Lo demás queda anotado para después.",
+   "origen": "Decisión del equipo"
+  },
+  {
+   "id": "R-06",
+   "riesgo": "En PROBOSQUE los sistemas los desarrolla o gestiona su Unidad de Comunicación Social y Tecnologías de la Información ante la Agencia Digital del Estado. La propuesta podría no adoptarse tal cual.",
+   "P": 2,
+   "I": 2,
+   "accion": "Documentar la instalación y presentarle la propuesta a esa Unidad.",
+   "origen": "MGO-074, MGO-076"
+  },
+  {
+   "id": "R-07",
+   "riesgo": "La consulta por folio no le sirve a quien no tiene internet. El formato pregunta si la persona pertenece a un grupo en situación de vulnerabilidad, así que es parte de la población que se atiende.",
+   "P": 2,
+   "I": 2,
+   "accion": "La consulta es un extra. La ventanilla y el comprobante impreso se mantienen.",
+   "origen": "FORM-004, CONV-076"
+  },
+  {
+   "id": "R-08",
+   "riesgo": "Que se expongan datos personales como CURP o ubicación de predios.",
+   "P": 1,
+   "I": 3,
+   "accion": "Acceso por Delegación y consulta pública sin datos personales (RNF-01).",
+   "origen": "PSAH-055, PSAH-176"
+  }
+ ],
+ "hu": [
+  {
+   "id": "HU-01",
+   "historia": "Como persona que atiende la ventanilla, quiero registrar a quien solicita y su predio una sola vez, para no volver a capturarlos si pide otro programa.",
+   "criterios": "Se capturan los datos de las secciones I y II del formato. Si la persona ya estaba registrada, se usa ese registro.",
+   "rf": [
+    "RF-01"
+   ],
+   "pts": 3,
+   "sprint": "Sprint 1"
+  },
+  {
+   "id": "HU-02",
+   "historia": "Como persona que atiende la ventanilla, quiero marcar en una misma solicitud los programas que se piden y su superficie.",
+   "criterios": "Se pueden elegir varios programas, cada uno con su superficie.",
+   "rf": [
+    "RF-02"
+   ],
+   "pts": 2,
+   "sprint": "Sprint 1"
+  },
+  {
+   "id": "HU-03",
+   "historia": "Como persona que atiende la ventanilla, quiero ver la lista de documentos que le tocan a esta solicitud y marcar los que sí se entregaron, para saber qué falta antes de dar el comprobante.",
+   "criterios": "La lista cambia según programa y tipo de persona. Cada documento queda como entregado o faltante.",
+   "rf": [
+    "RF-03"
+   ],
+   "pts": 5,
+   "sprint": "Sprint 1"
+  },
+  {
+   "id": "HU-04",
+   "historia": "Como persona solicitante, quiero recibir un comprobante con mi folio y con lo que me falta, para tener constancia de mi trámite.",
+   "criterios": "El comprobante se imprime con folio, predio, municipio, quién recibió y fecha. Si faltan documentos, los enlista.",
+   "rf": [
+    "RF-06"
+   ],
+   "pts": 3,
+   "sprint": "Sprint 1"
+  },
+  {
+   "id": "HU-05",
+   "historia": "Como persona que atiende la ventanilla, quiero que el sistema calcule la fecha límite y me enseñe qué solicitudes están por vencer, para avisar a tiempo.",
+   "criterios": "Cuenta cinco días hábiles con tope en el cierre. La lista de pendientes sale ordenada por vencimiento.",
+   "rf": [
+    "RF-04",
+    "RF-05"
+   ],
+   "pts": 5,
+   "sprint": "Sprint 2"
+  },
+  {
+   "id": "HU-06",
+   "historia": "Como persona solicitante, quiero consultar con mi folio cómo va mi solicitud, para no ir a la Delegación solo a preguntar.",
+   "criterios": "Muestra estado, documentos faltantes y fecha límite. No muestra datos personales.",
+   "rf": [
+    "RF-07"
+   ],
+   "pts": 3,
+   "sprint": "Sprint 2"
+  },
+  {
+   "id": "HU-07",
+   "historia": "Como responsable del programa, quiero actualizar la lista de documentos y las fechas de la convocatoria cada año.",
+   "criterios": "Se agregan, quitan o cambian documentos por programa y tipo de persona. Se registran fecha de cierre y días inhábiles.",
+   "rf": [
+    "RNF-02"
+   ],
+   "pts": 3,
+   "sprint": "Sprint 2"
+  },
+  {
+   "id": "HU-08",
+   "historia": "Como responsable de una Delegación, quiero que solo mi personal pueda ver las solicitudes de mi Delegación.",
+   "criterios": "Acceso con usuario y contraseña. Cada usuario pertenece a una Delegación.",
+   "rf": [
+    "RNF-01"
+   ],
+   "pts": 3,
+   "sprint": "Sprint 2"
+  }
+ ]
+}

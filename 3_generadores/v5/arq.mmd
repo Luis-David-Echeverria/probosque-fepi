@@ -1,0 +1,20 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Arial','fontSize':'17px','primaryColor':'#EEF4F0','primaryBorderColor':'#1F4D3A','primaryTextColor':'#1b2a22','lineColor':'#1F4D3A','clusterBkg':'#ffffff','clusterBorder':'#B9CBBE'}}}%%
+flowchart TB
+  subgraph D["Delegación Regional Forestal"]
+    V["Personal de ventanilla<br/>(navegador web)"]
+  end
+  S["Persona solicitante<br/>(navegador o teléfono)"]
+  subgraph N["Servidor en la nube"]
+    W["Servidor web<br/>Nginx con HTTPS"]
+    A["Aplicación<br/>Django"]
+    B[("Base de datos<br/>PostgreSQL")]
+    F["Documentos<br/>escaneados"]
+  end
+  R["Respaldo diario<br/>en otro almacenamiento"]
+  V -- "captura y comprobante" --> W
+  S -- "consulta por folio" --> W
+  W --> A
+  A --> B
+  A --> F
+  B -. copia .-> R
+  F -. copia .-> R

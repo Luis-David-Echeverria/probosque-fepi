@@ -1,0 +1,82 @@
+# Sistema de gestión de apoyos forestales de PROBOSQUE · MVP
+
+Proyecto escolar de Formulación y Evaluación de Proyectos Informáticos (ESCOM-IPN). No es un sitio oficial de PROBOSQUE.
+
+El MVP es la primera entrega del plan: **M1 Convocatorias** y **M2 Solicitudes y expedientes**, más usuarios, permisos y bitácora.
+Implementa tres programas: PSAHEM, Capturando Carbono y Plantaciones Sustentables. Los otros tres están en el catálogo para las entregas siguientes.
+
+## Cómo correrlo
+
+Necesitas Node.js 20 o más reciente.
+
+```
+npm run instalar     # una sola vez
+npm run dev          # API en http://localhost:3001 y web en http://localhost:5173
+npm test             # 25 pruebas: reglas de negocio y pruebas de aceptación
+```
+
+En Windows también puedes dar doble clic a `iniciar.bat`: instala, compila, abre el navegador y deja el sistema en http://localhost:3001.
+
+Para verlo como quedaría instalado: `npm run build` y luego `npm start` (todo en http://localhost:3001).
+Para borrar los datos y empezar de cero: `npm run reiniciar-datos`.
+
+No hay que instalar base de datos. Se usa PostgreSQL embebido (PGlite) y los datos quedan en `server/datos`.
+
+## Usuarios de demostración
+
+Contraseña de todos: `probosque2026`
+
+| Usuario | Perfil | Qué puede hacer |
+|---|---|---|
+| `ventanilla.toluca` | Ventanilla, Delegación Toluca | Recibir solicitudes de su Delegación, marcar documentos, avisar y turnar |
+| `ventanilla.valle` | Ventanilla, Delegación Valle de Bravo | Lo mismo, en su Delegación |
+| `ejecutora` | Instancia ejecutora | Ver todas las solicitudes, configurar y publicar la convocatoria, ver la bitácora |
+| `admin` | Sistemas | Crear usuarios y ver la bitácora |
+
+La convocatoria 2026 cerró el 27 de marzo, así que el sistema arranca en **modo demostración**, como si hoy fuera 10 de marzo de 2026. Se cambia en Configuración.
+
+## Qué hace
+
+| Pantalla | Historias del plan |
+|---|---|
+| Convocatoria pública, con los documentos que pide cada caso | HU-19, HU-20 |
+| Consulta por folio, sin datos personales | HU-15 |
+| Calculadora de masa forestal (provisional) | fuera del plan, pedida por el profesor |
+| Nueva solicitud en el orden del formato FO-PB-501A | HU-04 a HU-09, HU-18, HU-21 |
+| Bandeja ordenada por fecha límite | HU-12, HU-13 |
+| Detalle: documentos, acuse o comprobante imprimible, avisos y turno | HU-07, HU-09, HU-14, HU-17 |
+| Configuración: fechas, plazo, días inhábiles, conceptos y montos | HU-01, HU-02, HU-03, HU-25 |
+| Usuarios y bitácora | HU-10, HU-11 |
+
+## Reglas de negocio
+
+Están en `server/src/reglas.js`, cada una con la clave de evidencia del Análisis de necesidades, y se prueban en `server/test/reglas.test.js`.
+
+| Regla | Fuente |
+|---|---|
+| Cinco días hábiles para completar documentos, sin pasar del cierre | CONV-085, CONV-086, CONV-091 |
+| Solicitud desechada si no se completa a tiempo | CONV-087 |
+| Solo recibe la Delegación del municipio del predio | CONV-076, CONV-078 |
+| Folio: PB + año + Delegación + consecutivo | LST-021 |
+| Lista de documentos según programa y tipo de persona | FORM-009 |
+| Refrendo con documentación vigente: solo la CURP | FORM-012 |
+| Calculadora: densidad, cobertura, límites de superficie y montos | CONV-033 a CONV-057, CC-028 |
+
+## Pendientes y supuestos
+
+- **Catálogo de municipios por Delegación:** es de ejemplo (`server/src/semilla.js`). Falta cargar el oficial.
+- **Calculadora de masa forestal:** es una propuesta nuestra mientras el profesor define el alcance.
+- **Cierre de Plantaciones:** usamos el mismo 27 de marzo de PSAHEM y Capturando Carbono; por confirmar.
+- **Plazo desde el día hábil siguiente a la recepción** y **consecutivo de tres dígitos:** son lecturas nuestras.
+- Faltan del MVP: adjuntar documentos escaneados (HU-16), Guardabosques (HU-22, HU-23), proyecto técnico (HU-24), copiar parámetros (HU-26) y Manejo Forestal (HU-27).
+
+## Estructura
+
+```
+server/src/reglas.js    reglas de negocio puras
+server/src/semilla.js   datos iniciales de la convocatoria 2026
+server/src/db.js        esquema y carga inicial
+server/src/app.js       API
+server/test/            pruebas
+client/src/pages/       pantallas
+```

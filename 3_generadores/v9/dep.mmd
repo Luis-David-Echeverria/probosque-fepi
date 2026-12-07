@@ -1,0 +1,12 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Arial','fontSize':'16px','primaryColor':'#EEF4F0','primaryBorderColor':'#1F4D3A','primaryTextColor':'#1b2a22','lineColor':'#1F4D3A','clusterBkg':'#ffffff','clusterBorder':'#B9CBBE'}}}%%
+flowchart LR
+  U1["Equipos de las<br/>9 Delegaciones"] -- "HTTPS" --> NG
+  U2["Áreas centrales"] -- "HTTPS" --> NG
+  U3["Público"] -- "HTTPS" --> NG
+  subgraph SRV["Servidor Linux (2 vCPU, 4 GB)"]
+    NG["Servidor web<br/>con certificado TLS"] --> AP["Aplicación<br/>Python / Django"]
+    AP --> PG[("PostgreSQL")]
+    AP --> AR["Archivos<br/>digitalizados"]
+  end
+  PG -. "respaldo diario" .-> BK["Almacenamiento<br/>de respaldo"]
+  AR -. "respaldo diario" .-> BK

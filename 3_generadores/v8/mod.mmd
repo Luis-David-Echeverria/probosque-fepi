@@ -1,0 +1,10 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Arial','fontSize':'16px','primaryColor':'#EEF4F0','primaryBorderColor':'#1F4D3A','primaryTextColor':'#1b2a22','lineColor':'#1F4D3A','clusterBkg':'#ffffff','clusterBorder':'#B9CBBE'}}}%%
+flowchart LR
+  M1["M1<br/>Convocatorias"] -- "parámetros<br/>del ejercicio" --> M2["M2<br/>Solicitudes y<br/>expedientes"]
+  M2 -- "expediente<br/>completo" --> M3["M3<br/>Dictaminación"]
+  M3 -- "listado<br/>preliminar" --> M4["M4<br/>Aprobación y<br/>resultados"]
+  M4 -- "apoyos<br/>aprobados" --> M5["M5<br/>Formalización<br/>y pagos"]
+  M5 -- "contratos y<br/>compromisos" --> M6["M6<br/>Seguimiento"]
+  M6 -- "soporte de la<br/>siguiente ministración" --> M5
+  M6 -- "cumplimientos e<br/>incumplimientos" --> M7["M7<br/>Cierre y<br/>estadísticas"]
+  M7 -- "listado de<br/>incumplidos" --> M3

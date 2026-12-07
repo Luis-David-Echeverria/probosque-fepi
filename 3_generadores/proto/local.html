@@ -1,0 +1,244 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui}[hidden]{display:none!important}img{max-width:100%}</style></head><body><title>Ventanilla Solicitud Única</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Disposición: barra superior con pestañas; cada vista es una columna de trabajo como la hoja del formato FO-PB-501A. */
+:root{
+  --bg:#f3f6f3; --surface:#ffffff; --ink:#18261f; --muted:#5b6b62; --line:#cfdad3;
+  --brand:#1f4d3a; --brand-ink:#ffffff; --soft:#e6efe9;
+  --ok:#1d6b45; --ok-bg:#dcefe3; --warn:#8a5a00; --warn-bg:#fbeecb; --bad:#9b2c2c; --bad-bg:#f8dcd9;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif; --text:"Inter","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111814; --surface:#1a231e; --ink:#e8efe9; --muted:#a3b3a9; --line:#34443b;
+  --brand:#8fd1ae; --brand-ink:#0f1a14; --soft:#22302a;
+  --ok:#8fd1ae; --ok-bg:#1e3a2c; --warn:#f0c768; --warn-bg:#3c3216; --bad:#f2a39c; --bad-bg:#44201d; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#111814; --surface:#1a231e; --ink:#e8efe9; --muted:#a3b3a9; --line:#34443b;
+  --brand:#8fd1ae; --brand-ink:#0f1a14; --soft:#22302a;
+  --ok:#8fd1ae; --ok-bg:#1e3a2c; --warn:#f0c768; --warn-bg:#3c3216; --bad:#f2a39c; --bad-bg:#44201d; color-scheme:dark }
+body{background:var(--bg);color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-block:18px 14px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:-.01em}
+.brand small{display:block;font-family:var(--text);font-weight:400;font-size:12.5px;color:var(--muted);letter-spacing:0}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{padding:7px 12px;border-radius:6px;color:var(--muted);text-decoration:none;font-weight:500;font-size:14px}
+nav a[aria-current="page"]{background:var(--brand);color:var(--brand-ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.demo{margin-block:14px 0;font-size:12.5px;color:var(--muted)}
+h1{font-family:var(--display);font-weight:600;font-size:24px;margin:26px 0 4px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:16px;margin:0 0 10px}
+p.lead{color:var(--muted);margin:0 0 18px;max-width:68ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.stat b{display:block;font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.bad{background:var(--bad-bg);color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=number],input[type=date],select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check input{margin-top:3px;width:17px;height:17px;accent-color:var(--brand);flex:none}
+.check label{font-size:14px;font-weight:400;color:var(--ink);margin:0}
+.check small{display:block;color:var(--muted);font-size:12px}
+.progs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.prog{border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.prog .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px;font-size:13.5px}
+.prog input[type=number]{width:92px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button{font:inherit;font-weight:600;padding:9px 16px;border-radius:6px;border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);cursor:pointer}
+button.ghost{background:transparent;color:var(--brand)}
+.rule{font-size:12px;color:var(--muted);margin-top:8px}
+.acuse{border:1px dashed var(--line);border-radius:8px;padding:18px;background:var(--surface)}
+.acuse .folio{font-family:var(--display);font-size:30px;font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.acuse dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:12px 0;font-size:14px}
+.acuse dt{color:var(--muted)} .acuse dd{margin:0}
+.firma{margin-top:22px;padding-top:8px;border-top:1px solid var(--ink);width:min(320px,100%);font-size:12.5px;color:var(--muted)}
+ul.plain{margin:6px 0 0;padding-left:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.err{color:var(--bad);font-size:13.5px;margin-top:8px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Ventanilla · Solicitud Única<small id="deleg-hdr"></small></div>
+    <nav id="nav">
+      <a href="#solicitudes">Solicitudes</a><a href="#nueva">Nueva solicitud</a><a href="#consulta">Consulta por folio</a><a href="#configuracion">Configuración</a>
+    </nav>
+  </header>
+  <p class="demo">Prototipo de un proyecto escolar. Las personas, predios y folios son ejemplos inventados; las reglas son las de la Convocatoria 2026 de PROBOSQUE.</p>
+  <main id="view"></main>
+</div>
+
+<script>
+// ---------- Reglas (Convocatoria 2026, Base CUARTA; formato FO-PB-501A, sección IV)
+const DELEG = {"01":"Toluca","02":"Naucalpan","03":"Texcoco","04":"Tejupilco","05":"Atlacomulco","06":"Coatepec Harinas","07":"Valle de Bravo","08":"Amecameca","09":"Jilotepec"};
+const MUNI = {"Toluca":"01","Metepec":"01","Lerma":"01","Zinacantepec":"01","Naucalpan":"02","Tlalnepantla":"02","Zumpango":"02","Texcoco":"03","Teotihuacan":"03","Tecámac":"03","Tejupilco":"04","Tlatlaya":"04","Luvianos":"04","Atlacomulco":"05","Ixtlahuaca":"05","San Felipe del Progreso":"05","Tenancingo":"06","Villa Guerrero":"06","Malinalco":"06","Valle de Bravo":"07","Villa Victoria":"07","Amanalco":"07","Amecameca":"08","Chalco":"08","Tlalmanalco":"08","Jilotepec":"09","Aculco":"09","Villa del Carbón":"09"};
+const TIPOS = {propietario:"Propietario", poseedor:"Poseedor", nucleo:"Núcleo agrario", sociedad:"Sociedad"};
+const PROGS = [
+  {k:"psahem", g:"PSAHEM", t:"Pago por Servicios Ambientales Hidrológicos"},
+  {k:"rfi", g:"Restauración Hidrológico-Forestal", t:"Restauración Forestal Integral"},
+  {k:"agua", g:"Restauración Hidrológico-Forestal", t:"Bosques de Agua"},
+  {k:"pres", g:"Restauración Hidrológico-Forestal", t:"Preservación de reforestaciones establecidas"},
+  {k:"pfc", g:"Plantaciones Sustentables", t:"Plantación forestal comercial"},
+  {k:"mant", g:"Plantaciones Sustentables", t:"Mantenimiento de plantaciones comerciales"},
+  {k:"nav", g:"Plantaciones Sustentables", t:"Mantenimiento de plantaciones navideñas"},
+  {k:"cc", g:"Capturando Carbono", t:"Capturando Carbono"}
+];
+const DOCS = [
+  {n:1, t:"Identificación oficial vigente con fotografía", si:()=>true},
+  {n:2, t:"CURP actualizada", si:()=>true},
+  {n:3, t:"FO-PB-502, Registro de Información de la persona solicitante", si:()=>true},
+  {n:4, t:"Documento que acredita la propiedad o posesión del terreno", si:()=>true},
+  {n:5, t:"Acta de asamblea de incorporación a los programas, inscrita o en trámite ante el RAN", por:"Ejidos y comunidades", si:s=>s.tipo==="nucleo"},
+  {n:6, t:"Acta de asamblea de elección vigente de los órganos de representación", por:"Ejidos y comunidades", si:s=>s.tipo==="nucleo"},
+  {n:7, t:"Documento de legal constitución protocolizado ante Notario Público", por:"Personas jurídicas colectivas", si:s=>s.tipo==="sociedad"},
+  {n:8, t:"Documento vigente que acredita la representación legal", por:"Hay representante legal", si:s=>s.rep},
+  {n:9, t:"Proyecto Técnico de Restauración Forestal Integral, físico o digital", por:"Restauración Forestal Integral", si:s=>s.progs.rfi>0},
+  {n:10, t:"Registro de plantación o constancia de que está en trámite", por:"Capturando Carbono y plantaciones navideñas", si:s=>s.progs.cc>0||s.progs.nav>0},
+  {n:11, t:"Certificado de Manejo Forestal", por:"PSAHEM con predio certificado", opcional:true, si:s=>s.progs.psahem>0&&s.cert}
+];
+const cfg = {cierre:"2026-03-27", inhabiles:["2026-03-16"], hoy:"2026-03-12", deleg:"01"};
+
+// ---------- Cálculos
+const iso = d => d.toISOString().slice(0,10);
+const fromIso = s => new Date(s+"T12:00:00Z");
+function esHabil(d){ const w=d.getUTCDay(); return w!==0 && w!==6 && !cfg.inhabiles.includes(iso(d)); }
+// Cinco días hábiles a partir de la recepción, sin pasar del cierre de la convocatoria.
+function fechaLimite(recepcion){ let d=fromIso(recepcion), n=0; while(n<5){ d.setUTCDate(d.getUTCDate()+1); if(esHabil(d)) n++; } const f=iso(d); return f>cfg.cierre?cfg.cierre:f; }
+function docsDe(s){ return DOCS.filter(d=>d.si(s)); }
+function faltantes(s){ return docsDe(s).filter(d=>!d.opcional && !s.entregados.includes(d.n)); }
+function estado(s){ if(!faltantes(s).length) return "completa"; return cfg.hoy>s.limite ? "vencida" : "pendiente"; }
+function nuevoFolio(deleg){ const n=sol.filter(s=>s.folio.slice(4,6)===deleg).length+1; return "PB26"+deleg+String(n).padStart(3,"0"); }
+const fmt = s => { const [y,m,d]=s.split("-"); return d+"/"+m+"/"+y; };
+const esc = t => String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- Ejemplos (inventados)
+const sol = [];
+function alta(o){ const s=Object.assign({rep:false,cert:false,progs:{},entregados:[]},o); PROGS.forEach(p=>{ s.progs[p.k]=s.progs[p.k]||0; }); s.limite=fechaLimite(s.recepcion); s.folio=s.folio||nuevoFolio(s.deleg); sol.push(s); return s; }
+alta({nombre:"Ejido de ejemplo Uno", tipo:"nucleo", predio:"Predio de ejemplo La Loma", municipio:"Zinacantepec", deleg:"01", recepcion:"2026-03-03", progs:{psahem:180}, entregados:[1,2,3,4,5]});
+alta({nombre:"Persona física de ejemplo A", tipo:"propietario", predio:"Predio de ejemplo El Encino", municipio:"Lerma", deleg:"01", recepcion:"2026-03-09", progs:{agua:12, cc:8}, entregados:[1,2,3,4]});
+alta({nombre:"Sociedad de ejemplo, S. P. R.", tipo:"sociedad", rep:true, predio:"Predio de ejemplo Las Cruces", municipio:"Toluca", deleg:"01", recepcion:"2026-03-10", progs:{pfc:25}, entregados:[1,2,3,4,7,8]});
+alta({nombre:"Ejido de ejemplo Dos", tipo:"nucleo", predio:"Predio de ejemplo Agua Fría", municipio:"Metepec", deleg:"01", recepcion:"2026-03-11", progs:{psahem:240, rfi:6}, entregados:[1,2,3,4,6]});
+alta({nombre:"Persona física de ejemplo B", tipo:"poseedor", predio:"Predio de ejemplo El Mirador", municipio:"Lerma", deleg:"01", recepcion:"2026-03-12", progs:{nav:3}, entregados:[1,2,3,4,10]});
+
+// ---------- Vistas
+const view = document.getElementById("view");
+const chip = e => ({completa:'<span class="chip ok">Completa</span>', pendiente:'<span class="chip warn">Pendiente</span>', vencida:'<span class="chip bad">Vencida</span>'}[e]);
+const progTxt = s => PROGS.filter(p=>s.progs[p.k]>0).map(p=>p.t+" ("+s.progs[p.k]+" ha)").join("; ");
+
+function vSolicitudes(){
+  const mias = sol.filter(s=>s.deleg===cfg.deleg);
+  const c = {completa:0,pendiente:0,vencida:0}; mias.forEach(s=>c[estado(s)]++);
+  const ord = mias.slice().sort((a,b)=>{ const o={vencida:0,pendiente:1,completa:2}; return o[estado(a)]-o[estado(b)] || a.limite.localeCompare(b.limite); });
+  view.innerHTML = `<h1>Solicitudes recibidas</h1>
+  <p class="lead">Primero aparecen las que tienen documentos pendientes, ordenadas por la fecha en que se les vence el plazo.</p>
+  <div class="stats"><div class="stat"><b>${mias.length}</b><span>recibidas</span></div><div class="stat"><b>${c.completa}</b><span>completas</span></div><div class="stat"><b>${c.pendiente}</b><span>pendientes de documentos</span></div><div class="stat"><b>${c.vencida}</b><span>con plazo vencido</span></div></div>
+  <div class="panel tablebox"><table><thead><tr><th>Folio</th><th>Solicitante y predio</th><th>Programas</th><th>Recibida</th><th>Estado</th><th>Qué falta</th></tr></thead><tbody>
+  ${ord.map(s=>{ const f=faltantes(s), e=estado(s); return `<tr><td class="num"><b>${s.folio}</b></td><td>${esc(s.nombre)}<br><small style="color:var(--muted)">${esc(s.predio)}, ${esc(s.municipio)}</small></td><td>${esc(progTxt(s))}</td><td class="num">${fmt(s.recepcion)}</td><td>${chip(e)}${e!=="completa"?`<br><small style="color:var(--muted)">${e==="vencida"?"venció el":"vence el"} ${fmt(s.limite)}</small>`:""}</td><td>${f.length?f.map(d=>"Doc. "+d.n).join(", "):"Nada"}</td></tr>`; }).join("")}
+  </tbody></table></div>
+  <p class="rule">Fecha de trabajo de este ejemplo: ${fmt(cfg.hoy)}. Una solicitud vencida se muestra aquí para que la Delegación la dé por desechada; el sistema no lo hace solo.</p>`;
+}
+
+let borr = null;
+function vNueva(){
+  borr = borr || {tipo:"nucleo", rep:false, cert:false, pmf:false, nombre:"", segunda:"", grupo:"Ninguno", predio:"", municipio:"Zinacantepec", localidad:"", recepcion:cfg.hoy, progs:{}, entregados:[]};
+  const s = borr; PROGS.forEach(p=>{ s.progs[p.k]=s.progs[p.k]||0; });
+  const grupos = [...new Set(PROGS.map(p=>p.g))];
+  view.innerHTML = `<h1>Nueva solicitud</h1>
+  <p class="lead">Los datos se piden en el mismo orden que el formato FO-PB-501A.</p>
+  <form id="f" novalidate>
+  <div class="panel"><h2>I. Persona solicitante</h2><div class="grid">
+    <div><label for="tipo">Tipo de persona</label><select id="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}" ${s.tipo===k?"selected":""}>${v}</option>`).join("")}</select></div>
+    <div><label for="nombre">Nombre, denominación o razón social</label><input type="text" id="nombre" value="${esc(s.nombre)}" placeholder="Ejido de ejemplo Tres"></div>
+    <div><label for="segunda">Segunda persona beneficiaria</label><input type="text" id="segunda" value="${esc(s.segunda)}"></div>
+    <div><label for="grupo">Grupo en situación de vulnerabilidad</label><select id="grupo">${["Ninguno","Grupo de mujeres o de pueblos indígenas","Personas que se autorreconocen como afromexicanas","Personas con enfermedades crónico degenerativas","Otro de los que lista el formato"].map(g=>`<option ${s.grupo===g?"selected":""}>${g}</option>`).join("")}</select></div>
+  </div><div class="check" style="margin-top:8px"><input type="checkbox" id="rep" ${s.rep?"checked":""}><label for="rep">El trámite lo hace un representante legal</label></div></div>
+  <div class="panel"><h2>II. Predio</h2><div class="grid">
+    <div><label for="predio">Nombre del predio, como viene en el documento legal</label><input type="text" id="predio" value="${esc(s.predio)}"></div>
+    <div><label for="municipio">Municipio</label><select id="municipio">${Object.keys(MUNI).map(m=>`<option ${s.municipio===m?"selected":""}>${m}</option>`).join("")}</select></div>
+    <div><label for="localidad">Población o localidad</label><input type="text" id="localidad" value="${esc(s.localidad)}"></div>
+    <div><label for="recepcion">Fecha de recepción</label><input type="date" id="recepcion" value="${s.recepcion}"></div>
+  </div>
+  <div class="check" style="margin-top:8px"><input type="checkbox" id="pmf" ${s.pmf?"checked":""}><label for="pmf">Predio con Programa de Manejo Forestal vigente</label></div>
+  <div class="check"><input type="checkbox" id="cert" ${s.cert?"checked":""}><label for="cert">Predio certificado</label></div>
+  <p class="rule" id="deleg-msg"></p></div>
+  <div class="panel"><h2>III. Programas que solicita</h2><p class="rule" style="margin:0 0 10px">Escribe la superficie en hectáreas de cada concepto que se pide. Una misma solicitud puede llevar varios.</p>
+    <div class="progs">${grupos.map(g=>`<div class="prog"><b>${g}</b>${PROGS.filter(p=>p.g===g).map(p=>`<div class="row"><label for="p-${p.k}" style="margin:0;font-weight:400;color:var(--ink);font-size:13.5px">${g===p.t||p.k==="psahem"?"Superficie":p.t}</label><input type="number" min="0" step="0.01" id="p-${p.k}" value="${s.progs[p.k]||""}" placeholder="ha"></div>`).join("")}</div>`).join("")}</div></div>
+  <div class="panel"><h2>IV. Documentos que le tocan a esta solicitud</h2><div id="docs"></div><p class="rule">La lista sale de la sección IV del formato. Los documentos 1 a 4 se piden siempre; los demás dependen del tipo de persona y de los programas.</p></div>
+  <div class="actions"><button type="submit">Registrar y generar comprobante</button><button type="button" class="ghost" id="limpiar">Limpiar</button><span class="err" id="err" role="alert"></span></div>
+  </form>`;
+  const $ = id => document.getElementById(id);
+  function leer(){ s.tipo=$("tipo").value; s.nombre=$("nombre").value.trim(); s.segunda=$("segunda").value.trim(); s.grupo=$("grupo").value; s.rep=$("rep").checked; s.predio=$("predio").value.trim(); s.municipio=$("municipio").value; s.localidad=$("localidad").value.trim(); s.recepcion=$("recepcion").value||cfg.hoy; s.pmf=$("pmf").checked; s.cert=$("cert").checked; PROGS.forEach(p=>{ s.progs[p.k]=parseFloat($("p-"+p.k).value)||0; }); }
+  function pintaDocs(){ const ds=docsDe(s); s.entregados=s.entregados.filter(n=>ds.some(d=>d.n===n));
+    $("docs").innerHTML = ds.map(d=>`<div class="check"><input type="checkbox" id="d-${d.n}" data-n="${d.n}" ${s.entregados.includes(d.n)?"checked":""}><label for="d-${d.n}">${d.n}. ${d.t}${d.por||d.opcional?`<small>${d.por||""}${d.opcional?". Opcional: no detiene la solicitud.":""}</small>`:""}</label></div>`).join("");
+    const dg=MUNI[s.municipio]; $("deleg-msg").textContent = "Le corresponde la Delegación Regional Forestal "+DELEG[dg]+(dg!==cfg.deleg?". No es esta Delegación: la solicitud solo se recibe donde le toca al municipio del predio.":"."); }
+  $("f").addEventListener("input", e=>{ if(e.target.dataset.n){ const n=+e.target.dataset.n; s.entregados = e.target.checked ? [...s.entregados,n] : s.entregados.filter(x=>x!==n); return; } leer(); pintaDocs(); });
+  $("limpiar").addEventListener("click", ()=>{ borr=null; vNueva(); });
+  $("f").addEventListener("submit", e=>{ e.preventDefault(); leer();
+    const dg=MUNI[s.municipio]; let m="";
+    if(!s.nombre||!s.predio) m="Falta el nombre de la persona solicitante o del predio.";
+    else if(!PROGS.some(p=>s.progs[p.k]>0)) m="Indica la superficie de al menos un programa.";
+    else if(dg!==cfg.deleg) m="Este predio le toca a la Delegación "+DELEG[dg]+". No se puede recibir aquí.";
+    else if(s.recepcion>cfg.cierre) m="La recepción de la convocatoria cerró el "+fmt(cfg.cierre)+".";
+    if(m){ $("err").textContent=m; return; }
+    const nueva = alta(Object.assign({}, s, {deleg:dg, progs:Object.assign({}, s.progs), entregados:s.entregados.slice()}));
+    borr=null; ultimo=nueva.folio; location.hash="#comprobante"; });
+  pintaDocs();
+}
+
+let ultimo = null;
+function vComprobante(){
+  const s = sol.find(x=>x.folio===ultimo) || sol[1]; const f=faltantes(s), e=estado(s);
+  view.innerHTML = `<h1>Comprobante de recepción</h1>
+  <p class="lead">Se imprime y se entrega con firma y sello de la Delegación, igual que el anexo del formato.</p>
+  <div class="acuse"><div style="display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:baseline"><div><div style="font-size:12.5px;color:var(--muted)">Folio de solicitud</div><div class="folio">${s.folio}</div></div><div>${chip(e)}</div></div>
+  <dl><dt>Solicitante</dt><dd>${esc(s.nombre)} (${TIPOS[s.tipo]})</dd><dt>Predio</dt><dd>${esc(s.predio)}, ${esc(s.municipio)}</dd><dt>Programas</dt><dd>${esc(progTxt(s))}</dd><dt>Recibida</dt><dd>${fmt(s.recepcion)} en la Delegación Regional Forestal ${DELEG[s.deleg]}</dd></dl>
+  ${f.length?`<div class="panel" style="margin:0"><h2>Documentos que faltan</h2><ul class="plain">${f.map(d=>`<li>${d.n}. ${d.t}</li>`).join("")}</ul><p style="margin:10px 0 0"><b>Se pueden entregar hasta el ${fmt(s.limite)}.</b> Si no se completan en ese plazo, la solicitud se tiene por desechada.</p><p class="rule">Cinco días hábiles a partir de la recepción, sin pasar del cierre del ${fmt(cfg.cierre)}. Convocatoria 2026, Base CUARTA.</p></div>`:`<p><b>La documentación está completa.</b> La recepción no compromete a PROBOSQUE a otorgar el apoyo; la solicitud pasa a evaluación.</p>`}
+  <div class="firma">Nombre, firma, fecha y sello de quien recibe</div></div>
+  <div class="actions"><a href="#solicitudes"><button type="button" class="ghost">Volver a solicitudes</button></a><a href="#consulta"><button type="button" class="ghost">Ver cómo lo consulta la persona</button></a></div>`;
+}
+
+function vConsulta(){
+  view.innerHTML = `<h1>Consulta por folio</h1>
+  <p class="lead">Es lo que ve la persona solicitante. Solo muestra el estado del trámite; no aparecen nombres, CURP ni datos del predio.</p>
+  <div class="panel"><form id="fc"><label for="folio">Folio de solicitud</label><div class="actions" style="margin:0"><input type="text" id="folio" value="${ultimo||"PB2601002"}" style="max-width:220px" autocomplete="off"><button type="submit">Consultar</button></div></form><div id="res" style="margin-top:14px"></div></div>`;
+  const pinta = ()=>{ const fo=document.getElementById("folio").value.trim().toUpperCase(); const s=sol.find(x=>x.folio===fo); const r=document.getElementById("res");
+    if(!s){ r.innerHTML='<p class="err">No hay ninguna solicitud con ese folio. Revisa que esté escrito como en tu comprobante.</p>'; return; }
+    const f=faltantes(s), e=estado(s);
+    r.innerHTML = `<p style="margin:0 0 8px">Folio <b>${s.folio}</b> ${chip(e)}</p>` + (e==="completa" ? "<p>Tu documentación está completa. La solicitud está en evaluación y los resultados se publican en la página de PROBOSQUE.</p>"
+      : e==="pendiente" ? `<p>Te faltan estos documentos. Puedes entregarlos en tu Delegación hasta el <b>${fmt(s.limite)}</b>.</p><ul class="plain">${f.map(d=>`<li>${d.t}</li>`).join("")}</ul>`
+      : `<p>El plazo para completar documentos venció el ${fmt(s.limite)}. Acude a tu Delegación para saber cómo quedó tu solicitud.</p>`); };
+  document.getElementById("fc").addEventListener("submit", e=>{ e.preventDefault(); pinta(); }); pinta();
+}
+
+function vConfig(){
+  view.innerHTML = `<h1>Configuración de la convocatoria</h1>
+  <p class="lead">Las reglas cambian cada año. Aquí se actualizan las fechas y los documentos sin tocar el programa.</p>
+  <div class="two"><div class="panel"><h2>Fechas</h2><div class="grid">
+    <div><label for="c-cierre">Cierre de recepción</label><input type="date" id="c-cierre" value="${cfg.cierre}"></div>
+    <div><label for="c-hoy">Fecha de trabajo del ejemplo</label><input type="date" id="c-hoy" value="${cfg.hoy}"></div>
+    <div><label for="c-inh">Días inhábiles, separados por coma</label><input type="text" id="c-inh" value="${cfg.inhabiles.join(", ")}"></div>
+    <div><label for="c-del">Delegación de esta ventanilla</label><select id="c-del">${Object.entries(DELEG).map(([k,v])=>`<option value="${k}" ${cfg.deleg===k?"selected":""}>${v}</option>`).join("")}</select></div></div>
+    <p class="rule">Al cambiar una fecha se recalcula el plazo de todas las solicitudes pendientes.</p></div>
+  <div class="panel"><h2>Documentos del formato FO-PB-501A</h2><div class="tablebox"><table><thead><tr><th>#</th><th>Documento</th><th>Cuándo se pide</th></tr></thead><tbody>${DOCS.map(d=>`<tr><td class="num">${d.n}</td><td>${d.t}</td><td>${d.por||"Siempre"}${d.opcional?" (opcional)":""}</td></tr>`).join("")}</tbody></table></div></div></div>`;
+  const upd = ()=>{ cfg.cierre=document.getElementById("c-cierre").value||cfg.cierre; cfg.hoy=document.getElementById("c-hoy").value||cfg.hoy; cfg.deleg=document.getElementById("c-del").value;
+    cfg.inhabiles=document.getElementById("c-inh").value.split(",").map(x=>x.trim()).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)); sol.forEach(s=>{ s.limite=fechaLimite(s.recepcion); }); hdr(); };
+  view.querySelectorAll("input,select").forEach(el=>el.addEventListener("change", upd));
+}
+
+function hdr(){ document.getElementById("deleg-hdr").textContent = "Delegación Regional Forestal "+DELEG[cfg.deleg]+" · Convocatoria 2026"; }
+const RUTAS = {solicitudes:vSolicitudes, nueva:vNueva, comprobante:vComprobante, consulta:vConsulta, configuracion:vConfig};
+function ruta(){ const h=(location.hash||"#solicitudes").slice(1); const k=RUTAS[h]?h:"solicitudes"; document.querySelectorAll("#nav a").forEach(a=>{ if(a.getAttribute("href")==="#"+k) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }); hdr(); RUTAS[k](); window.scrollTo(0,0); }
+window.addEventListener("hashchange", ruta); ruta();
+</script>
+</body></html>
