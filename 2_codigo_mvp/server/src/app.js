@@ -128,6 +128,9 @@ export function crearApp(db) {
     const pedidos = (b.conceptos || []).map((x) => ({ k: c.conceptos.find((k) => k.id === x.id && k.abierto), sup: Number(x.superficie) }));
     exigir(pedidos.length > 0 && pedidos.every((x) => x.k), 'Elige al menos un concepto abierto en la convocatoria.');
     exigir(pedidos.every((x) => x.sup > 0), 'Captura la superficie de cada concepto.');
+    for (const { k, sup } of pedidos)   // límites de superficie de cada concepto (CONV-033 a CONV-057)
+      exigir((k.sup_min == null || sup >= k.sup_min) && (k.sup_max == null || sup <= k.sup_max),
+        `En «${k.nombre}» la superficie va de ${k.sup_min ?? 'sin mínimo'} a ${k.sup_max ?? 'sin máximo'} hectáreas.`);
     const refrendo = String(b.refrendo_folio || '').trim().toUpperCase() || null;
     exigir(!refrendo || pedidos.every((x) => x.k.refrendo), 'Alguno de los conceptos elegidos no admite refrendo (FORM-012).');
     const aplican = R.requisitosAplicables(c.requisitos, { tipo: b.tipo, representante: !!b.representante, certificado: !!b.certificado,
@@ -141,9 +144,6 @@ export function crearApp(db) {
     const b = req.body || {}, h = await hoy(), c = await convocatoriaVigente();
     exigir(c.estado === 'publicada' && h >= c.inicio && h <= c.cierre, `La convocatoria recibe solicitudes del ${c.inicio} al ${c.cierre} (CONV-091).`);
     const { curp, mun, pedidos, refrendo, aplican } = await revisar(b, c);
-    for (const { k, sup } of pedidos)   // los límites de superficie se revisan antes de que la persona vaya a la Delegación
-      exigir((k.sup_min == null || sup >= k.sup_min) && (k.sup_max == null || sup <= k.sup_max),
-        `En «${k.nombre}» la superficie va de ${k.sup_min ?? 'sin mínimo'} a ${k.sup_max ?? 'sin máximo'} hectáreas.`);
     const listos = (b.listos || []).map(Number).filter((n) => aplican.some((r) => r.numero === n));
     const datos = { tipo: b.tipo, nombre: b.nombre.trim(), curp, representante: !!b.representante, predio: b.predio.trim(), municipio_id: mun.id,
       localidad: String(b.localidad || '').trim(), certificado: !!b.certificado, conceptos: pedidos.map((x) => ({ id: x.k.id, superficie: x.sup })),

@@ -10,7 +10,7 @@ Necesitas Node.js 20 o más reciente.
 ```
 npm run instalar     # una sola vez
 npm run dev          # API en http://localhost:3001 y web en http://localhost:5173
-npm test             # 26 pruebas: reglas de negocio y pruebas de aceptación
+npm test             # 30 pruebas: reglas de negocio, aceptación y contraste de la interfaz
 ```
 
 En Windows también puedes dar doble clic a `iniciar.bat`: instala, compila, abre el navegador y deja el sistema en http://localhost:3001.
@@ -42,7 +42,9 @@ La convocatoria 2026 cerró el 27 de marzo, así que el sistema arranca con fech
 | Pantalla | Historias del plan |
 |---|---|
 | Convocatoria pública, con los documentos que pide cada caso | HU-19, HU-20 |
-| Consulta por folio, sin datos personales | HU-15 |
+| Solicitud en línea: la persona llena su solicitud antes de ir y recibe una clave de pre-registro | HU-58 |
+| Recepción en ventanilla con la clave de pre-registro, sin volver a capturar | HU-59 |
+| Consulta por folio o por clave de pre-registro, sin datos personales | HU-15, HU-58 |
 | Calculadora de masa forestal | Plan del MVP, sección 1.2 |
 | Nueva solicitud en el orden del formato FO-PB-501A | HU-04 a HU-09, HU-18, HU-21 |
 | Bandeja ordenada por fecha límite | HU-12, HU-13 |
@@ -63,6 +65,16 @@ Están en `server/src/reglas.js`, cada una con la clave de evidencia del Anális
 | Lista de documentos según programa y tipo de persona | FORM-009 |
 | Refrendo con documentación vigente: solo la CURP | FORM-012 |
 | Calculadora: densidad, cobertura, límites de superficie y montos | CONV-033 a CONV-057, CC-028 |
+
+## Qué cambia respecto al trámite en papel
+
+La persona ya no se entera en la ventanilla de lo que le falta. Llena su solicitud en línea, el sistema le dice qué Delegación le toca, revisa la superficie del concepto y arma su lista de documentos. Con su clave de pre-registro (por ejemplo `PRE-7K4M2Q`) la ventanilla trae los datos, coteja los originales y recibe. La entrega en persona se mantiene porque la convocatoria la pide (CONV-076).
+
+## Línea visual y accesibilidad
+
+La interfaz usa la línea visual «bosque de oyamel»: verde oyamel para actuar, musgo para resaltar, corteza para lo secundario, papel de fondo, azul de agua para informar, resina para avisos y rojo madroño para errores. Los colores están en `client/src/estilos.css`.
+
+La guía de accesibilidad es WCAG 2.2 nivel AA. `server/test/contraste.test.js` lee la paleta y falla si un texto baja de 4.5 a 1 o un borde de 3 a 1. La tabla completa de criterios revisados está en el Plan del MVP, sección 3.9. No se ha probado con lector de pantalla.
 
 ## Pendientes y supuestos
 

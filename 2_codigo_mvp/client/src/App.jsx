@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Routes, Route, NavLink, Navigate, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Routes, Route, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api, sesion } from './api.js';
 import Inicio from './pages/Inicio.jsx';
 import Consulta from './pages/Consulta.jsx';
@@ -12,11 +12,16 @@ import Solicitud from './pages/Solicitud.jsx';
 import Configuracion from './pages/Configuracion.jsx';
 import Administracion from './pages/Administracion.jsx';
 
+// Título de la pestaña según la pantalla, para quien navega con lector de pantalla o con varias pestañas.
+const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/entrar', 'Entrar'], ['/solicitudes/nueva', 'Nueva solicitud'],
+  ['/solicitudes', 'Solicitudes'], ['/configuracion', 'Configuración'], ['/administracion', 'Usuarios y bitácora'], ['/', 'Convocatoria']];
 const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', admin: 'Sistemas' };
 
 export default function App() {
   const [s, setS] = useState(sesion.leer());
   const ir = useNavigate();
+  const { pathname } = useLocation();
+  useEffect(() => { document.title = `${TITULOS.find(([r]) => pathname.startsWith(r))[1]} · Apoyos forestales PROBOSQUE`; }, [pathname]);
   const u = s?.usuario;
   const entrar = (datos) => { sesion.guardar(datos); setS(datos); ir(datos.usuario.perfil === 'admin' ? '/administracion' : '/solicitudes'); };
   const salir = async () => { await api('/logout', { metodo: 'POST' }).catch(() => {}); sesion.borrar(); setS(null); ir('/'); };
@@ -24,9 +29,10 @@ export default function App() {
 
   return (
     <>
+      <a className="saltar" href="#contenido">Saltar al contenido</a>
       <header className="barra no-imprimir">
         <div className="barra-in">
-          <NavLink to="/" className="marca"><span className="hoja" aria-hidden="true" />Apoyos forestales</NavLink>
+          <NavLink to="/" className="marca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 6.5 9h3L5 15.5h3.5L4 21h6.5v2h3v-2H20l-4.5-5.5H19L14.5 9h3z" fill="#1f5c3f" /></svg>Apoyos forestales</NavLink>
           <nav>
             <NavLink to="/" end>Convocatoria</NavLink>
             {!u && <NavLink to="/solicitud-en-linea">Solicitud en línea</NavLink>}
@@ -43,7 +49,7 @@ export default function App() {
           </div>
         </div>
       </header>
-      <main>
+      <main id="contenido">
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/solicitud-en-linea" element={<Preregistro />} />

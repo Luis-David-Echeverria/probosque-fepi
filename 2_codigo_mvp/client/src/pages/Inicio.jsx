@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, fecha, pesos } from '../api.js';
 import MapaDelegaciones from './MapaDelegaciones.jsx';
+import Bosque from './Bosque.jsx';
 export default function Inicio() {
   const [c, setC] = useState(null);
   const [f, setF] = useState({ concepto: '', tipo: 'propietario', representante: false, certificado: false });
@@ -20,6 +21,7 @@ export default function Inicio() {
   return (
     <>
       <section className="portada">
+        <Bosque />
         <h1>{abierta ? <>Recibimos solicitudes hasta el {fecha(c.cierre)}</> : c.hoy < c.inicio ? <>La recepción abre el {fecha(c.inicio)}</> : <>La convocatoria {c.ejercicio} cerró el {fecha(c.cierre)}</>}</h1>
         <p>Llena tu Solicitud Única en línea y preséntala con tus documentos en la Delegación Regional Forestal del municipio donde está tu predio, de lunes a viernes de 9:00 a 17:00. Si te falta un documento tienes {c.plazo_dias} días hábiles para llevarlo.</p>
         <div className="ventana" role="img" aria-label={`Recepción del ${fecha(c.inicio)} al ${fecha(c.cierre)}`}>
