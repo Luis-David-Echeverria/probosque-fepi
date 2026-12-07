@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, fecha, pesos } from '../api.js';
+import MapaDelegaciones from './MapaDelegaciones.jsx';
 export default function Inicio() {
   const [c, setC] = useState(null);
   const [f, setF] = useState({ concepto: '', tipo: 'propietario', representante: false, certificado: false });
@@ -52,10 +53,12 @@ export default function Inicio() {
             {docs.length > 0 && <ol className="lista-docs">{docs.map((d) => <li key={d.numero} value={d.numero}>{d.descripcion}</li>)}</ol>}
             {docs.length > 0 && <p className="nota">Además de la Solicitud Única (formato FO-PB-501A). Los números son los del formato.</p>}
           </div>
-          <h2>Delegaciones</h2>
-          <div className="tarjeta"><table><tbody>{c.delegaciones.map((d) => <tr key={d.clave}><td><b>{d.nombre}</b></td><td className="gris">{d.municipios || 'Municipios por cargar'}</td></tr>)}</tbody></table></div>
         </section>
       </div>
+      <section>
+        <h2>Delegaciones Regionales Forestales</h2>
+        <MapaDelegaciones delegaciones={c.delegaciones} />
+      </section>
     </>
   );
 }

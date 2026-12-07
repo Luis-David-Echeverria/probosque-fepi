@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import * as R from './reglas.js';
 import { hashClave } from './db.js';
-import { TIPOS_PERSONA } from './semilla.js';
+import { OFICINAS, TIPOS_PERSONA } from './semilla.js';
 
 class Falla extends Error { constructor(estado, mensaje) { super(mensaje); this.estado = estado; } }
 const exigir = (cond, mensaje, estado = 400) => { if (!cond) throw new Falla(estado, mensaje); };
@@ -63,7 +63,8 @@ export function crearApp(db) {
     if (c.estado !== 'publicada') return res.json({ publicada: false, hoy: await hoy(), demo: !!(await uno(`select valor from ajustes where clave='fecha_simulada'`))?.valor });
     res.json({ publicada: true, ejercicio: c.ejercicio, nombre: c.nombre, inicio: c.inicio, cierre: c.cierre, plazo_dias: c.plazo_dias,
       conceptos: c.conceptos.filter((k) => k.abierto), tipos: TIPOS_PERSONA, hoy: await hoy(), demo: !!(await uno(`select valor from ajustes where clave='fecha_simulada'`))?.valor,
-      delegaciones: await q('select d.clave, d.nombre, coalesce(string_agg(m.nombre, \', \' order by m.nombre), \'\') as municipios from delegaciones d left join municipios m on m.delegacion=d.clave group by d.clave, d.nombre order by d.clave') });
+      delegaciones: (await q('select d.clave, d.nombre, coalesce(string_agg(m.nombre, \', \' order by m.nombre), \'\') as municipios from delegaciones d left join municipios m on m.delegacion=d.clave group by d.clave, d.nombre order by d.clave'))
+        .map((d) => ({ ...d, direccion: OFICINAS[d.clave]?.[0] ?? null, telefono: OFICINAS[d.clave]?.[1] ?? null })) });
   }));
   app.post('/api/publico/requisitos', ruta(async (req, res) => {
     const c = await convocatoriaVigente(); const b = req.body || {};

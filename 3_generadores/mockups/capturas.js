@@ -46,7 +46,9 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1180, height: 820, deviceScaleFactor: 1.5, mobile: false });
 
   // públicas
-  await ir('/'); await foto('m1_convocatoria');
+  await ir('/');
+  await js(`document.querySelector('.mapa-claves button').click(); 1`);   // deja elegida la primera Delegación para que se vea su ficha
+  await foto('m1_convocatoria');
   await ir('/calculadora');
   await js(`(() => { const pon = ${PON}; const s = document.querySelector('select'); const o = [...s.options].find((x) => x.value); if (o) pon(s, o.value); return 1; })()`);
   await espera(400);

@@ -50,6 +50,8 @@ Para comprobar una clave a mano: buscarla en la hoja Cotejo de la Matriz, abrir 
 
 Son capturas del MVP corriendo, con datos de ejemplo. Están en `3_generadores/mockups` y se vuelven a tomar con `node mockups/capturas.js`, con el MVP encendido (`npm run build` y `npm start` en `2_codigo_mvp`). El script usa el Edge instalado y no necesita paquetes.
 
+El mapa de Delegaciones del MVP se genera con `python mapa/generar_mapa.py ruta/al/México.json`. El archivo de límites municipales se descarga una vez del repositorio PhantomInsights/mexico-geojson (`2023/states/México.json`, licencia MIT, datos de CONABIO/INEGI). El script comprueba que los 125 nombres coincidan con el catálogo de la convocatoria antes de escribir los trazos.
+
 ## Pendientes
 
 - Completar el MVP: documentos escaneados (HU-16), Guardabosques (HU-22 y HU-23), proyecto técnico (HU-24), copiar parámetros (HU-26), Manejo Forestal (HU-27) y catálogo oficial de municipios.

@@ -109,6 +109,18 @@ fieldset { border: 0; border-top: 1px solid var(--linea); margin: 0; padding: .9
 .medidor .riel em { position: absolute; top: -5px; width: 2px; height: 22px; background: #fff; }
 .monto { display: flex; flex-direction: column; margin-bottom: 1rem; } .monto span { color: #a9bcb1; font-size: .9rem; } .monto b { font-family: var(--titulos); font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 1.05; letter-spacing: -.03em; }
 
+/* mapa de Delegaciones */
+.mapa { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.2rem 2rem; align-items: start; margin-top: .2rem; }
+.mapa svg { display: block; width: 100%; height: auto; }
+.mapa path { stroke: #fff; stroke-width: .7; stroke-linejoin: round; cursor: pointer; transition: opacity .15s; }
+.mapa path.tenue { opacity: .28; } .mapa path.sobre { stroke: var(--tinta); stroke-width: 1.6; }
+.mapa-claves { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.1rem; }
+.mapa-claves button { display: inline-flex; align-items: center; gap: .45rem; font: inherit; font-size: .9rem; font-weight: 550; color: var(--tinta); background: var(--niebla); border: 1px solid var(--linea); border-radius: 999px; padding: .3rem .8rem .3rem .55rem; cursor: pointer; }
+.mapa-claves button:hover, .mapa-claves button.activa { border-color: var(--tinta); background: #fff; } .mapa-claves button[aria-pressed=true] { background: var(--tinta); color: #fff; }
+.mapa-claves i { width: .8rem; height: .8rem; border-radius: 50%; }
+.mapa-ficha h3 { margin-top: 0; color: var(--tinta); font-size: 1.05rem; } .mapa-ficha p { margin: .35rem 0; }
+.mapa-municipio { font-family: var(--titulos); font-weight: 650; font-size: 1.15rem; }
+@media (max-width: 760px) { .mapa { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { .nombre { display: none; } .barra nav { order: 3; flex-basis: 100%; overflow-x: auto; flex-wrap: nowrap; } .barra nav a { white-space: nowrap; } .quien { margin-left: auto; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { .no-imprimir { display: none !important; } body { background: #fff; } main { padding: 0; } .tarjeta { box-shadow: none; } .docs li:not(.si) .num::after { content: ' (falta)'; } }

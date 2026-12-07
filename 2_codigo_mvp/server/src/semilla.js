@@ -5,6 +5,19 @@ export const DELEGACIONES = [
   ['01', 'Toluca'], ['02', 'Naucalpan'], ['03', 'Texcoco'], ['04', 'Tejupilco'], ['05', 'Atlacomulco'],
   ['06', 'Coatepec Harinas'], ['07', 'Valle de Bravo'], ['08', 'Amecameca'], ['09', 'Jilotepec'],
 ];
+// Oficina de cada Delegación: domicilio y teléfono de la misma tabla de la Convocatoria 2026, Base CUARTA (CONV-080 a CONV-082).
+// La de Jilotepec aparece sin número telefónico.
+export const OFICINAS = {
+  '01': ['Rancho Guadalupe S/N, Conjunto SEDAGRO, C.P. 52140, Metepec', '722 878 9907'],
+  '02': ['Avenida de la Santa Cruz S/N, Parque Naucalli, Col. Boulevares, C.P. 53140, Naucalpan de Juárez', '722 878 9908'],
+  '03': ['Emiliano Zapata S/N, Col. Barrio Santa Úrsula, C.P. 56190, Texcoco', '722 878 9909'],
+  '04': ['Patriotismo S/N, Col. Independencia, Zacatepec, C.P. 51412, Tejupilco', '722 878 9910'],
+  '05': ['Circuito Vial Jorge Jiménez Cantú S/N, Col. Las Fuentes, Atlacomulco', '722 878 9911'],
+  '06': ['Km. 1 de la Carretera Coatepec Harinas - Ixtapan de la Sal, Primera de San Miguel, C.P. 51700, Coatepec Harinas', '722 878 9912'],
+  '07': ['Boulevard Juan Herrera y Piña S/N, Centro de Servicios Administrativos, Edificio E, Interior 101, Col. El Calvario, C.P. 51200, Valle de Bravo', '722 878 9913'],
+  '08': ['Calle Plaza de la Constitución S/N, Col. Centro, C.P. 56900, Amecameca', '722 878 9914'],
+  '09': ['Avenida Guerrero esquina Justo Sierra, Unidad campesina José Martínez, Col. El Deni, C.P. 54240, Jilotepec', null],
+};
 // Municipios que atiende cada Delegación, según la tabla de oficinas de la Convocatoria 2026, Base CUARTA (CONV-080 a CONV-082).
 const POR_DELEGACION = {
   '01': 'Almoloya de Juárez, Almoloya del Río, Atizapán, Calimaya, Capulhuac, Chapultepec, Huixquilucan, Joquicingo, Lerma, Metepec, Mexicaltzingo, Ocoyoacac, Otzolotepec, Rayón, San Antonio la Isla, San Mateo Atenco, Temoaya, Tenango del Valle, Texcalyacac, Tianguistenco, Toluca, Xalatlaco, Xonacatlán, Zinacantepec',

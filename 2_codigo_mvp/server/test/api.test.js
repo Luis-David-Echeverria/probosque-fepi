@@ -1,6 +1,7 @@
 // Pruebas de aceptación sobre la API, con una base de datos en memoria.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { abrir } from '../src/db.js';
 import { crearApp } from '../src/app.js';
 import { CLAVE_DEMO } from '../src/semilla.js';
@@ -21,6 +22,17 @@ const con = (clave) => cat.conceptos.find((k) => k.clave === clave).id;
 const ejido = { tipo: 'nucleo_agrario', nombre: 'Ejido de prueba Uno', predio: 'Predio de prueba', municipio_id: mun('Toluca'),
   conceptos: [{ id: con('PSA-ALTA'), superficie: 120 }], entregados: [1, 2, 3, 4], fecha_recepcion: '2026-03-03' };
 let primera;
+
+test('La convocatoria pública da las nueve Delegaciones con su oficina y sus municipios, y el mapa los dibuja todos (CONV-080 a CONV-082)', async () => {
+  const { delegaciones } = (await api('/publico/convocatoria')).datos;
+  assert.equal(delegaciones.length, 9);
+  assert.ok(delegaciones.every((d) => d.direccion));
+  assert.deepEqual(delegaciones.filter((d) => !d.telefono).map((d) => d.nombre), ['Jilotepec']);
+  const municipios = delegaciones.flatMap((d) => d.municipios.split(', ')).sort();
+  assert.equal(municipios.length, 125);
+  const mapa = JSON.parse(readFileSync(new URL('../../client/src/datos/mapaMunicipios.json', import.meta.url), 'utf8'));
+  assert.deepEqual(mapa.municipios.map((m) => m.nombre).sort(), municipios);
+});
 
 test('HU-04 a HU-08: se recibe la solicitud con folio, lista de documentos y fecha límite', async () => {
   const r = await api('/solicitudes', { method: 'POST', token: toluca, body: ejido });

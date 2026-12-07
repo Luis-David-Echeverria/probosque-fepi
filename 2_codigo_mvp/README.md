@@ -62,7 +62,8 @@ Están en `server/src/reglas.js`, cada una con la clave de evidencia del Anális
 
 ## Pendientes y supuestos
 
-- **Catálogo de municipios por Delegación:** es el de la Convocatoria 2026, Base CUARTA: 125 municipios en 9 Delegaciones (`server/src/semilla.js`).
+- **Catálogo de municipios por Delegación:** es el de la Convocatoria 2026, Base CUARTA: 125 municipios en 9 Delegaciones, con el domicilio y el teléfono de cada oficina (`server/src/semilla.js`).
+- **Mapa de Delegaciones:** la convocatoria pública lo dibuja en SVG, sin librerías ni conexión a servicios de mapas. Los trazos están en `client/src/datos/mapaMunicipios.json` y se generan con `3_generadores/mapa/generar_mapa.py` a partir de los límites municipales de CONABIO/INEGI publicados en el repositorio PhantomInsights/mexico-geojson (licencia MIT, archivo `2023/states/México.json`). El color de cada municipio sale del catálogo del servidor, no del archivo de trazos.
 - **Cierre de Plantaciones:** usamos el mismo 27 de marzo de PSAHEM y Capturando Carbono; por confirmar.
 - **Plazo desde el día hábil siguiente a la recepción** y **consecutivo de tres dígitos:** son lecturas nuestras.
 - Faltan del MVP: adjuntar documentos escaneados (HU-16), Guardabosques (HU-22, HU-23), proyecto técnico (HU-24), copiar parámetros (HU-26) y Manejo Forestal (HU-27).

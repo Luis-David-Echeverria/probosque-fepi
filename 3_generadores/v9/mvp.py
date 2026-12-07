@@ -225,7 +225,7 @@ add(T([2800, 10880], ['', 'Esta versión'], [
  [b('Historias incluidas'), ', '.join(h['id'] for h in HECHAS)],
  [b('Historias fuera de esta versión'), dict(lines=[dict(t=f"{h['id']} {h['t']}: {PEND_MVP[h['id']]}") for h in MVP if h['id'] in PEND_MVP])],
  [b('Pruebas automáticas'), '25 pruebas de las reglas de negocio y de aceptación, todas en verde.'],
- [b('Catálogo de municipios'), 'Los 125 municipios que atienden las nueve Delegaciones, según la tabla de oficinas de la convocatoria (CONV-080, CONV-081, CONV-082).']], zebra=False))
+ [b('Catálogo de municipios'), 'Los 125 municipios que atienden las nueve Delegaciones, con el domicilio y el teléfono de cada oficina, según la tabla de oficinas de la convocatoria (CONV-080, CONV-081, CONV-082). La convocatoria pública los muestra en un mapa del estado.']], zebra=False))
 add(H2('1.2 Calculadora de masa forestal'))
 add(P('El profesor pidió en la revisión una calculadora de masa forestal. Ningún documento oficial la describe como tal, así que no sale de una necesidad del análisis ni de una historia. La construimos con las reglas de la convocatoria y la presentamos aparte.'))
 add(P('Con los datos de la convocatoria, calcula la cobertura o densidad arbolada del predio, revisa los límites de superficie del concepto y estima el apoyo. Usa los mismos parámetros que el resto del sistema (CONV-033, CONV-034, CONV-035, CONV-050, CONV-052, CONV-053). La superficie factible la determina el dictamen técnico.'))
@@ -360,7 +360,7 @@ for r in blocks[-1]['rows']:
 add(H2('3.8 Mock-ups'))
 add(P('Los mock-ups salen de las historias de usuario. Como el MVP ya está programado, usamos sus pantallas reales, con datos de ejemplo. La tabla dice qué historias se ven en cada pantalla.'))
 def hus(*ns): return ', '.join(f'HU-{n:02d}' for n in ns)
-MOCK = [('m1_convocatoria', 'Convocatoria pública', 'Convocatoria publicada, con programas, conceptos, fechas y los documentos que pide cada caso.', hus(19, 20)),
+MOCK = [('m1_convocatoria', 'Convocatoria pública', 'Convocatoria publicada, con programas, conceptos, fechas, los documentos que pide cada caso y el mapa de las Delegaciones con su oficina y sus municipios.', hus(19, 20)),
         ('m2_nueva', 'Nueva solicitud', 'Captura en el orden del formato FO-PB-501A. La lista de documentos cambia según el programa y el tipo de persona, y solo se reciben predios de la Delegación.', hus(4, 5, 6, 7, 8, 9, 18, 21)),
         ('m3_bandeja', 'Bandeja de solicitudes', 'Solicitudes de la Delegación, con las pendientes primero y ordenadas por fecha límite.', hus(12, 13)),
         ('m4_detalle', 'Detalle de la solicitud', 'Folio, documentos entregados, fecha límite, acuse o comprobante para imprimir, avisos a la persona y turno al área central.', hus(7, 9, 14, 17)),
