@@ -138,7 +138,7 @@ add(T([1300,2500,3260,2300],['Incremento','Módulos','Qué deja funcionando','C�
  [b('2'),'M3 y M4','Se dictamina, se aprueba en comité y se publican resultados.','Los listados salen con totales correctos y cada rechazo tiene su motivo.'],
  [b('3'),'M5','Se firma el contrato y se lleva cada ministración.','Los porcentajes de pago coinciden con las reglas de cada programa.'],
  [b('4'),'M6 y M7','Se da seguimiento, se cierra y se sacan informes y estadísticas.','El informe anual sale de los datos sin captura adicional.']],zebra=False))
-add(P('El incremento 1 es el MVP y ya está programado para tres programas: PSAHEM, Capturando Carbono y Plantaciones Sustentables. Su detalle está en el Plan del MVP.'))
+add(P('El incremento 1 es el MVP y ya está programado para tres programas: PSAHEM, Capturando Carbono y Plantaciones Sustentables. Del incremento 2 adelantamos el dictamen con puntaje, la asignación según presupuesto, la lista de espera y la publicación de resultados, para poder mostrar el camino completo de una solicitud. El detalle está en el Plan del MVP, sección 1.3.'))
 
 add(H1('9. Trazabilidad de necesidades a servicios',True))
 add(P('Cada necesidad del análisis tiene al menos un servicio, y cada servicio cubre una sola necesidad y tiene su historia de usuario. No hay necesidades sin servicio ni servicios sin necesidad.'))

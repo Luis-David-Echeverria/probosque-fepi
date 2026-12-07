@@ -228,7 +228,7 @@ add(T([2800, 10880], ['', 'MVP'], [
  [b('Necesidades que cubre'), ', '.join(mvpn) + f' ({len(mvpn)} de {len(NEC)})'],
  [b('Historias de usuario'), f"{len(MVP)} historias, {sum(h['pts'] for h in MVP)} puntos, en tres iteraciones de dos semanas"],
  [b('Qué deja funcionando'), ENT[1][2]],
- [b('Qué no incluye'), 'Dictamen, aprobación, contratos, pagos, seguimiento y cierre. Están en el plan de entregas (sección 5) como entregas 2 a 4.']], zebra=False))
+ [b('Qué no incluye'), 'Contratos, pagos, seguimiento y cierre. Están en el plan de entregas (sección 5) como entregas 3 y 4. De la entrega 2 adelantamos el dictamen y la asignación (sección 1.3).']], zebra=False))
 
 add(H2('1.1 Alcance de esta versión'))
 HECHAS = [h for h in MVP if h['id'] not in PEND_MVP]
@@ -237,11 +237,24 @@ add(T([2800, 10880], ['', 'Esta versión'], [
  [b('Programas implementados'), 'PSAHEM, Capturando Carbono y Plantaciones Sustentables. Restauración Hidrológico-Forestal, Manejo Forestal Sustentable y Guardabosques están en el catálogo y en las historias, y se programan después.'],
  [b('Historias incluidas'), ', '.join(h['id'] for h in HECHAS)],
  [b('Historias fuera de esta versión'), dict(lines=[dict(t=f"{h['id']} {h['t']}: {PEND_MVP[h['id']]}") for h in MVP if h['id'] in PEND_MVP])],
- [b('Pruebas automáticas'), '30 pruebas automáticas, todas en verde: reglas de negocio, aceptación de las historias y contraste de la interfaz.'],
+ [b('Pruebas automáticas'), '38 pruebas automáticas, todas en verde: reglas de negocio, aceptación de las historias y contraste de la interfaz.'],
  [b('Catálogo de municipios'), 'Los 125 municipios que atienden las nueve Delegaciones, con el domicilio y el teléfono de cada oficina, según la tabla de oficinas de la convocatoria (CONV-080, CONV-081, CONV-082). La convocatoria pública los muestra en un mapa del estado.']], zebra=False))
 add(H2('1.2 Calculadora de masa forestal'))
 add(P('El profesor pidió en la revisión una calculadora de masa forestal. Ningún documento oficial la describe como tal, así que no sale de una necesidad del análisis ni de una historia. La construimos con las reglas de la convocatoria y la presentamos aparte.'))
 add(P('Con los datos de la convocatoria, calcula la cobertura o densidad arbolada del predio, revisa los límites de superficie del concepto y estima el apoyo. Usa los mismos parámetros que el resto del sistema (CONV-033, CONV-034, CONV-035, CONV-050, CONV-052, CONV-053). La superficie factible la determina el dictamen técnico.'))
+add(H2('1.3 Adelanto de la entrega 2: dictamen y asignación'))
+add(P('Recibir bien una solicitud no basta para ver si el sistema mejora el trámite: lo que le importa a la persona es saber si le toca el apoyo y por qué. Por eso esta versión adelanta de la entrega 2 lo necesario para recorrer el camino completo, de la solicitud en línea al resultado publicado. Las historias siguen en su entrega e iteración del plan; aquí decimos qué parte ya está programada.'))
+ADEL = [('HU-28', 'La tabla de puntos 2026 de PSAHEM está cargada con sus doce criterios y sus puntos (PSAH-032, PSAH-033, PSAH-034, PSAH-035).', 'Editarla en pantalla. Las reglas de Capturando Carbono y de Plantaciones mencionan el puntaje pero no publican tabla.'),
+        ('HU-30', 'El área responsable dictamina cada concepto: factible o no, superficie factible y puntaje calculado con la tabla.', 'Nada de su prueba de aceptación.'),
+        ('HU-31', 'La Unidad Jurídica emite su dictamen por separado, con su propio perfil.', 'El aviso de que la persona o el predio están en el listado de incumplidos.'),
+        ('HU-32', 'El listado de factibles y no factibles sale con el motivo de cada rechazo.', 'Que el motivo lleve el numeral de las reglas que se incumple; hoy es texto libre.'),
+        ('HU-34', 'Con el presupuesto y el acuerdo del comité, el sistema arma la lista de beneficiarias sin pasar del presupuesto.', 'Nada de su prueba de aceptación.'),
+        ('HU-35', 'Las solicitudes factibles que no alcanzan presupuesto quedan en lista de espera, en orden.', 'Reasignar lo que se libera.'),
+        ('HU-36', 'Los resultados se publican por folio, sin nombres, con totales calculados de los mismos registros. La consulta por folio muestra el resultado.', 'Nada de su prueba de aceptación.'),
+        ('HU-56', 'Tablero de la instancia ejecutora: solicitudes por Delegación, estado y programa, y documentos que más faltan.', 'Reunir el expediente completo de un apoyo para auditoría.')]
+assert all(k in {h['id'] for h in HU} for k, _, _ in ADEL)
+add(T([1100, 3200, 5000, 4380], ['Historia', 'Título', 'Qué ya hace esta versión', 'Qué le falta'], [[b(k), next(h['t'] for h in HU if h['id'] == k), a, f] for k, a, f in ADEL]))
+add(P('No adelantamos la visita de campo con polígono (HU-29), las sesiones del comité (HU-33) ni el padrón (HU-37). La superficie factible y el número de acuerdo se capturan a mano.'))
 
 # 2 metodología
 add(H1('2. Metodología: Programación Extrema (XP)'))
@@ -324,7 +337,9 @@ add(T([700, 3300, 6280, 3400], ['ID', 'Regla', 'Cómo se aplica', 'Fuente'], [
  [b('RN-4'), 'Delegación receptora', 'Solo la Delegación que atiende el municipio del predio puede registrar la solicitud.', 'CONV-076, CONV-078'],
  [b('RN-5'), 'Folio', 'PB + dos dígitos del año + dos de la Delegación + consecutivo. El número de dígitos del consecutivo no está publicado; usamos tres.', 'LST-021'],
  [b('RN-6'), 'Refrendo simplificado', 'Solo en PSAHEM, Capturando Carbono, Restauración (modalidad dos y Preservación) y Plantaciones (mantenimiento). Si la documentación legal tiene tres años o menos en archivo, se piden solicitud, CURP y lo actualizado.', 'FORM-012'],
- [b('RN-7'), 'Un guardabosque por núcleo', 'Un núcleo agrario tiene una sola persona designada por ejercicio.', 'PEGR-040']], small=[3]))
+ [b('RN-7'), 'Un guardabosque por núcleo', 'Un núcleo agrario tiene una sola persona designada por ejercicio.', 'PEGR-040'],
+ [b('RN-8'), 'Puntaje del dictamen técnico', 'Se suman los puntos de la opción elegida en cada criterio de la tabla del programa; el máximo en PSAHEM es 100. La tabla no dice cuántos puntos tiene un predio fuera de un Área Natural Protegida: usamos 0 y es lectura nuestra.', 'PSAH-032, PSAH-033, PSAH-034, PSAH-035'],
+ [b('RN-9'), 'Asignación según presupuesto', 'Las solicitudes factibles se ordenan del puntaje más alto al más bajo y, en empate, por fecha de registro. Donde las reglas no publican tabla de puntos, cuenta el orden de recepción. Cuando una solicitud ya no cabe en el presupuesto, esa y las que siguen pasan a la lista de espera; no saltar a una más chica es lectura nuestra.', 'PSAH-036, PSAH-037, CC-081, PLAN-063, PSAH-021, CC-039, PLAN-064']], small=[3]))
 add(P('La lista de documentos del formato FO-PB-501A se aplica así:', keep=True))
 add(T([900, 7880, 4900], ['Número', 'Documento', 'A quién aplica'], [
  [c(1), 'Identificación oficial vigente con fotografía', 'Todas las solicitudes'],
@@ -370,6 +385,11 @@ perf = {'Oficina receptora': 'oficina receptora de la Delegación', 'Instancia e
 for r in blocks[-1]['rows']:
     k = r[0]['t']; rol = perf[k]
     r[2] = ', '.join(h['id'] for h in MVP if (h['rol'] == rol if rol else h['rol'] in (PUB, 'persona solicitante')))
+blocks[-1]['rows'][1][1] = 'Configurar y publicar la convocatoria, ver todas las solicitudes y el tablero, asignar los apoyos con el acuerdo del comité y publicar los resultados.'
+blocks[-1]['rows'][1][2] += ', HU-32, HU-34, HU-35, HU-36, HU-56'
+blocks[-1]['rows'][3][1] = 'Ver la convocatoria publicada, llenar la solicitud en línea, consultar un folio sin datos personales y ver los resultados publicados.'
+blocks[-1]['rows'][3:3] = [[b('Área responsable del programa'), 'Emitir el dictamen técnico de los expedientes turnados, con la tabla de puntos. No recibe solicitudes ni asigna.', 'HU-30'],
+                           [b('Unidad Jurídica'), 'Emitir el dictamen jurídico, por separado del técnico.', 'HU-31']]
 add(H2('3.8 Mock-ups'))
 add(P('Los mock-ups salen de las historias de usuario. Como el MVP ya está programado, usamos sus pantallas reales, con datos de ejemplo. La tabla dice qué historias se ven en cada pantalla.'))
 def hus(*ns): return ', '.join(f'HU-{n:02d}' for n in ns)
@@ -380,6 +400,10 @@ MOCK = [('m1_convocatoria', 'Convocatoria pública', 'Convocatoria publicada, co
         ('m3_bandeja', 'Bandeja de solicitudes', 'Solicitudes de la Delegación, con las pendientes primero y ordenadas por fecha límite.', hus(12, 13)),
         ('m4_detalle', 'Detalle de la solicitud', 'Folio, documentos entregados, fecha límite, acuse o comprobante para imprimir, avisos a la persona y turno al área central.', hus(7, 9, 14, 17)),
         ('m5_consulta', 'Consulta por folio', 'Estado de la solicitud sin datos personales. También acepta la clave de pre-registro.', hus(15, 58)),
+        ('m11_dictamen', 'Dictaminación', 'Expedientes turnados, con el dictamen técnico y el jurídico por separado. El puntaje sale de la tabla de puntos del programa.', hus(28, 30, 31)),
+        ('m12_asignacion', 'Asignación de apoyos', 'Con el presupuesto, el sistema ordena las solicitudes factibles y arma la lista de beneficiarias y la de espera. Se aprueba con el acuerdo del comité.', hus(32, 34, 35)),
+        ('m13_resultados', 'Resultados públicos', 'Listas por folio, sin nombres, con totales calculados de los mismos registros.', hus(36)),
+        ('m14_tablero', 'Tablero', 'Solicitudes por Delegación, estado y programa, y documentos que más faltan.', hus(56)),
         ('m6_configuracion', 'Configuración', 'Fechas de la convocatoria, plazo, días inhábiles, conceptos y montos.', hus(1, 2, 3, 25)),
         ('m7_usuarios', 'Usuarios y bitácora', 'Alta de usuarios por perfil y Delegación, y registro de cada cambio.', hus(10, 11)),
         ('m8_calculadora', 'Calculadora de masa forestal', 'Cobertura arbolada, límites del concepto y apoyo estimado. Se describe en la sección 1.2.', 'Pedida por el profesor')]

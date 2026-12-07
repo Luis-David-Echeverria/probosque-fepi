@@ -1,5 +1,7 @@
 // Toma las capturas del MVP que se usan como mock-ups en el Plan del MVP.
-// Antes: en 2_codigo_mvp, `npm run build` y `npm start` (http://localhost:3001).
+// Antes: en 2_codigo_mvp, `npm run reiniciar-datos`, `npm run build` y `npm start` (http://localhost:3001).
+// Las pantallas de dictaminación, asignación, resultados y tablero se toman aparte, con los datos de ejemplo:
+// `npm run reiniciar-datos`, arrancar con DATOS_EJEMPLO=1 y correr `node capturas.js ejemplo`.
 // No usa paquetes: abre el Edge instalado sin ventana y lo maneja por su puerto de depuración. Pide Node 22 o más reciente.
 const { spawn } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -44,6 +46,32 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
   await cdp('Page.enable');
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1180, height: 820, deviceScaleFactor: 1.5, mobile: false });
+
+  if (process.argv[2] === 'ejemplo') {
+    const SIN = (col) => `[...document.querySelectorAll('tbody tr')].find((t) => t.children[${col}] && t.children[${col}].textContent.includes('Sin dictamen'))`;
+    const guardar = `[...document.querySelectorAll('td.panel button')].find((b) => b.textContent.includes('Guardar')).click()`;
+    // área responsable: dictamen técnico con la tabla de puntos
+    await entrar('area.tecnica');
+    await js(`${SIN(4)}.querySelector('button').click(); 1`); await espera(300);
+    await js(`(() => { const pon = ${PON}; document.querySelectorAll('td.panel select').forEach((s, i) => pon(s, String(i % 2))); return 1; })()`);
+    await foto('m11_dictamen');
+    while (await js(`!!${SIN(4)}`)) {
+      if (!(await js(`!!document.querySelector('td.panel')`))) { await js(`${SIN(4)}.querySelector('button').click(); 1`); await espera(300); }
+      await js(`${guardar}; 1`); await espera(900);
+    }
+    // Unidad Jurídica: dictamen jurídico de lo que falta
+    await entrar('juridica');
+    while (await js(`!!${SIN(5)}`)) { await js(`${SIN(5)}.querySelector('button').click(); 1`); await espera(300); await js(`${guardar}; 1`); await espera(900); }
+    // instancia ejecutora: tablero, asignación con presupuesto y publicación de resultados
+    await entrar('ejecutora'); await foto('m14_tablero');
+    await ir('/asignacion');
+    const TARJETA = `[...document.querySelectorAll('.tarjeta')].find((t) => t.querySelector('h2') && t.querySelector('h2').textContent.includes('Hidrol'))`;
+    await js(`(() => { const pon = ${PON}; const i = ${TARJETA}.querySelectorAll('input'); pon(i[0], '3000000'); pon(i[1], 'CT-01/2026'); return 1; })()`);
+    await espera(1200); await foto('m12_asignacion');
+    await js(`[...${TARJETA}.querySelectorAll('button')].find((b) => b.textContent.includes('Aprobar')).click(); 1`); await espera(1200);
+    await ir('/resultados'); await foto('m13_resultados');
+    ws.close(); edge.kill(); return;
+  }
 
   // públicas
   await ir('/');

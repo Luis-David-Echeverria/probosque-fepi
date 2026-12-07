@@ -4716,6 +4716,42 @@
 "resultado": "Textual"
 },
 {
+"clave": "PSAH-033",
+"documento": "Reglas PSAHEM 2026",
+"archivo": "c5ee3387-ROServiciosAmbHidrologicos2026.pdf",
+"numeral": "8.1.1.1 1) tabla de puntos, criterio 7",
+"gaceta": 31,
+"pdf": 9,
+"afirmamos": "El criterio de puntaje 7 otorga 5 puntos si la persona solicitante está en situación de vulnerabilidad y discriminación (indígena o mujer) y 3 si no.",
+"texto": "La persona solicitante se encuentra en situación de vulnerabilidad y discriminación (indígena o mujer). Sí 5 No 3",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "PSAH-034",
+"documento": "Reglas PSAHEM 2026",
+"archivo": "c5ee3387-ROServiciosAmbHidrologicos2026.pdf",
+"numeral": "8.1.1.1 1) tabla de puntos, criterio 9",
+"gaceta": 31,
+"pdf": 9,
+"afirmamos": "El criterio de puntaje 9 usa el Índice de Presión Económica a la Deforestación del INECC (Versión 2018) y da 10 puntos a riesgo muy alto y alto.",
+"texto": "riesgo de deforestación de acuerdo al Índice de Presión Económica a la Deforestación elaborado por el Instituto Nacional de Energía y Cambio Climático (INECC) Versión 2018. Muy alto y Alto 10",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "PSAH-035",
+"documento": "Reglas PSAHEM 2026",
+"archivo": "c5ee3387-ROServiciosAmbHidrologicos2026.pdf",
+"numeral": "8.1.1.1 1) tabla de puntos, criterio 14",
+"gaceta": 31,
+"pdf": 9,
+"afirmamos": "El criterio de puntaje 14 da 14 puntos al predio con certificado de buen manejo forestal (5 si no); el máximo total es de 100 puntos.",
+"texto": "El predio solicitante cuenta con certificado al buen manejo forestal otorgado por alguna certificadora nacional o internacional. Si 14 No 5 Máximo Total de Puntos 100",
+"nota": "",
+"resultado": "Textual"
+},
+{
 "clave": "PSAH-036",
 "documento": "Reglas PSAHEM 2026",
 "archivo": "c5ee3387-ROServiciosAmbHidrologicos2026.pdf",
