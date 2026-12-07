@@ -45,6 +45,18 @@ add(T([2300,7060],['Término','Qué significa aquí'],[
  [b('Parámetro'),'Dato de las reglas de un programa que cambia cada año y que se configura, no se programa.'],
  [b('Instancia ejecutora'),'El área de PROBOSQUE que opera el programa según sus reglas de operación.']],zebra=False))
 
+add(H2('1.3 Qué cambia respecto al trámite actual'))
+add(P('La propuesta no copia el trámite en una pantalla. Mantiene lo que las reglas y la convocatoria obligan, como la entrega en persona, la firma y el sello, y cambia los pasos donde encontramos los problemas del análisis. La tabla compara cada paso como lo describen los documentos con lo que propone el sistema.'))
+add(T([2000,3400,3960],['Paso','Hoy, según los documentos','Con el sistema'],[
+ [b('Llenar la solicitud'),'La persona llena el formato en papel y lo entrega en la oficina receptora, donde se revisa (CONV-076, FORM-002).','La persona la llena en línea antes de ir y recibe una clave. En la Delegación solo se cotejan los originales; nadie la captura de nuevo.'],
+ [b('Saber qué documentos llevar'),'La lista del formato es la misma para todos y cada quien deduce cuáles le aplican (FORM-009). Lo que falta se descubre en la ventanilla y hay cinco días hábiles para completarlo (CONV-085).','Al llenar la solicitud, el sistema arma la lista que le toca a esa persona y a ese programa, y le dice cuáles le faltan antes de salir de casa.'],
+ [b('Saber a qué oficina ir'),'La convocatoria trae una tabla de oficinas y municipios (CONV-080).','Con el municipio del predio, el sistema indica la Delegación, su domicilio y su teléfono, y los muestra en un mapa.'],
+ [b('Revisar superficies y fechas'),'Los límites de cada concepto y las fechas están en el texto de la convocatoria (CONV-033, CONV-091).','El sistema no deja pre-registrar ni recibir una solicitud fuera de fechas o con una superficie fuera de los límites del concepto.'],
+ [b('Capturar persona y predio'),'En cada refrendo la persona vuelve a presentar la solicitud y cita a mano el folio del expediente anterior (FORM-012).','Se registran una vez y se reutilizan en los refrendos y en otros programas.'],
+ [b('Contar el plazo de faltantes'),'Se cuenta a mano desde la recepción, sin pasar del cierre (CONV-085, CONV-086).','El sistema calcula la fecha límite con los días inhábiles y marca la solicitud como desechada cuando vence.'],
+ [b('Conocer el estado del trámite'),'La persona depende de los avisos de la Delegación (CONV-084).','La persona consulta su folio en línea y cada aviso queda registrado con su fecha.']],zebra=False))
+add(P('El cambio más visible es para la persona solicitante: hoy puede hacer más de un viaje a la Delegación porque se entera en la ventanilla de lo que le falta. Con la solicitud en línea llega una sola vez y con todo completo. En PSAHEM 2026, 79 de las 143 solicitudes no factibles se rechazaron por incumplir requisitos (LST-003).'))
+
 add(H1('2. Partes interesadas',True))
 add(P('Son los actores que identificamos en las reglas de operación y en el Manual General de Organización. La columna de módulos dice dónde participa cada uno.'))
 add(T([2700,4460,2200],['Parte interesada','Qué le interesa','Módulos'],[
@@ -112,7 +124,7 @@ add(H1('7. Supuestos, restricciones y exclusiones',True))
 add(T([2000,7360],['Tipo','Descripción'],[
  [b('Supuesto'),'Las Delegaciones tienen computadora con navegador y acceso a internet. Los documentos no lo dicen.'],
  [b('Supuesto'),'PROBOSQUE puede alojar el sistema o contratar un servidor. Los documentos no describen su infraestructura.'],
- [b('Restricción'),'La entrega en persona, la firma y el sello se mantienen, porque la convocatoria y los formatos los piden (CONV-076, CONV-083).'],
+ [b('Restricción'),'La entrega en persona, la firma y el sello se mantienen, porque la convocatoria y los formatos los piden (CONV-076, CONV-083). La solicitud en línea adelanta la captura y la revisión de requisitos, pero la solicitud se recibe hasta que la persona se presenta en la Delegación.'],
  [b('Restricción'),'Los datos personales se tratan conforme a la ley estatal de protección de datos (PSAH-055).'],
  [b('Restricción'),'El desarrollo e implantación de sistemas corresponde a la Unidad de Comunicación Social y Tecnologías de la Información (MGO-076).'],
  [b('Exclusión'),'El sistema no decide: no sustituye al comité ni a quien dictamina. Registra sus decisiones y calcula lo que la regla define.'],
@@ -122,7 +134,7 @@ add(T([2000,7360],['Tipo','Descripción'],[
 add(H1('8. Construcción por incrementos'))
 add(P('Proponemos construir el sistema en cuatro incrementos, en el orden del trámite. Cada uno deja algo que ya se puede usar. El primero incluye los módulos de convocatorias y solicitudes porque lo que se captura ahí lo usan todos los demás, y porque ahí está el problema que pudimos medir: en PSAHEM 2026, 79 de las 143 solicitudes no factibles se rechazaron por incumplir requisitos (LST-003).'))
 add(T([1300,2500,3260,2300],['Incremento','Módulos','Qué deja funcionando','Cómo se acepta'],[
- [b('1'),'M1, M2 y usuarios y permisos de la base común','Una Delegación recibe una solicitud de cualquier programa, controla faltantes y entrega acuse con folio.','Los plazos y la lista de documentos coinciden con la convocatoria en casos de prueba por programa.'],
+ [b('1'),'M1, M2 y usuarios y permisos de la base común','La persona llena su solicitud en línea; la Delegación la recibe sin capturarla de nuevo, controla faltantes y entrega acuse con folio.','Los plazos y la lista de documentos coinciden con la convocatoria en casos de prueba por programa.'],
  [b('2'),'M3 y M4','Se dictamina, se aprueba en comité y se publican resultados.','Los listados salen con totales correctos y cada rechazo tiene su motivo.'],
  [b('3'),'M5','Se firma el contrato y se lleva cada ministración.','Los porcentajes de pago coinciden con las reglas de cada programa.'],
  [b('4'),'M6 y M7','Se da seguimiento, se cierra y se sacan informes y estadísticas.','El informe anual sale de los datos sin captura adicional.']],zebra=False))
@@ -135,7 +147,8 @@ add(H1('10. Referencias'))
 for t in ['ISO/IEC/IEEE 29148:2018. Systems and software engineering. Life cycle processes. Requirements engineering.','ISO/IEC/IEEE 42010:2022. Software, systems and enterprise. Architecture description.','ISO/IEC 25010:2023. Systems and software engineering. Systems and software Quality Requirements and Evaluation (SQuaRE). Product quality model.','ISO/IEC/IEEE 12207:2017. Systems and software engineering. Software life cycle processes.','Project Management Institute (2017). Guía de los fundamentos para la dirección de proyectos (Guía del PMBOK), sexta edición.','Análisis de necesidades de PROBOSQUE. Documento del equipo, con las fuentes oficiales de 2026 y el anexo de evidencia donde está la cita textual de cada clave usada aquí.']:
     add(dict(type='ref',key='',t=t))
 txt=json.dumps(B,ensure_ascii=False); ids=sorted(set(ids_in(txt)))
-print('claves',ids,'malas',[i for i in ids if i not in EV or not check_cite(i)])
+LECT = __import__('json').load(open(S + 'v9/cotejo_lectura.json', encoding='utf-8'))['claves']   # evidencias cotejadas por lectura
+print('claves',ids,'malas',[i for i in ids if i not in EV or not (check_cite(i) or i in LECT)])
 print('necesidades cubiertas',len({t[0] for t in TR}),'servicios',len(TR))
 json.dump(dict(titulo='Propuesta de solución: sistema de gestión de apoyos forestales de PROBOSQUE',landscape=False,toc=True,pie='Propuesta de solución · PROBOSQUE',
  portada=['Formulación y Evaluación de Proyectos Informáticos. Noviembre de 2026.','Documento de concepto del sistema. Es el segundo de tres documentos: sale del Análisis de necesidades de PROBOSQUE, usa sus mismas claves y lo sigue el Plan del MVP.'],blocks=B),open(S+'v9/model_prop.json','w',encoding='utf-8'),ensure_ascii=False)

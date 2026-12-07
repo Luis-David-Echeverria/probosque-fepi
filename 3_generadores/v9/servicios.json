@@ -216,6 +216,22 @@
 "hu": "HU-38"
 },
 {
+"id": "M2-S20",
+"mod": "M2",
+"nombre": "Llenar la solicitud en línea antes de ir a la Delegación",
+"hace": "Llenar mi Solicitud Única en línea y saber al momento qué Delegación me toca, si mi superficie entra en el concepto y qué documentos me faltan.",
+"nec": "NEC-04",
+"hu": "HU-58"
+},
+{
+"id": "M2-S21",
+"mod": "M2",
+"nombre": "Recibir una solicitud pre-registrada",
+"hace": "Traer con la clave de pre-registro lo que la persona ya capturó en línea.",
+"nec": "NEC-10",
+"hu": "HU-59"
+},
+{
 "id": "M3-S1",
 "mod": "M3",
 "nombre": "Levantamiento del polígono en campo",

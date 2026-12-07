@@ -182,18 +182,31 @@ HU = [
   ['El expediente de un apoyo reúne solicitud, dictámenes, acuerdo, contrato, pagos y verificaciones.']),
  ('Quejas y denuncias', 'comité del programa', 'registrar las quejas de cualquier canal y turnarlas al Órgano Interno de Control', 'darles seguimiento', 'NEC-37', 'Media', 3, 4, 8,
   ['Cada queja tiene folio, canal, fecha de turno y estado.']),
+ # ---------------- Entrega 1 · MVP: solicitud en línea. Van al final para no cambiar los números de las demás historias.
+ ('Llenar la solicitud en línea antes de ir a la Delegación', 'persona solicitante', 'llenar mi Solicitud Única en línea y saber al momento qué Delegación me toca, si mi superficie entra en el concepto y qué documentos me faltan',
+  'llegar a la Delegación una sola vez y con todo completo', 'NEC-04', 'Alta', 3, 1, 2,
+  ['Al elegir el municipio del predio, el sistema indica la Delegación que corresponde y el domicilio de su oficina (CONV-076, CONV-080).',
+   'Una superficie fuera de los límites del concepto no se puede pre-registrar; por ejemplo, 5 hectáreas en PSAHEM, que pide al menos 20 (CONV-033).',
+   'Al guardar, la persona recibe una clave de pre-registro y la lista de los documentos del formato FO-PB-501A que le falta reunir (FORM-009).',
+   'Con la clave se consulta el pre-registro sin mostrar nombre, CURP ni datos del predio (PSAH-055).',
+   'El pre-registro no sustituye la entrega: la solicitud se recibe cuando la persona se presenta en la Delegación (CONV-076).']),
+ ('Recibir una solicitud pre-registrada', 'oficina receptora de la Delegación', 'traer con la clave de pre-registro lo que la persona ya capturó en línea',
+  'cotejar los originales y recibir la solicitud sin capturarla de nuevo', 'NEC-10', 'Alta', 3, 1, 3,
+  ['Con la clave, la captura aparece llena y la ventanilla marca los documentos que la persona entrega (CONV-083).',
+   'Un pre-registro de un predio de otra Delegación no se puede traer, y el sistema indica cuál le corresponde (CONV-076).',
+   'Un pre-registro se recibe una sola vez; después, su clave lleva al folio de la solicitud.']),
 ]
 HU = [dict(id=f'HU-{i:02d}', t=h[0], rol=h[1], quiero=h[2], para=h[3], nec=h[4], pri=h[5], pts=h[6], ent=h[7], it=h[8], pa=h[9]) for i, h in enumerate(HU, 1)]
 assert set(h['nec'] for h in HU) == set(NEC), set(NEC) - set(h['nec'] for h in HU)
 ITS = sorted({h['it'] for h in HU}); PTS = {i: sum(h['pts'] for h in HU if h['it'] == i) for i in ITS}
 assert all(v <= VEL for v in PTS.values()), PTS
-ENT = {1: ('MVP: convocatorias y solicitudes', 'M1, M2 y usuarios de la base común', 'Una Delegación recibe una solicitud de cualquier programa, controla faltantes y plazos, entrega acuse o comprobante con folio y turna el expediente; la persona consulta su folio.'),
+ENT = {1: ('MVP: convocatorias y solicitudes', 'M1, M2 y usuarios de la base común', 'La persona llena su solicitud en línea y llega a la Delegación sabiendo qué documentos llevar; la Delegación la recibe sin capturarla de nuevo, controla faltantes y plazos, entrega acuse o comprobante con folio y turna el expediente; la persona consulta su folio.'),
        2: ('Dictaminación y aprobación', 'M3 y M4', 'Se levanta el polígono, se dictamina por separado lo técnico y lo jurídico, el comité aprueba según presupuesto y se publican resultados.'),
        3: ('Formalización y pagos', 'M5', 'Se cita a firma, se genera el contrato con sus adjuntos y se lleva cada ministración hasta la constancia de recibido.'),
        4: ('Seguimiento y cierre', 'M6, M7 y quejas', 'Se recibe la comprobación, se registran verificaciones y reportes, se cierran incumplimientos y salen informes y estadísticas.')}
 OBJ = {1: 'Recibir una solicitud completa: convocatoria, catálogo de documentos, captura, plazo, folio y comprobante.',
-       2: 'Controlar el expediente: usuarios, bitácora, bandeja, desechamiento, avisos, consulta pública, digitalización y turno.',
-       3: 'Cubrir los casos particulares: refrendos, Guardabosques, proyecto técnico, Manejo Forestal Sustentable y parámetros completos.'}
+       2: 'Controlar el expediente: usuarios, bitácora, bandeja, desechamiento, avisos, consulta pública, solicitud en línea, digitalización y turno.',
+       3: 'Cubrir los casos particulares: recepción de solicitudes pre-registradas, refrendos, Guardabosques, proyecto técnico, Manejo Forestal Sustentable y parámetros completos.'}
 MVP = [h for h in HU if h['ent'] == 1]
 # historias de la entrega 1 que no entran en esta versión (README de 2_codigo_mvp)
 PEND_MVP = {'HU-16': 'adjuntar los documentos escaneados.', 'HU-22': 'corresponde a Guardabosques.', 'HU-23': 'corresponde a Guardabosques.',
@@ -224,7 +237,7 @@ add(T([2800, 10880], ['', 'Esta versión'], [
  [b('Programas implementados'), 'PSAHEM, Capturando Carbono y Plantaciones Sustentables. Restauración Hidrológico-Forestal, Manejo Forestal Sustentable y Guardabosques están en el catálogo y en las historias, y se programan después.'],
  [b('Historias incluidas'), ', '.join(h['id'] for h in HECHAS)],
  [b('Historias fuera de esta versión'), dict(lines=[dict(t=f"{h['id']} {h['t']}: {PEND_MVP[h['id']]}") for h in MVP if h['id'] in PEND_MVP])],
- [b('Pruebas automáticas'), '25 pruebas de las reglas de negocio y de aceptación, todas en verde.'],
+ [b('Pruebas automáticas'), '30 pruebas automáticas, todas en verde: reglas de negocio, aceptación de las historias y contraste de la interfaz.'],
  [b('Catálogo de municipios'), 'Los 125 municipios que atienden las nueve Delegaciones, con el domicilio y el teléfono de cada oficina, según la tabla de oficinas de la convocatoria (CONV-080, CONV-081, CONV-082). La convocatoria pública los muestra en un mapa del estado.']], zebra=False))
 add(H2('1.2 Calculadora de masa forestal'))
 add(P('El profesor pidió en la revisión una calculadora de masa forestal. Ningún documento oficial la describe como tal, así que no sale de una necesidad del análisis ni de una historia. La construimos con las reglas de la convocatoria y la presentamos aparte.'))
@@ -361,10 +374,12 @@ add(H2('3.8 Mock-ups'))
 add(P('Los mock-ups salen de las historias de usuario. Como el MVP ya está programado, usamos sus pantallas reales, con datos de ejemplo. La tabla dice qué historias se ven en cada pantalla.'))
 def hus(*ns): return ', '.join(f'HU-{n:02d}' for n in ns)
 MOCK = [('m1_convocatoria', 'Convocatoria pública', 'Convocatoria publicada, con programas, conceptos, fechas, los documentos que pide cada caso y el mapa de las Delegaciones con su oficina y sus municipios.', hus(19, 20)),
-        ('m2_nueva', 'Nueva solicitud', 'Captura en el orden del formato FO-PB-501A. La lista de documentos cambia según el programa y el tipo de persona, y solo se reciben predios de la Delegación.', hus(4, 5, 6, 7, 8, 9, 18, 21)),
+        ('m9_preregistro', 'Solicitud en línea', 'La persona llena su Solicitud Única antes de ir. El sistema le dice qué Delegación le toca, revisa la superficie y arma su lista de documentos.', hus(58)),
+        ('m10_comprobante', 'Comprobante de pre-registro', 'Clave de pre-registro, oficina a la que debe ir y documentos que le falta reunir.', hus(58)),
+        ('m2_nueva', 'Nueva solicitud', 'Captura en el orden del formato FO-PB-501A. La lista de documentos cambia según el programa y el tipo de persona, y solo se reciben predios de la Delegación. Con la clave de pre-registro la captura llega llena.', hus(4, 5, 6, 7, 8, 9, 18, 21, 59)),
         ('m3_bandeja', 'Bandeja de solicitudes', 'Solicitudes de la Delegación, con las pendientes primero y ordenadas por fecha límite.', hus(12, 13)),
         ('m4_detalle', 'Detalle de la solicitud', 'Folio, documentos entregados, fecha límite, acuse o comprobante para imprimir, avisos a la persona y turno al área central.', hus(7, 9, 14, 17)),
-        ('m5_consulta', 'Consulta por folio', 'Estado de la solicitud sin datos personales.', hus(15)),
+        ('m5_consulta', 'Consulta por folio', 'Estado de la solicitud sin datos personales. También acepta la clave de pre-registro.', hus(15, 58)),
         ('m6_configuracion', 'Configuración', 'Fechas de la convocatoria, plazo, días inhábiles, conceptos y montos.', hus(1, 2, 3, 25)),
         ('m7_usuarios', 'Usuarios y bitácora', 'Alta de usuarios por perfil y Delegación, y registro de cada cambio.', hus(10, 11)),
         ('m8_calculadora', 'Calculadora de masa forestal', 'Cobertura arbolada, límites del concepto y apoyo estimado. Se describe en la sección 1.2.', 'Pedida por el profesor')]
@@ -376,6 +391,43 @@ for i, (f, n, q, h) in enumerate(MOCK, 4):
     add(MOCKIMG(f, f'Figura {i}. Mock-up: {n.lower()}' + (f' ({h}).' if h.startswith('HU') else '.')))
 
 # 4 historias
+add(H2('3.9 Línea visual, accesibilidad y usabilidad'))
+add(P('La interfaz usa una sola línea visual, que llamamos bosque de oyamel. Cada color sale del bosque que protegen los programas y tiene un solo uso en todo el sistema, para que la persona aprenda una vez qué significa. La portada lleva una silueta de coníferas y el identificador es un oyamel.'))
+add(T([2300, 1600, 4200, 5580], ['Color', 'Código', 'De dónde sale', 'Para qué se usa'], [
+ [b('Verde oyamel'), '#1F5C3F', 'El bosque de oyamel y pino de las cuencas altas', 'Lo que se puede accionar: botones, enlaces y la sección activa del menú.'],
+ [b('Musgo'), '#D3E4A4', 'El musgo y el liquen de los troncos', 'Resaltar sin alarmar: números de paso, avance de la convocatoria y el botón de la portada.'],
+ [b('Corteza'), '#6B4B34', 'La corteza del pino', 'Subtítulos y texto secundario.'],
+ [b('Papel'), '#F5F2E9', 'El papel de los formatos del trámite', 'Fondo. Las tarjetas van en un tono más claro.'],
+ [b('Agua'), '#1D5680', 'Los servicios ambientales hidrológicos', 'Información y expedientes turnados.'],
+ [b('Resina'), '#7A4F00', 'La resina del pino', 'Avisos de plazo y documentos faltantes.'],
+ [b('Madroño'), '#A3301F', 'La corteza roja del madroño', 'Errores y solicitudes desechadas.']], zebra=False))
+add(P('Para la accesibilidad tomamos como guía las Pautas de Accesibilidad para el Contenido Web (WCAG) 2.2, nivel AA. La tabla dice qué criterio revisamos, cómo lo cumple la interfaz y cómo lo comprobamos. No hicimos una auditoría completa ni pruebas con lector de pantalla o con personas usuarias; eso queda para la siguiente entrega.'))
+add(T([3000, 6480, 4200], ['Criterio de WCAG 2.2', 'Cómo lo cumple la interfaz', 'Cómo se comprobó'], [
+ [b('1.4.3 Contraste del texto'), 'Todo el texto tiene un contraste de 4.5 a 1 o más contra su fondo.', 'Prueba automática que lee la paleta y falla si un par baja del mínimo.'],
+ [b('1.4.11 Contraste de elementos'), 'Los bordes de los campos y el indicador de foco tienen 3 a 1 o más.', 'La misma prueba automática.'],
+ [b('1.4.1 Uso del color'), 'Ningún dato depende solo del color: los estados llevan su nombre y el mapa tiene una lista con el nombre de cada Delegación.', 'Revisión de cada pantalla.'],
+ [b('1.4.10 Reajuste'), 'En un teléfono de 375 píxeles de ancho no hay desplazamiento horizontal.', 'Medición en el navegador.'],
+ [b('2.1.1 Teclado'), 'Los formularios, el menú y la lista de Delegaciones del mapa se usan con teclado.', 'Recorrido con la tecla Tab.'],
+ [b('2.4.1 Evitar bloques'), 'El primer elemento de cada página es un enlace para saltar al contenido.', 'Recorrido con la tecla Tab.'],
+ [b('2.4.2 Título de la página'), 'La pestaña dice en qué pantalla está la persona.', 'Revisión en el navegador.'],
+ [b('2.4.7 Foco visible'), 'El elemento con foco se marca con un contorno verde de 3 píxeles.', 'Recorrido con la tecla Tab.'],
+ [b('3.1.1 Idioma'), 'La página declara que está en español.', 'Revisión del código.'],
+ [b('3.3.1 y 3.3.2 Errores y etiquetas'), 'Cada campo tiene su etiqueta, y los errores se explican con texto y dicen qué regla no se cumple.', 'Pruebas de aceptación y revisión de cada formulario.'],
+ [b('2.3.3 Animaciones'), 'Si la persona pidió reducir el movimiento en su equipo, la interfaz no anima.', 'Revisión del código.']], zebra=False))
+import subprocess
+CONTR = [l.split('|') for l in subprocess.run(['node', S.replace('3_generadores/', '2_codigo_mvp/') + 'server/test/contraste.test.js', '--tabla'], capture_output=True, text=True, encoding='utf-8').stdout.splitlines() if l.count('|') == 3]
+assert len(CONTR) >= 20, CONTR
+add(P('Estos son los contrastes medidos. El mínimo es 4.5 para texto y 3 para bordes e indicador de foco.'))
+add(T([5680, 2400, 2400, 3200], ['Par', 'Color', 'Fondo', 'Contraste'], [[q[0].capitalize(), c(q[1].upper()), c(q[2].upper()), c(q[3] + ' a 1')] for q in CONTR]))
+add(P('Para la usabilidad usamos como lista de revisión los diez principios heurísticos de Jakob Nielsen. Estos son los que más pesan en el trámite y cómo los atiende la interfaz.'))
+add(T([3600, 10080], ['Principio', 'Cómo lo atiende la interfaz'], [
+ [b('Visibilidad del estado'), 'La portada muestra en qué punto de la recepción estamos. La lista de documentos tiene una barra de avance, y cada solicitud lleva su estado y su fecha límite.'],
+ [b('Lenguaje del mundo real'), 'La captura sigue el orden I a IV del formato FO-PB-501A y usa las palabras de la convocatoria. Los documentos conservan el número que tienen en el formato.'],
+ [b('Prevención de errores'), 'El sistema no deja recibir un predio de otra Delegación ni una superficie fuera de los límites del concepto, y avisa antes de enviar.'],
+ [b('Reconocer antes que recordar'), 'La persona no tiene que saber qué documentos le tocan ni qué Delegación le corresponde: el sistema lo arma con sus respuestas. La ventanilla encuentra a las personas ya registradas.'],
+ [b('Ayuda con los errores'), 'Cada mensaje de error dice qué pasó y cómo corregirlo, con la regla de la convocatoria que aplica.'],
+ [b('Diseño sin distracciones'), 'Cada pantalla tiene una sola acción principal y no lleva avisos que no ayuden a terminar el trámite.']], zebra=False))
+
 add(H1('4. Historias de usuario'))
 add(P(f"Son {len(HU)} historias. Cada una tiene título, descripción y origen: el origen dice qué servicio de la propuesta implementa, de qué necesidad sale y qué documentos oficiales la justifican, con sus claves de evidencia. La prioridad la pone el cliente (Alta, Media o Baja) y la estimación los programadores, en puntos (1, 2, 3, 5 u 8) que miden tamaño relativo, no horas. Las pruebas de aceptación son las condiciones que el cliente revisa para dar la historia por terminada; donde salen de una regla, llevan la clave de evidencia."))
 for e in (1, 2, 3, 4):
@@ -402,9 +454,9 @@ TAREAS = {1: ['Preparar el repositorio, la integración continua y el servidor d
               'Programar el componente de reglas hasta que pasen las pruebas.', 'Pantallas de convocatoria, catálogo y plazos.', 'Pantalla de captura en el orden del formato y lista de documentos.',
               'Acuse y comprobante imprimibles.', 'Pruebas de aceptación de las historias de la iteración.'],
           2: ['Perfiles y permisos por Delegación.', 'Bitácora de cambios.', 'Bandeja ordenada por fecha límite.', 'Tarea diaria que aplica la regla RN-3 de desechamiento.',
-              'Registro de avisos.', 'Parte pública: convocatoria publicada y consulta por folio sin datos personales.', 'Carga de archivos escaneados y validación del expediente.',
+              'Registro de avisos.', 'Parte pública: convocatoria publicada y consulta por folio sin datos personales.', 'Solicitud en línea: pre-registro con clave, Delegación que corresponde y documentos faltantes.', 'Carga de archivos escaneados y validación del expediente.',
               'Turno de expedientes a la bandeja del área.', 'Búsqueda de persona y predio por CURP o nombre.', 'Pruebas de aceptación de las historias de la iteración.'],
-          3: ['Refrendos con la regla RN-6.', 'Solicitud del núcleo agrario y ratificación, con la regla RN-7.', 'Carga del proyecto técnico y su shapefile.',
+          3: ['Recepción en ventanilla de solicitudes pre-registradas, con su clave.', 'Refrendos con la regla RN-6.', 'Solicitud del núcleo agrario y ratificación, con la regla RN-7.', 'Carga del proyecto técnico y su shapefile.',
               'Conceptos, modalidades y montos, y copia de parámetros entre ejercicios.', 'Formato FO-PB-501B de Manejo Forestal Sustentable.', 'Instalación del MVP en el servidor y prueba con el volumen de 733 solicitudes de PSAHEM 2026 (LST-001, LST-002, LST-003).',
               'Pruebas de aceptación y revisión con el cliente.']}
 for i in (1, 2, 3):
@@ -436,6 +488,7 @@ add(T([1100, 6280, 4500, 1800], ['Necesidad', 'Mecanismo', 'Servicio e historia 
 # referencias y anexo
 add(H1('8. Referencias'))
 for t in ['Beck, K. y Andres, C. (2004). Extreme Programming Explained: Embrace Change, segunda edición. Addison-Wesley.', 'Pressman, R. (2010). Ingeniería del software. Un enfoque práctico. McGraw-Hill Educación.',
+          'World Wide Web Consortium (2023). Web Content Accessibility Guidelines (WCAG) 2.2. Recomendación del W3C.', 'Nielsen, J. (1994). 10 Usability Heuristics for User Interface Design. Nielsen Norman Group.',
           'Análisis de necesidades de PROBOSQUE y Propuesta de solución. Documentos del equipo; en el anexo del análisis están las citas de todas las fuentes oficiales.']:
     add(dict(type='ref', key='', t=t))
 txt = json.dumps(blocks, ensure_ascii=False); ids = sorted(set(ids_in(txt)), key=idkey)
