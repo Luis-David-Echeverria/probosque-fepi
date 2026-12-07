@@ -12,3 +12,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # carga solicitudes ficticias para que la dictaminación, la asignación y el tablero tengan qué mostrar
+      - key: DATOS_EJEMPLO
+        value: "1"

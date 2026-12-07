@@ -23,4 +23,5 @@ export function fecha(s, conDia = false) {
   return `${dia}${d} de ${MESES[m - 1]} de ${a}`;
 }
 export const pesos = (n) => n == null ? 'Sin monto' : n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
-export const ESTADOS = { pendiente: 'Pendiente', completa: 'Completa', turnada: 'Turnada', desechada: 'Desechada' };
+export const ESTADOS = { pendiente: 'Pendiente', completa: 'Completa', turnada: 'Turnada', desechada: 'Desechada', factible: 'Factible', no_factible: 'No factible',
+  procedente: 'Procedente', no_procedente: 'No procedente', beneficiaria: 'Beneficiaria', espera: 'Lista de espera', publicada: 'Publicada' };

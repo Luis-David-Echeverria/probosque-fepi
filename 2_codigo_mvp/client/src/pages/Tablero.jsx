@@ -1,0 +1,43 @@
+import { useEffect, useState } from 'react';
+import { api, pesos, ESTADOS } from '../api.js';
+import { Error } from './comunes.jsx';
+
+// Tablero de la instancia ejecutora: cómo va la recepción en todas las Delegaciones (HU-56).
+export default function Tablero() {
+  const [t, setT] = useState(null); const [error, setError] = useState('');
+  useEffect(() => { api('/tablero').then(setT).catch((x) => setError(x.message)); }, []);
+  if (!t) return error ? <Error texto={error} /> : <p className="nota">Cargando…</p>;
+  const mayor = Math.max(1, ...t.porDelegacion.map((d) => d.total)), ESTADO = ['pendiente', 'completa', 'turnada', 'desechada'];
+  return (
+    <section>
+      <h1>Tablero</h1>
+      <dl className="datos cifras tarjeta">
+        <div><dt>Solicitudes recibidas</dt><dd>{t.total}</dd></div>
+        {ESTADO.map((e) => <div key={e}><dt>{ESTADOS[e]}s</dt><dd>{t.porEstado[e]}</dd></div>)}
+        <div><dt>Pre-registros en línea</dt><dd>{t.preregistros.total}</dd></div><div><dt>Ya recibidos en ventanilla</dt><dd>{t.preregistros.recibidos}</dd></div>
+      </dl>
+      <div className="dos">
+        <div className="tarjeta">
+          <h2>Solicitudes por Delegación</h2>
+          <table className="barras"><tbody>{t.porDelegacion.map((d) => (
+            <tr key={d.clave}><th scope="row">{d.nombre}</th>
+              <td><div className="barra-h" role="img" aria-label={ESTADO.map((e) => `${d[e]} ${ESTADOS[e].toLowerCase()}s`).join(', ')} style={{ width: `${(d.total / mayor) * 100}%` }}>{ESTADO.map((e) => d[e] > 0 && <i key={e} className={e} style={{ flex: d[e] }} />)}</div></td>
+              <td className="der"><b>{d.total}</b></td></tr>))}</tbody></table>
+          <p className="leyenda">{ESTADO.map((e) => <span key={e}><i className={e} />{ESTADOS[e]}</span>)}</p>
+        </div>
+        <div>
+          <div className="tarjeta">
+            <h2>Por programa</h2>
+            <table className="tabla"><thead><tr><th>Programa</th><th className="der">Solicitudes</th><th className="der">Superficie</th><th className="der">Monto solicitado</th></tr></thead>
+              <tbody>{t.porPrograma.map((p) => <tr key={p.nombre}><td>{p.nombre}</td><td className="der">{p.solicitudes}</td><td className="der">{p.superficie.toLocaleString('es-MX')} ha</td><td className="der">{pesos(p.monto)}</td></tr>)}</tbody></table>
+          </div>
+          <div className="tarjeta">
+            <h2>Documentos que más faltan</h2>
+            {t.faltantes.length === 0 ? <p className="nota">Ninguna solicitud tiene documentos faltantes.</p>
+              : <ol className="lista-docs">{t.faltantes.map((f) => <li key={f.numero} value={f.numero}>{f.descripcion} <small>· falta en {f.veces}</small></li>)}</ol>}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

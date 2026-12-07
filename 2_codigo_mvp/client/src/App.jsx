@@ -11,11 +11,16 @@ import Nueva from './pages/Nueva.jsx';
 import Solicitud from './pages/Solicitud.jsx';
 import Configuracion from './pages/Configuracion.jsx';
 import Administracion from './pages/Administracion.jsx';
+import Dictamen from './pages/Dictamen.jsx';
+import Asignacion from './pages/Asignacion.jsx';
+import Resultados from './pages/Resultados.jsx';
+import Tablero from './pages/Tablero.jsx';
 
 // Título de la pestaña según la pantalla, para quien navega con lector de pantalla o con varias pestañas.
-const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/entrar', 'Entrar'], ['/solicitudes/nueva', 'Nueva solicitud'],
+const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/entrar', 'Entrar'], ['/resultados', 'Resultados'], ['/dictamen', 'Dictaminación'], ['/asignacion', 'Asignación de apoyos'], ['/tablero', 'Tablero'], ['/solicitudes/nueva', 'Nueva solicitud'],
   ['/solicitudes', 'Solicitudes'], ['/configuracion', 'Configuración'], ['/administracion', 'Usuarios y bitácora'], ['/', 'Convocatoria']];
-const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', admin: 'Sistemas' };
+const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', admin: 'Sistemas', area: 'Área responsable', juridica: 'Unidad Jurídica' };
+const INICIO = { ventanilla: '/solicitudes', ejecutora: '/tablero', admin: '/administracion', area: '/dictamen', juridica: '/dictamen' };
 
 export default function App() {
   const [s, setS] = useState(sesion.leer());
@@ -23,9 +28,9 @@ export default function App() {
   const { pathname } = useLocation();
   useEffect(() => { document.title = `${TITULOS.find(([r]) => pathname.startsWith(r))[1]} · Apoyos forestales PROBOSQUE`; }, [pathname]);
   const u = s?.usuario;
-  const entrar = (datos) => { sesion.guardar(datos); setS(datos); ir(datos.usuario.perfil === 'admin' ? '/administracion' : '/solicitudes'); };
+  const entrar = (datos) => { sesion.guardar(datos); setS(datos); ir(INICIO[datos.usuario.perfil]); };
   const salir = async () => { await api('/logout', { metodo: 'POST' }).catch(() => {}); sesion.borrar(); setS(null); ir('/'); };
-  const Privada = ({ perfiles, children }) => !u ? <Navigate to="/entrar" replace /> : perfiles && !perfiles.includes(u.perfil) ? <Navigate to="/solicitudes" replace /> : children;
+  const Privada = ({ perfiles, children }) => !u ? <Navigate to="/entrar" replace /> : perfiles && !perfiles.includes(u.perfil) ? <Navigate to={INICIO[u.perfil]} replace /> : children;
 
   return (
     <>
@@ -37,11 +42,15 @@ export default function App() {
             <NavLink to="/" end>Convocatoria</NavLink>
             {!u && <NavLink to="/solicitud-en-linea">Solicitud en línea</NavLink>}
             <NavLink to="/consulta">Consultar folio</NavLink>
+            <NavLink to="/resultados">Resultados</NavLink>
             <NavLink to="/calculadora">Calculadora</NavLink>
             {u && <span className="sep" aria-hidden="true" />}
-            {u && u.perfil !== 'admin' && <NavLink to="/solicitudes" end>Solicitudes</NavLink>}
-            {u && u.perfil !== 'ventanilla' && <NavLink to="/configuracion">Configuración</NavLink>}
-            {u && u.perfil !== 'ventanilla' && <NavLink to="/administracion">{u.perfil === 'admin' ? 'Usuarios y bitácora' : 'Bitácora'}</NavLink>}
+            {u?.perfil === 'ejecutora' && <NavLink to="/tablero">Tablero</NavLink>}
+            {u && ['ventanilla', 'ejecutora'].includes(u.perfil) && <NavLink to="/solicitudes" end>Solicitudes</NavLink>}
+            {u && ['area', 'juridica', 'ejecutora'].includes(u.perfil) && <NavLink to="/dictamen">Dictaminación</NavLink>}
+            {u?.perfil === 'ejecutora' && <NavLink to="/asignacion">Asignación</NavLink>}
+            {u && ['ejecutora', 'admin'].includes(u.perfil) && <NavLink to="/configuracion">Configuración</NavLink>}
+            {u && ['ejecutora', 'admin'].includes(u.perfil) && <NavLink to="/administracion">{u.perfil === 'admin' ? 'Usuarios y bitácora' : 'Bitácora'}</NavLink>}
           </nav>
           <div className="quien">
             {u ? <><span className="avatar" aria-hidden="true">{u.nombre[0]}</span><span className="nombre"><b>{u.nombre}</b><small>{PERFILES[u.perfil]}</small></span><button className="btn fantasma chico" onClick={salir}>Salir</button></>
@@ -55,6 +64,10 @@ export default function App() {
           <Route path="/solicitud-en-linea" element={<Preregistro />} />
           <Route path="/consulta" element={<Consulta />} />
           <Route path="/calculadora" element={<Calculadora />} />
+          <Route path="/resultados" element={<Resultados />} />
+          <Route path="/dictamen" element={<Privada perfiles={['area', 'juridica', 'ejecutora']}><Dictamen usuario={u} /></Privada>} />
+          <Route path="/asignacion" element={<Privada perfiles={['ejecutora']}><Asignacion /></Privada>} />
+          <Route path="/tablero" element={<Privada perfiles={['ejecutora', 'admin']}><Tablero /></Privada>} />
           <Route path="/entrar" element={<Entrar alEntrar={entrar} />} />
           <Route path="/solicitudes" element={<Privada perfiles={['ventanilla', 'ejecutora']}><Bandeja usuario={u} /></Privada>} />
           <Route path="/solicitudes/nueva" element={<Privada perfiles={['ventanilla']}><Nueva usuario={u} /></Privada>} />

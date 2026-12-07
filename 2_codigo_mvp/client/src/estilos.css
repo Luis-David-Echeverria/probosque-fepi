@@ -114,6 +114,18 @@ fieldset { border: 0; border-top: 1px solid var(--linea); margin: 0; padding: .9
 .medidor .riel em { position: absolute; top: -5px; width: 2px; height: 22px; background: #fff; }
 .monto { display: flex; flex-direction: column; margin-bottom: 1rem; } .monto span { color: #a9bcb1; font-size: .9rem; } .monto b { font-family: var(--titulos); font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 1.05; letter-spacing: -.03em; }
 
+/* dictaminación, asignación, resultados y tablero */
+.estado.factible, .estado.procedente, .estado.beneficiaria, .estado.publicada { background: var(--verde-f); color: var(--pino); } .estado.espera { background: var(--ambar-f); color: var(--ambar); }
+.estado.no_factible, .estado.no_procedente { background: var(--rojo-f); color: var(--rojo); }
+.rejilla.al-pie { align-items: end; }
+td.panel { background: var(--niebla); padding: 1.2rem 1.5rem !important; } td.panel h3 { margin-top: 0; }
+input[type=radio] { width: 1.15rem; height: 1.15rem; accent-color: var(--pino); margin: 0; }
+.cifras { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } .cifras dd { font-family: var(--titulos); font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; }
+tfoot td { border-bottom: 0; padding-top: .45rem; padding-bottom: .1rem; color: var(--gris); } tfoot tr:first-child td { border-top: 1.5px solid var(--tinta); color: var(--tinta); }
+.barras th { font-weight: 550; white-space: nowrap; padding-left: 0; width: 1%; } .barras td { border-bottom: 0; padding: .4rem .5rem; } .barras th { border-bottom: 0; padding: .4rem .8rem .4rem 0; }
+.barra-h { display: flex; height: 18px; min-width: 4px; border-radius: 5px; overflow: hidden; gap: 2px; } .barra-h i, .leyenda i { display: block; }
+i.pendiente { background: var(--resina); } i.completa { background: var(--hoja); } i.turnada { background: var(--azul); } i.desechada { background: var(--rojo); }
+.leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .88rem; color: var(--gris); margin: 1rem 0 0; } .leyenda span { display: inline-flex; align-items: center; gap: .4rem; } .leyenda i { width: .8rem; height: .8rem; border-radius: 3px; }
 /* pre-registro en línea */
 .entrada { font-size: 1.1rem; color: var(--gris); max-width: 62ch; margin: -.4rem 0 1.4rem; }
 .llamada { align-items: center; margin-top: 1.8rem; } .llamada span { color: #e3eedd; max-width: 34ch; font-size: .95rem; } .llamada .btn { font-size: 1.05rem; padding: .75rem 1.5rem; background: var(--liquen); border-color: var(--liquen); color: var(--tinta); } .llamada .btn:hover { background: #fff; border-color: #fff; }
