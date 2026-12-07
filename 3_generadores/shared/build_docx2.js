@@ -117,7 +117,7 @@ function cover(c) {
     out.push(new Table({ width: { size: CW, type: WidthType.DXA }, columnWidths: [w1, CW - w1], layout: TableLayoutType.FIXED,
       rows: c.meta.map(m => new TableRow({ children: [
         new TableCell({ width: { size: w1, type: WidthType.DXA }, borders: { ...NOB, bottom: line() }, margins: { top: 70, bottom: 70, left: 0, right: 100 }, children: [para([tr(m[0], { size: 17, bold: true, color: MUTED })], { after: 0 })] }),
-        new TableCell({ width: { size: CW - w1, type: WidthType.DXA }, borders: { ...NOB, bottom: line() }, margins: { top: 70, bottom: 70, left: 100, right: 0 }, children: [para([tr(m[1], { size: 19 })], { after: 0 })] })] })) }));
+        new TableCell({ width: { size: CW - w1, type: WidthType.DXA }, borders: { ...NOB, bottom: line() }, margins: { top: 70, bottom: 70, left: 100, right: 0 }, children: [].concat(m[1]).map(t => para([tr(t, { size: 19 })], { after: 0 })) })] })) }));
   }
   out.push(new Paragraph({ pageBreakBefore: true, children: [] }));
   return out;

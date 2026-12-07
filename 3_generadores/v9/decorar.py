@@ -9,7 +9,8 @@ sys.path.insert(0, S + 'v9')
 from servicios import servicios, origen_historia
 SERV = servicios(D, HU); SDE = {s['hu']: s for s in SERV}
 SERIE = ['Análisis de necesidades', 'Propuesta de solución', 'Plan del MVP']
-META = [['Materia', 'Formulación y Evaluación de Proyectos Informáticos'], ['Escuela', 'Escuela Superior de Cómputo, Instituto Politécnico Nacional'], ['Integrantes', ''], ['Fecha', 'Diciembre de 2026']]
+META = [['Materia', 'Formulación y Evaluación de Proyectos Informáticos'], ['Escuela', 'Escuela Superior de Cómputo, Instituto Politécnico Nacional'], ['Integrantes', ['Cornejo Morales Paola · 2024630071', 'Delgado Lucero Cristian Isaac · 2024630157', 'Echeverria Perez Luis David · 2022630724',
+    'Garduño Villeda Joshua Hashem · 2024630366', 'Hernández Tovar Alejandro Tadeo · 2024630443', 'Oviedo Aparicio Nadia · 2024630385', 'Paredes Celis Itzayana Gabriela · 2024630012']], ['Fecha', 'Diciembre de 2026']]
 EYE = 'Formulación y Evaluación de Proyectos Informáticos · ESCOM-IPN'
 PRI = {'Alta': ('F4D6D2', '8A2A20'), 'Media': ('FBE8C8', '7A4A10'), 'Baja': ('E4E8E5', '4A5A50')}
 def call(title, text=None, items=None, color=None): return dict(type='callout', title=title, text=text, items=items, **({'color': color} if color else {}))
