@@ -87,3 +87,25 @@ export function calculadora(concepto, { superficie, zona = 'templada', arboles, 
   if (cuota == null) avisos.push('Este concepto no tiene monto económico en la convocatoria.');
   return { elegible, densidad, minimo, superficiePagable: supPagable, cuota, monto, avisos };
 }
+
+// RN-8. Puntaje del dictamen técnico: suma los puntos de la opción elegida en cada criterio de la tabla del programa (PSAH-032 a PSAH-035).
+// respuestas: { número de criterio: índice de la opción }. Devuelve los puntos y los criterios que faltan por contestar.
+export function puntaje(criterios, respuestas = {}) {
+  const faltan = criterios.filter((c) => c.opciones[respuestas[c.numero]] == null).map((c) => c.numero);
+  const puntos = criterios.reduce((t, c) => t + (c.opciones[respuestas[c.numero]]?.[1] ?? 0), 0);
+  return { puntos, faltan, maximo: criterios.reduce((t, c) => t + Math.max(...c.opciones.map((o) => o[1])), 0) };
+}
+
+// RN-9. Asignación cuando el presupuesto no alcanza: del puntaje más alto hacia abajo y, en empate, por fecha de registro
+// (PSAH-036, PSAH-037, CC-081, PLAN-063). Sin tabla de puntos publicada, cuenta el orden de recepción (PSAH-021, CC-039, PLAN-064).
+// Lectura nuestra: la lista se recorre en orden y se detiene en la primera solicitud que ya no alcanza; esa y las siguientes van a lista de espera.
+export function asignar(filas, presupuesto) {
+  const orden = [...filas].sort((a, b) => (b.puntos ?? 0) - (a.puntos ?? 0) || a.fecha.localeCompare(b.fecha) || a.folio.localeCompare(b.folio));
+  let resto = Number(presupuesto) || 0, corte = false;
+  const lista = orden.map((f, i) => {
+    if (!corte && f.monto <= resto) { resto -= f.monto; return { ...f, lista: 'beneficiaria', orden: i + 1 }; }
+    corte = true; return { ...f, lista: 'espera', orden: i + 1 };
+  });
+  const suma = (l) => lista.filter((f) => f.lista === l).reduce((t, f) => t + f.monto, 0);
+  return { lista, asignado: suma('beneficiaria'), en_espera: suma('espera'), disponible: resto };
+}

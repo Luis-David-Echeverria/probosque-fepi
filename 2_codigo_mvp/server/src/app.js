@@ -78,7 +78,9 @@ export function crearApp(db) {
     exigir(s, 'No encontramos una solicitud con ese folio.', 404);
     const faltan = await q('select r.numero, r.descripcion from documentos d join requisitos r on r.id=d.requisito_id where d.solicitud_id=$1 and not d.entregado order by r.numero', [s.id]);
     // Sin nombre, CURP ni datos del predio (PSAH-055, PSAH-098).
-    res.json({ folio: s.folio, fecha_recepcion: s.fecha_recepcion, fecha_limite: s.fecha_limite, faltantes: faltan,
+    const resultado = await q(`select k.nombre as concepto, sc.lista, sc.monto from solicitud_conceptos sc join conceptos k on k.id=sc.concepto_id
+      join asignaciones a on a.programa=k.programa and a.publicada where sc.solicitud_id=$1 and sc.lista is not null`, [s.id]);
+    res.json({ folio: s.folio, fecha_recepcion: s.fecha_recepcion, fecha_limite: s.fecha_limite, faltantes: faltan, resultado,
       estado: R.estado({ faltantes: faltan.length, fechaLimite: s.fecha_limite, turnada: !!s.turnada_en }, await hoy()) });
   }));
   app.post('/api/publico/calculadora', ruta(async (req, res) => {
@@ -262,6 +264,122 @@ export function crearApp(db) {
       await anotar(tx, req.usuario, 'turnar', 'solicitud', s.folio, 'al área responsable');
     });
     res.json(await detalle(s.id, req.usuario));
+  }));
+
+  // ---------- M3 dictaminación: técnico con puntaje y jurídico por separado (HU-28, HU-30, HU-31, HU-32)
+  const FILAS = `select s.id, sc.concepto_id, s.folio, s.delegacion, s.fecha_recepcion, s.juridico, s.motivo_juridico, p.nombre as persona, pr.nombre as predio, m.nombre as municipio,
+      d.nombre as delegacion_nombre, k.nombre as concepto, k.programa, k.monto as monto_ha, k.sup_max, sc.superficie, sc.tecnico, sc.sup_factible, sc.respuestas, sc.puntos, sc.motivo,
+      sc.lista, sc.monto, sc.orden
+    from solicitud_conceptos sc join solicitudes s on s.id=sc.solicitud_id join conceptos k on k.id=sc.concepto_id join personas p on p.id=s.persona_id
+    join predios pr on pr.id=s.predio_id join municipios m on m.id=pr.municipio_id join delegaciones d on d.clave=s.delegacion where s.turnada_en is not null`;
+  const criteriosDe = async (programa) => (await q('select numero, texto, opciones from criterios where programa=$1 order by numero', [programa]));
+  app.get('/api/dictamen', conSesion('area', 'juridica', 'ejecutora'), ruta(async (req, res) => {
+    const criterios = {};
+    for (const { programa } of await q('select distinct programa from criterios')) criterios[programa] = await criteriosDe(programa);
+    res.json({ criterios, filas: await q(FILAS + ' order by s.fecha_recepcion, s.folio, k.id') });
+  }));
+  app.put('/api/dictamen/:id/tecnico/:concepto', conSesion('area'), ruta(async (req, res) => {
+    const f = await uno(FILAS + ' and s.id=$1 and sc.concepto_id=$2', [req.params.id, req.params.concepto]), b = req.body || {};
+    exigir(f, 'Ese expediente no está turnado para dictaminar.', 404);
+    exigir(!f.lista, 'El apoyo de esta solicitud ya se asignó; el dictamen no se puede cambiar.');
+    let puntos = null, sup = null, motivo = null, respuestas = null;
+    if (b.factible) {
+      sup = Number(b.sup_factible);
+      exigir(sup > 0 && sup <= f.superficie, `La superficie factible va de más de 0 a ${f.superficie} hectáreas, que es lo solicitado.`);
+      const criterios = await criteriosDe(f.programa);
+      if (criterios.length) {   // el programa publica tabla de puntos
+        const r = R.puntaje(criterios, b.respuestas);
+        exigir(r.faltan.length === 0, `Falta calificar los criterios ${r.faltan.join(', ')} de la tabla de puntos.`);
+        puntos = r.puntos; respuestas = JSON.stringify(b.respuestas);
+      }
+    } else { motivo = String(b.motivo || '').trim(); exigir(motivo.length > 4, 'Escribe el motivo por el que no es factible.'); }
+    await db.transaction(async (tx) => {
+      await tx.query('update solicitud_conceptos set tecnico=$1, sup_factible=$2, respuestas=$3, puntos=$4, motivo=$5 where solicitud_id=$6 and concepto_id=$7',
+        [b.factible ? 'factible' : 'no_factible', sup, respuestas, puntos, motivo, f.id, f.concepto_id]);
+      await anotar(tx, req.usuario, 'dictamen técnico', 'solicitud', f.folio, b.factible ? `factible, ${sup} ha${puntos == null ? '' : `, ${puntos} puntos`}` : `no factible: ${motivo}`);
+    });
+    res.json({ ok: true, puntos });
+  }));
+  app.put('/api/dictamen/:id/juridico', conSesion('juridica'), ruta(async (req, res) => {
+    const f = await uno(FILAS + ' and s.id=$1 limit 1', [req.params.id]), b = req.body || {};
+    exigir(f, 'Ese expediente no está turnado para dictaminar.', 404);
+    exigir(!(await uno('select 1 as x from solicitud_conceptos where solicitud_id=$1 and lista is not null', [f.id])), 'El apoyo de esta solicitud ya se asignó; el dictamen no se puede cambiar.');
+    const motivo = b.procedente ? null : String(b.motivo || '').trim();
+    exigir(b.procedente || motivo.length > 4, 'Escribe el motivo por el que no procede.');
+    await db.transaction(async (tx) => {
+      await tx.query('update solicitudes set juridico=$1, motivo_juridico=$2 where id=$3', [b.procedente ? 'procedente' : 'no_procedente', motivo, f.id]);
+      await anotar(tx, req.usuario, 'dictamen jurídico', 'solicitud', f.folio, b.procedente ? 'procedente' : `no procedente: ${motivo}`);
+    });
+    res.json({ ok: true });
+  }));
+
+  // ---------- M4 asignación según presupuesto, lista de espera y resultados (HU-34, HU-35, HU-36)
+  const montoDe = (f) => Math.min(f.sup_factible, f.sup_max ?? f.sup_factible) * (f.monto_ha ?? 0);
+  async function calcular(programa, presupuesto) {
+    const filas = await q(FILAS + ' and k.programa=$1', [programa]);
+    const sinDictamen = filas.filter((f) => !f.tecnico || !f.juridico);
+    const factibles = filas.filter((f) => f.tecnico === 'factible' && f.juridico === 'procedente').map((f) => ({ ...f, fecha: f.fecha_recepcion, monto: montoDe(f) }));
+    const noFactibles = filas.filter((f) => f.tecnico && f.juridico && !(f.tecnico === 'factible' && f.juridico === 'procedente'))
+      .map((f) => ({ ...f, lista: 'no_factible', motivo: [f.motivo, f.motivo_juridico].filter(Boolean).join('. ') }));
+    return { ...R.asignar(factibles, presupuesto), noFactibles, sinDictamen: sinDictamen.length, recibidas: filas.length };
+  }
+  const publico = (f) => ({ folio: f.folio, municipio: f.municipio, concepto: f.concepto, superficie: f.sup_factible, puntos: f.puntos, monto: f.monto, motivo: f.motivo });
+  app.get('/api/asignacion', conSesion('ejecutora'), ruta(async (req, res) => {
+    const c = await convocatoriaVigente(), salida = [];
+    for (const p of await q('select clave, nombre from programas where en_mvp order by clave')) {
+      const a = await uno('select * from asignaciones where convocatoria_id=$1 and programa=$2', [c.id, p.clave]);
+      const r = await calcular(p.clave, req.query[p.clave] ?? a?.presupuesto ?? 0);
+      salida.push({ ...p, presupuesto: Number(req.query[p.clave] ?? a?.presupuesto ?? 0), acuerdo: a?.acuerdo || '', publicada: !!a?.publicada, fecha: a?.fecha || null,
+        conTabla: (await criteriosDe(p.clave)).length > 0, ...r });
+    }
+    res.json(salida);
+  }));
+  app.post('/api/asignacion/:programa', conSesion('ejecutora'), ruta(async (req, res) => {
+    const c = await convocatoriaVigente(), b = req.body || {}, programa = req.params.programa, h = await hoy();
+    exigir(!(await uno('select 1 as x from asignaciones where convocatoria_id=$1 and programa=$2 and publicada', [c.id, programa])), 'Los resultados de este programa ya se publicaron.');
+    exigir(Number(b.presupuesto) > 0, 'Captura el presupuesto del programa.');
+    exigir(String(b.acuerdo || '').trim(), 'Captura el número de acuerdo del comité que aprueba las listas.');
+    const r = await calcular(programa, b.presupuesto);
+    exigir(r.recibidas > 0, 'No hay expedientes turnados de este programa.');
+    exigir(r.sinDictamen === 0, `Faltan dictámenes en ${r.sinDictamen} solicitud${r.sinDictamen > 1 ? 'es' : ''}; no se puede asignar todavía.`);
+    await db.transaction(async (tx) => {
+      for (const f of [...r.lista, ...r.noFactibles])
+        await tx.query('update solicitud_conceptos set lista=$1, monto=$2, orden=$3 where solicitud_id=$4 and concepto_id=$5', [f.lista, f.lista === 'no_factible' ? null : f.monto, f.orden ?? null, f.id, f.concepto_id]);
+      await tx.query(`insert into asignaciones (convocatoria_id, programa, presupuesto, acuerdo, fecha, publicada) values ($1,$2,$3,$4,$5,true)`, [c.id, programa, Number(b.presupuesto), b.acuerdo.trim(), h]);
+      await anotar(tx, req.usuario, 'publicar resultados', 'programa', programa, `acuerdo ${b.acuerdo.trim()}: ${r.lista.filter((f) => f.lista === 'beneficiaria').length} beneficiarias, ${r.lista.filter((f) => f.lista === 'espera').length} en espera, ${r.noFactibles.length} no factibles`);
+    });
+    res.status(201).json({ ok: true });
+  }));
+  // Resultados públicos: los totales se calculan de los mismos registros, y no llevan nombres (PSAH-055).
+  app.get('/api/publico/resultados', ruta(async (req, res) => {
+    const salida = [];
+    for (const a of await q('select a.*, p.nombre from asignaciones a join programas p on p.clave=a.programa where a.publicada order by a.programa')) {
+      const filas = await q(FILAS + ' and k.programa=$1 and sc.lista is not null order by sc.orden, s.folio', [a.programa]);
+      const de = (l) => filas.filter((f) => f.lista === l).map((f) => publico({ ...f, motivo: l === 'no_factible' ? [f.motivo, f.motivo_juridico].filter(Boolean).join('. ') : undefined }));
+      const total = (l, campo) => l.reduce((t, f) => t + (f[campo] || 0), 0);
+      const ben = de('beneficiaria'), esp = de('espera');
+      salida.push({ programa: a.programa, nombre: a.nombre, acuerdo: a.acuerdo, fecha: a.fecha, presupuesto: a.presupuesto, beneficiarias: ben, espera: esp, no_factibles: de('no_factible'),
+        totales: { beneficiarias: ben.length, superficie: total(ben, 'superficie'), monto: total(ben, 'monto'), espera: esp.length, monto_espera: total(esp, 'monto') } });
+    }
+    res.json(salida);
+  }));
+
+  // ---------- tablero de la instancia ejecutora (HU-56)
+  app.get('/api/tablero', conSesion('ejecutora', 'admin'), ruta(async (req, res) => {
+    const h = await hoy();
+    const sol = (await q(`select s.delegacion, d.nombre, s.fecha_limite, s.turnada_en, (select count(*)::int from documentos x where x.solicitud_id=s.id and not x.entregado) as faltantes
+      from solicitudes s join delegaciones d on d.clave=s.delegacion`)).map((f) => ({ ...f, estado: R.estado({ faltantes: f.faltantes, fechaLimite: f.fecha_limite, turnada: !!f.turnada_en }, h) }));
+    const porDelegacion = (await q('select clave, nombre from delegaciones order by clave')).map((d) => {
+      const m = sol.filter((f) => f.delegacion === d.clave), n = (e) => m.filter((f) => f.estado === e).length;
+      return { ...d, total: m.length, pendiente: n('pendiente'), completa: n('completa'), turnada: n('turnada'), desechada: n('desechada') };
+    });
+    res.json({ total: sol.length, porDelegacion,
+      porEstado: Object.fromEntries(['pendiente', 'completa', 'turnada', 'desechada'].map((e) => [e, sol.filter((f) => f.estado === e).length])),
+      porPrograma: await q(`select p.nombre, count(*)::int as solicitudes, sum(sc.superficie) as superficie, sum(sc.superficie * coalesce(k.monto, 0)) as monto
+        from solicitud_conceptos sc join conceptos k on k.id=sc.concepto_id join programas p on p.clave=k.programa group by p.nombre order by p.nombre`),
+      faltantes: await q(`select r.numero, r.descripcion, count(*)::int as veces from documentos x join requisitos r on r.id=x.requisito_id where not x.entregado
+        group by r.numero, r.descripcion order by veces desc, r.numero limit 5`),
+      preregistros: await uno('select count(*)::int as total, count(solicitud_id)::int as recibidos from preregistros') });
   }));
 
   // ---------- M1 convocatoria y parámetros (HU-01, HU-02, HU-03, HU-19, HU-25)

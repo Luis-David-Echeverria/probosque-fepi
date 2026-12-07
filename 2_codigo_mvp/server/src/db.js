@@ -38,6 +38,13 @@ create table if not exists bitacora (id serial primary key, fecha text not null,
   entidad text not null, entidad_id text, detalle text);
 create table if not exists preregistros (id serial primary key, clave text not null unique, convocatoria_id int not null references convocatorias,
   delegacion text not null references delegaciones, creado text not null, datos jsonb not null, solicitud_id int references solicitudes);
+create table if not exists criterios (id serial primary key, convocatoria_id int not null references convocatorias, programa text not null references programas,
+  numero int not null, texto text not null, opciones jsonb not null);
+create table if not exists asignaciones (id serial primary key, convocatoria_id int not null references convocatorias, programa text not null references programas,
+  presupuesto double precision not null, acuerdo text, fecha text not null, publicada boolean not null default false, unique (convocatoria_id, programa));
+alter table solicitudes add column if not exists juridico text, add column if not exists motivo_juridico text;
+alter table solicitud_conceptos add column if not exists tecnico text, add column if not exists sup_factible double precision, add column if not exists respuestas jsonb,
+  add column if not exists puntos int, add column if not exists motivo text, add column if not exists lista text, add column if not exists monto double precision, add column if not exists orden int;
 create table if not exists ajustes (clave text primary key, valor text);
 `;
 
@@ -51,7 +58,22 @@ export async function abrir(dir) {
   await db.exec(ESQUEMA);
   const { rows } = await db.query('select count(*)::int as n from delegaciones');
   if (rows[0].n === 0) await sembrar(db);
+  await completar(db);
+  if (process.env.DATOS_EJEMPLO === '1') await (await import('./ejemplo.js')).cargarEjemplo(db);
   return db;
+}
+
+// Lo que se agregó después de la primera versión: se carga también en bases que ya existían.
+async function completar(db) {
+  const c = (await db.query('select id from convocatorias order by ejercicio desc limit 1')).rows[0];
+  if ((await db.query('select count(*)::int as n from criterios')).rows[0].n === 0)
+    for (const [programa, lista] of Object.entries(S.CRITERIOS_2026)) for (const [numero, texto, opciones] of lista)
+      await db.query('insert into criterios (convocatoria_id, programa, numero, texto, opciones) values ($1,$2,$3,$4,$5)', [c.id, programa, numero, texto, JSON.stringify(opciones)]);
+  for (const [u, n, p, d] of S.USUARIOS) {
+    if ((await db.query('select 1 from usuarios where usuario=$1', [u])).rows.length) continue;
+    const { sal, hash } = hashClave(S.CLAVE_DEMO);
+    await db.query('insert into usuarios (usuario, nombre, perfil, delegacion, sal, hash) values ($1,$2,$3,$4,$5,$6)', [u, n, p, d, sal, hash]);
+  }
 }
 
 async function sembrar(db) {

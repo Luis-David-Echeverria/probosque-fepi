@@ -83,5 +83,24 @@ export const CONVOCATORIA_2026 = {
 export const USUARIOS = [
   ['ventanilla.toluca', 'Ventanilla Toluca', 'ventanilla', '01'], ['ventanilla.valle', 'Ventanilla Valle de Bravo', 'ventanilla', '07'],
   ['ejecutora', 'Instancia ejecutora', 'ejecutora', null], ['admin', 'Responsable de sistemas', 'admin', null],
+  ['area.tecnica', 'Área responsable del programa', 'area', null], ['juridica', 'Unidad Jurídica', 'juridica', null],
 ];
 export const CLAVE_DEMO = 'probosque2026';
+
+// Tabla de puntos de PSAHEM 2026: reglas de operación, numeral 8.1.1.1, inciso 1) (PSAH-032 a PSAH-035). Máximo 100 puntos.
+// La tabla publicada salta del criterio 9 al 12. En el criterio 8 no dice cuántos puntos tiene un predio fuera de un ANP: lo dejamos en 0 y es lectura nuestra.
+// Las reglas de Capturando Carbono y de Plantaciones hablan de «puntaje» pero no publican tabla (CC-081, PLAN-063), así que no se cargan criterios para ellas.
+export const CRITERIOS_2026 = { PSAHEM: [
+  [1, 'Cobertura forestal, según el dictamen técnico', [['Bosque templado con cobertura de 50 a 100%', 8], ['Bosque tropical caducifolio con cobertura de 40 a 100%', 5], ['Vegetación de zonas semiáridas con cobertura de 40 a 100%', 3]]],
+  [2, 'El predio recibió apoyos de gobierno para protección, restauración o fomento forestal el año anterior', [['No', 5], ['Sí', 3]]],
+  [3, 'La persona recibe otro pago por servicios ambientales hidrológicos', [['No', 5], ['Sí', 3]]],
+  [4, 'En la superficie propuesta existe tala clandestina', [['No', 8], ['Sí', 5]]],
+  [5, 'En la superficie propuesta existen plagas o enfermedades forestales', [['No', 5], ['Sí', 3]]],
+  [6, 'Corrientes o cuerpos de agua en el predio', [['Ríos o arroyos permanentes', 10], ['Cuerpos de agua o corrientes intermitentes', 7], ['Ninguno de los anteriores', 5]]],
+  [7, 'La persona solicitante está en situación de vulnerabilidad y discriminación (indígena o mujer)', [['Sí', 5], ['No', 3]]],
+  [8, 'Ubicación en un Área Natural Protegida (ANP)', [['ANP de carácter federal', 10], ['Parque o reserva de carácter estatal', 7], ['Al menos 50% en la zona de amortiguamiento del ANP', 5], ['Fuera de un ANP', 0]]],
+  [9, 'Riesgo de deforestación según el índice del INECC, versión 2018', [['Muy alto y alto', 10], ['Medio', 7], ['Bajo y muy bajo', 5]]],
+  [12, 'Áreas prioritarias de captación y recarga de mantos acuíferos', [['Alta y muy alta', 10], ['Baja y moderada', 5]]],
+  [13, 'Acuífero según la clasificación de la CONAGUA', [['Déficit', 10], ['Disponibilidad', 5]]],
+  [14, 'Certificado de buen manejo forestal', [['Sí', 14], ['No', 5]]],
+] };
