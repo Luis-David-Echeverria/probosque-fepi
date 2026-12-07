@@ -20,6 +20,10 @@ Para borrar los datos y empezar de cero: `npm run reiniciar-datos`.
 
 No hay que instalar base de datos. Se usa PostgreSQL embebido (PGlite) y los datos quedan en `server/datos`.
 
+## Despliegue de demostración
+
+El archivo `render.yaml` de la raíz del repositorio despliega el MVP en Render con el plan gratuito (New > Blueprint y elegir el repositorio). El servicio se duerme tras 15 minutos sin visitas: la primera carga tarda cerca de un minuto y los datos vuelven a los iniciales.
+
 ## Usuarios de demostración
 
 Contraseña de todos: `probosque2026`
