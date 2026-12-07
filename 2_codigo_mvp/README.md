@@ -10,7 +10,7 @@ Necesitas Node.js 20 o más reciente.
 ```
 npm run instalar     # una sola vez
 npm run dev          # API en http://localhost:3001 y web en http://localhost:5173
-npm test             # 25 pruebas: reglas de negocio y pruebas de aceptación
+npm test             # 26 pruebas: reglas de negocio y pruebas de aceptación
 ```
 
 En Windows también puedes dar doble clic a `iniciar.bat`: instala, compila, abre el navegador y deja el sistema en http://localhost:3001.
