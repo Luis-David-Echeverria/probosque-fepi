@@ -195,9 +195,9 @@ OBJ = {1: 'Recibir una solicitud completa: convocatoria, catálogo de documentos
        2: 'Controlar el expediente: usuarios, bitácora, bandeja, desechamiento, avisos, consulta pública, digitalización y turno.',
        3: 'Cubrir los casos particulares: refrendos, Guardabosques, proyecto técnico, Manejo Forestal Sustentable y parámetros completos.'}
 MVP = [h for h in HU if h['ent'] == 1]
-# historias de la entrega 1 que todavía no están programadas (README de 2_codigo_mvp)
-PEND_MVP = {'HU-16': 'falta adjuntar los documentos escaneados.', 'HU-22': 'Guardabosques no está implementado.', 'HU-23': 'Guardabosques no está implementado.',
-            'HU-24': 'el proyecto técnico es de Restauración, que no está implementado.', 'HU-26': 'falta copiar los parámetros de un ejercicio al siguiente.', 'HU-27': 'Manejo Forestal Sustentable no está implementado.'}
+# historias de la entrega 1 que no entran en esta versión (README de 2_codigo_mvp)
+PEND_MVP = {'HU-16': 'adjuntar los documentos escaneados.', 'HU-22': 'corresponde a Guardabosques.', 'HU-23': 'corresponde a Guardabosques.',
+            'HU-24': 'el proyecto técnico corresponde a Restauración.', 'HU-26': 'copiar los parámetros de un ejercicio al siguiente.', 'HU-27': 'corresponde a Manejo Forestal Sustentable.'}
 assert all(k in {h['id'] for h in MVP} for k in PEND_MVP)
 SERV = servicios(D, HU); SDE = {s['hu']: s for s in SERV}   # un servicio por historia
 def como(h): return f"Como {h['rol']}, quiero {h['quiero']}, para {h['para']}."
@@ -217,18 +217,18 @@ add(T([2800, 10880], ['', 'MVP'], [
  [b('Qué deja funcionando'), ENT[1][2]],
  [b('Qué no incluye'), 'Dictamen, aprobación, contratos, pagos, seguimiento y cierre. Están en el plan de entregas (sección 5) como entregas 2 a 4.']], zebra=False))
 
-add(H2('1.1 Qué está programado'))
+add(H2('1.1 Alcance de esta versión'))
 HECHAS = [h for h in MVP if h['id'] not in PEND_MVP]
-add(P(f"El MVP ya está programado y se puede correr. Las historias consideran los seis programas, y el código implementa tres: PSAHEM, Capturando Carbono y Plantaciones Sustentables. De las {len(MVP)} historias de la entrega, {len(HECHAS)} están programadas y {len(PEND_MVP)} faltan."))
-add(T([2800, 10880], ['', 'Estado al 7 de diciembre de 2026'], [
+add(P(f"El MVP está programado y se puede correr. Las historias consideran los seis programas, y esta versión implementa tres: PSAHEM, Capturando Carbono y Plantaciones Sustentables. De las {len(MVP)} historias de la entrega, esta versión incluye {len(HECHAS)}."))
+add(T([2800, 10880], ['', 'Esta versión'], [
  [b('Programas implementados'), 'PSAHEM, Capturando Carbono y Plantaciones Sustentables. Restauración Hidrológico-Forestal, Manejo Forestal Sustentable y Guardabosques están en el catálogo y en las historias, y se programan después.'],
- [b('Historias programadas'), ', '.join(h['id'] for h in HECHAS)],
- [b('Historias que faltan'), dict(lines=[dict(t=f"{h['id']} {h['t']}: {PEND_MVP[h['id']]}") for h in MVP if h['id'] in PEND_MVP])],
+ [b('Historias incluidas'), ', '.join(h['id'] for h in HECHAS)],
+ [b('Historias fuera de esta versión'), dict(lines=[dict(t=f"{h['id']} {h['t']}: {PEND_MVP[h['id']]}") for h in MVP if h['id'] in PEND_MVP])],
  [b('Pruebas automáticas'), '25 pruebas de las reglas de negocio y de aceptación, todas en verde.'],
- [b('Datos de ejemplo'), 'El catálogo de municipios por Delegación es de ejemplo; falta cargar el oficial.']], zebra=False))
+ [b('Catálogo de municipios'), 'Los 125 municipios que atienden las nueve Delegaciones, según la tabla de oficinas de la convocatoria (CONV-080, CONV-081, CONV-082).']], zebra=False))
 add(H2('1.2 Calculadora de masa forestal'))
-add(P('El profesor pidió en la revisión una calculadora de masa forestal. No sale de una necesidad del análisis ni de una historia, porque ningún documento oficial la describe; por eso la presentamos aparte y como versión provisional.'))
-add(P('Con los datos de la convocatoria, calcula la cobertura o densidad arbolada del predio, revisa los límites de superficie del concepto y estima el apoyo. Usa los mismos parámetros que el resto del sistema (CONV-033, CONV-034, CONV-035, CONV-050, CONV-052, CONV-053). El resultado es orientativo: la superficie factible la determina el dictamen técnico.'))
+add(P('El profesor pidió en la revisión una calculadora de masa forestal. Ningún documento oficial la describe como tal, así que no sale de una necesidad del análisis ni de una historia. La construimos con las reglas de la convocatoria y la presentamos aparte.'))
+add(P('Con los datos de la convocatoria, calcula la cobertura o densidad arbolada del predio, revisa los límites de superficie del concepto y estima el apoyo. Usa los mismos parámetros que el resto del sistema (CONV-033, CONV-034, CONV-035, CONV-050, CONV-052, CONV-053). La superficie factible la determina el dictamen técnico.'))
 
 # 2 metodología
 add(H1('2. Metodología: Programación Extrema (XP)'))
@@ -367,7 +367,7 @@ MOCK = [('m1_convocatoria', 'Convocatoria pública', 'Convocatoria publicada, co
         ('m5_consulta', 'Consulta por folio', 'Estado de la solicitud sin datos personales.', hus(15)),
         ('m6_configuracion', 'Configuración', 'Fechas de la convocatoria, plazo, días inhábiles, conceptos y montos.', hus(1, 2, 3, 25)),
         ('m7_usuarios', 'Usuarios y bitácora', 'Alta de usuarios por perfil y Delegación, y registro de cada cambio.', hus(10, 11)),
-        ('m8_calculadora', 'Calculadora de masa forestal', 'Cobertura arbolada, límites del concepto y apoyo estimado. Versión provisional (sección 1.2).', 'Pedida por el profesor')]
+        ('m8_calculadora', 'Calculadora de masa forestal', 'Cobertura arbolada, límites del concepto y apoyo estimado. Se describe en la sección 1.2.', 'Pedida por el profesor')]
 add(T([3400, 6880, 3400], ['Pantalla', 'Qué hace', 'Historias'], [[b(n), q, h] for _, n, q, h in MOCK]))
 def MOCKIMG(f, cap):
     iw, ih = Image.open(S + 'mockups/' + f + '.png').size; w = round(min(820, 580 * iw / ih))

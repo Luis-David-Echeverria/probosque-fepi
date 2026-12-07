@@ -1152,6 +1152,30 @@
 "resultado": "Por lectura"
 },
 {
+"clave": "CONV-081",
+"documento": "Convocatoria 2026",
+"archivo": "e0994fb5-Convocatoria2026.pdf",
+"numeral": "Base CUARTA (tabla de oficinas)",
+"gaceta": 19,
+"pdf": 9,
+"afirmamos": "Oficinas receptoras (2/3): Tejupilco, tel. 722 878 9910, 7 municipios (p. ej. Tejupilco, Tlatlaya, Luvianos); Atlacomulco, tel. 722 878 9911, 10 municipios (p. ej. Atlacomulco, Ixtlahuaca, San Felipe del Progreso); Coatepec Harinas, tel. 722 878 9912, 11 municipios (p. ej. Tenancingo, Villa Guerrero, Malinalco); Valle de Bravo, tel. 722 878 9913, 9 municipios (p. ej. Valle de Bravo, Villa Victoria, Amanalco); Amecameca, tel. 722 878 9914, 14 municipios (p. ej. Amecameca, Chalco, Ixtapaluca, Tlalmanalco).",
+"texto": "Circuito Vial Jorge Jiménez Acambay, Atlacomulco, El Oro, Ixtlahuaca,Jiquipilco, Delegación Regional Cantú S/N, Col. Las Fuentes, Jocotitlán, Morelos, San Felipe del Progreso, San José 722 878 9911",
+"nota": "Dato de una tabla. Al extraer el texto del PDF las columnas se mezclan, así que se comprobó viendo la página: el dato coincide con la tabla.",
+"resultado": "Por lectura"
+},
+{
+"clave": "CONV-082",
+"documento": "Convocatoria 2026",
+"archivo": "e0994fb5-Convocatoria2026.pdf",
+"numeral": "Base CUARTA (tabla de oficinas)",
+"gaceta": 19,
+"pdf": 9,
+"afirmamos": "Oficinas receptoras (3/3): Jilotepec, Av. Guerrero esq. Justo Sierra, Unidad campesina José Martínez, Col. El Deni, C.P. 54240; atiende 7 municipios (Aculco, Chapa de Mota, Jilotepec, Polotitlán, Soyaniquilpan de Juárez, Timilpan y Villa del Carbón); en la columna de teléfono aparece S/N.",
+"texto": "Delegación Regional Sierra, Unidad campesina José Aculco, Chapa de Mota, Jilotepec, Polotitlán S/N Forestal Jilotepec",
+"nota": "Dato de una tabla. Al extraer el texto del PDF las columnas se mezclan, así que se comprobó viendo la página: el dato coincide con la tabla.",
+"resultado": "Por lectura"
+},
+{
 "clave": "CONV-083",
 "documento": "Convocatoria 2026",
 "archivo": "e0994fb5-Convocatoria2026.pdf",

@@ -1,7 +1,5 @@
 # Sistema de gestión de apoyos forestales de PROBOSQUE · MVP
 
-Proyecto escolar de Formulación y Evaluación de Proyectos Informáticos (ESCOM-IPN). No es un sitio oficial de PROBOSQUE.
-
 El MVP es la primera entrega del plan: **M1 Convocatorias** y **M2 Solicitudes y expedientes**, más usuarios, permisos y bitácora.
 Implementa tres programas: PSAHEM, Capturando Carbono y Plantaciones Sustentables. Los otros tres están en el catálogo para las entregas siguientes.
 
@@ -33,7 +31,7 @@ Contraseña de todos: `probosque2026`
 | `ejecutora` | Instancia ejecutora | Ver todas las solicitudes, configurar y publicar la convocatoria, ver la bitácora |
 | `admin` | Sistemas | Crear usuarios y ver la bitácora |
 
-La convocatoria 2026 cerró el 27 de marzo, así que el sistema arranca en **modo demostración**, como si hoy fuera 10 de marzo de 2026. Se cambia en Configuración.
+La convocatoria 2026 cerró el 27 de marzo, así que el sistema arranca con fecha de trabajo 10 de marzo de 2026. Se cambia en Configuración.
 
 ## Qué hace
 
@@ -41,7 +39,7 @@ La convocatoria 2026 cerró el 27 de marzo, así que el sistema arranca en **mod
 |---|---|
 | Convocatoria pública, con los documentos que pide cada caso | HU-19, HU-20 |
 | Consulta por folio, sin datos personales | HU-15 |
-| Calculadora de masa forestal (provisional) | fuera del plan, pedida por el profesor |
+| Calculadora de masa forestal | Plan del MVP, sección 1.2 |
 | Nueva solicitud en el orden del formato FO-PB-501A | HU-04 a HU-09, HU-18, HU-21 |
 | Bandeja ordenada por fecha límite | HU-12, HU-13 |
 | Detalle: documentos, acuse o comprobante imprimible, avisos y turno | HU-07, HU-09, HU-14, HU-17 |
@@ -64,8 +62,7 @@ Están en `server/src/reglas.js`, cada una con la clave de evidencia del Anális
 
 ## Pendientes y supuestos
 
-- **Catálogo de municipios por Delegación:** es de ejemplo (`server/src/semilla.js`). Falta cargar el oficial.
-- **Calculadora de masa forestal:** es una propuesta nuestra mientras el profesor define el alcance.
+- **Catálogo de municipios por Delegación:** es el de la Convocatoria 2026, Base CUARTA: 125 municipios en 9 Delegaciones (`server/src/semilla.js`).
 - **Cierre de Plantaciones:** usamos el mismo 27 de marzo de PSAHEM y Capturando Carbono; por confirmar.
 - **Plazo desde el día hábil siguiente a la recepción** y **consecutivo de tres dígitos:** son lecturas nuestras.
 - Faltan del MVP: adjuntar documentos escaneados (HU-16), Guardabosques (HU-22, HU-23), proyecto técnico (HU-24), copiar parámetros (HU-26) y Manejo Forestal (HU-27).

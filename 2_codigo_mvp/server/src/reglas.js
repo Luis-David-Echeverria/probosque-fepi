@@ -51,7 +51,7 @@ export function estado({ faltantes, fechaLimite: limite, turnada }, hoy) {
   return hoy > limite ? 'desechada' : 'pendiente';
 }
 
-// Calculadora de masa forestal (PROVISIONAL: el alcance lo definirá el profesor).
+// Calculadora de masa forestal.
 // Con lo que dicen las reglas calcula la densidad o cobertura arbolada del predio, revisa los
 // límites del concepto y estima el monto. Los parámetros vienen del concepto de la convocatoria.
 //  - Capturando Carbono: densidad = árboles por hectárea / 1,000 (CC-028); mínimo 60% templada, 50% semiárida o tropical (CONV-048).

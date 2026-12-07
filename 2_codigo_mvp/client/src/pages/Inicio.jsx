@@ -53,8 +53,7 @@ export default function Inicio() {
             {docs.length > 0 && <p className="nota">Además de la Solicitud Única (formato FO-PB-501A). Los números son los del formato.</p>}
           </div>
           <h2>Delegaciones</h2>
-          <div className="tarjeta"><table><tbody>{c.delegaciones.map((d) => <tr key={d.clave}><td><b>{d.nombre}</b></td><td className="gris">{d.municipios || 'Municipios por cargar'}</td></tr>)}</tbody></table>
-            <p className="nota">El catálogo de municipios es de ejemplo; falta cargar el oficial.</p></div>
+          <div className="tarjeta"><table><tbody>{c.delegaciones.map((d) => <tr key={d.clave}><td><b>{d.nombre}</b></td><td className="gris">{d.municipios || 'Municipios por cargar'}</td></tr>)}</tbody></table></div>
         </section>
       </div>
     </>

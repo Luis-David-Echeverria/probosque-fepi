@@ -13,7 +13,6 @@ export default function Entrar({ alEntrar }) {
         <Error texto={error} />
         <button className="btn">Entrar</button>
       </form>
-      <p className="nota">Usuarios de demostración: <code>ventanilla.toluca</code>, <code>ventanilla.valle</code>, <code>ejecutora</code> y <code>admin</code>. La contraseña está en el README del proyecto.</p>
     </section>
   );
 }

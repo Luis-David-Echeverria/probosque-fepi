@@ -1,17 +1,23 @@
-// Datos iniciales. Lo que viene de un documento oficial lleva su clave de evidencia; lo demás está marcado como ejemplo.
+// Datos iniciales. Lo que viene de un documento oficial lleva su clave de evidencia; lo demás lo dice su comentario.
 
 // Claves de delegación observadas en los folios publicados (LST-021).
 export const DELEGACIONES = [
   ['01', 'Toluca'], ['02', 'Naucalpan'], ['03', 'Texcoco'], ['04', 'Tejupilco'], ['05', 'Atlacomulco'],
   ['06', 'Coatepec Harinas'], ['07', 'Valle de Bravo'], ['08', 'Amecameca'], ['09', 'Jilotepec'],
 ];
-// EJEMPLO: no tenemos el listado oficial de qué municipios atiende cada Delegación. Cargamos solo el municipio
-// sede y algunos vecinos para probar la regla RN-4. Hay que sustituirlo por el catálogo oficial.
-export const MUNICIPIOS = [
-  ['Toluca', '01'], ['Zinacantepec', '01'], ['Naucalpan de Juárez', '02'], ['Huixquilucan', '02'], ['Texcoco', '03'],
-  ['Tejupilco', '04'], ['Atlacomulco', '05'], ['Coatepec Harinas', '06'], ['Valle de Bravo', '07'], ['Amanalco', '07'],
-  ['Amecameca', '08'], ['Jilotepec', '09'],
-];
+// Municipios que atiende cada Delegación, según la tabla de oficinas de la Convocatoria 2026, Base CUARTA (CONV-080 a CONV-082).
+const POR_DELEGACION = {
+  '01': 'Almoloya de Juárez, Almoloya del Río, Atizapán, Calimaya, Capulhuac, Chapultepec, Huixquilucan, Joquicingo, Lerma, Metepec, Mexicaltzingo, Ocoyoacac, Otzolotepec, Rayón, San Antonio la Isla, San Mateo Atenco, Temoaya, Tenango del Valle, Texcalyacac, Tianguistenco, Toluca, Xalatlaco, Xonacatlán, Zinacantepec',
+  '02': 'Apaxco, Atizapán de Zaragoza, Coacalco de Berriozábal, Coyotepec, Cuautitlán, Cuautitlán Izcalli, Ecatepec de Morelos, Huehuetoca, Hueypoxtla, Isidro Fabela, Jaltenco, Jilotzingo, Melchor Ocampo, Naucalpan de Juárez, Nextlalpan, Nicolás Romero, Teoloyucan, Tepotzotlán, Tequixquiac, Tlalnepantla de Baz, Tultepec, Tultitlán, Zumpango',
+  '03': 'Acolman, Axapusco, Chiautla, Chicoloapan, Chiconcuac, Chimalhuacán, La Paz, Nezahualcóyotl, Nopaltepec, Otumba, Papalotla, San Martín de las Pirámides, Atenco, Tecámac, Temascalapa, Teotihuacán, Tepetlaoxtoc, Texcoco, Tezoyuca, Tonanitla',
+  '04': 'Amatepec, Luvianos, San Simón de Guerrero, Sultepec, Tejupilco, Temascaltepec, Tlatlaya',
+  '05': 'Acambay, Atlacomulco, El Oro, Ixtlahuaca, Jiquipilco, Jocotitlán, Morelos, San Felipe del Progreso, San José del Rincón, Temascalcingo',
+  '06': 'Almoloya de Alquisiras, Coatepec Harinas, Ixtapan de la Sal, Malinalco, Ocuilan, Tenancingo, Texcaltitlán, Tonatico, Villa Guerrero, Zacualpan, Zumpahuacán',
+  '07': 'Amanalco, Donato Guerra, Ixtapan del Oro, Otzoloapan, Santo Tomás, Valle de Bravo, Villa de Allende, Villa Victoria, Zacazonapan',
+  '08': 'Amecameca, Atlautla, Ayapango, Chalco, Cocotitlán, Ecatzingo, Ixtapaluca, Juchitepec, Ozumba, Temamatla, Tenango del Aire, Tepetlixpa, Tlalmanalco, Valle de Chalco',
+  '09': 'Aculco, Chapa de Mota, Jilotepec, Polotitlán, Soyaniquilpan de Juárez, Timilpan, Villa del Carbón',
+};
+export const MUNICIPIOS = Object.entries(POR_DELEGACION).flatMap(([d, lista]) => lista.split(', ').map((m) => [m, d]));
 export const PROGRAMAS = [
   ['PSAHEM', 'Pago por Servicios Ambientales Hidrológicos', 'FO-PB-501A', true],
   ['CC', 'Capturando Carbono', 'FO-PB-501A', true],

@@ -20,7 +20,7 @@ export default function Configuracion() {
           <Campo etiqueta="Inicio de recepción"><input type="date" value={c.inicio} onChange={pon('inicio')} /></Campo>
           <Campo etiqueta="Cierre"><input type="date" value={c.cierre} onChange={pon('cierre')} /></Campo>
           <Campo etiqueta="Días hábiles para completar"><input type="number" min="1" max="30" value={c.plazo_dias} onChange={pon('plazo_dias')} /></Campo>
-          <Campo etiqueta="Fecha simulada (demostración)" ayuda="Vacía, el sistema usa la fecha real."><input type="date" value={c.fecha_simulada || ''} onChange={pon('fecha_simulada')} /></Campo>
+          <Campo etiqueta="Fecha de trabajo" ayuda="Vacía, el sistema usa la fecha real."><input type="date" value={c.fecha_simulada || ''} onChange={pon('fecha_simulada')} /></Campo>
         </div>
         <div className="fila fin"><button className="btn fantasma" onClick={() => guardar({ estado: c.estado === 'publicada' ? 'borrador' : 'publicada' })}>{c.estado === 'publicada' ? 'Pasar a borrador' : 'Publicar convocatoria'}</button>
           <button className="btn" onClick={() => guardar()}>Guardar</button></div>

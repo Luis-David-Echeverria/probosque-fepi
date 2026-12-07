@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Routes, Route, NavLink, Navigate, useNavigate } from 'react-router-dom';
-import { api, sesion, fecha } from './api.js';
+import { api, sesion } from './api.js';
 import Inicio from './pages/Inicio.jsx';
 import Consulta from './pages/Consulta.jsx';
 import Calculadora from './pages/Calculadora.jsx';
@@ -15,10 +15,8 @@ const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', a
 
 export default function App() {
   const [s, setS] = useState(sesion.leer());
-  const [hoy, setHoy] = useState('');
   const ir = useNavigate();
   const u = s?.usuario;
-  useEffect(() => { api('/publico/convocatoria').then((c) => setHoy(c.demo ? c.hoy : '')).catch(() => {}); }, [s]);
   const entrar = (datos) => { sesion.guardar(datos); setS(datos); ir(datos.usuario.perfil === 'admin' ? '/administracion' : '/solicitudes'); };
   const salir = async () => { await api('/logout', { metodo: 'POST' }).catch(() => {}); sesion.borrar(); setS(null); ir('/'); };
   const Privada = ({ perfiles, children }) => !u ? <Navigate to="/entrar" replace /> : perfiles && !perfiles.includes(u.perfil) ? <Navigate to="/solicitudes" replace /> : children;
@@ -43,7 +41,6 @@ export default function App() {
           </div>
         </div>
       </header>
-      {hoy && <div className="demo no-imprimir"><b>Demostración.</b> El sistema trabaja como si hoy fuera {fecha(hoy, true)}, porque la convocatoria 2026 ya cerró.</div>}
       <main>
         <Routes>
           <Route path="/" element={<Inicio />} />
@@ -58,7 +55,6 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <footer className="pie no-imprimir">Proyecto escolar de ESCOM-IPN para Formulación y Evaluación de Proyectos Informáticos. No es un sitio oficial de PROBOSQUE y los datos son de prueba.</footer>
     </>
   );
 }
