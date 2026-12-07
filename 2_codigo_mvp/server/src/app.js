@@ -62,7 +62,8 @@ export function crearApp(db) {
     const c = await convocatoriaVigente();
     if (c.estado !== 'publicada') return res.json({ publicada: false, hoy: await hoy(), demo: !!(await uno(`select valor from ajustes where clave='fecha_simulada'`))?.valor });
     res.json({ publicada: true, ejercicio: c.ejercicio, nombre: c.nombre, inicio: c.inicio, cierre: c.cierre, plazo_dias: c.plazo_dias,
-      conceptos: c.conceptos.filter((k) => k.abierto), tipos: TIPOS_PERSONA, hoy: await hoy(), demo: !!(await uno(`select valor from ajustes where clave='fecha_simulada'`))?.valor,
+      conceptos: c.conceptos.filter((k) => k.abierto), tipos: TIPOS_PERSONA,
+      municipios: await q('select id, nombre, delegacion from municipios order by nombre'), hoy: await hoy(), demo: !!(await uno(`select valor from ajustes where clave='fecha_simulada'`))?.valor,
       delegaciones: (await q('select d.clave, d.nombre, coalesce(string_agg(m.nombre, \', \' order by m.nombre), \'\') as municipios from delegaciones d left join municipios m on m.delegacion=d.clave group by d.clave, d.nombre order by d.clave'))
         .map((d) => ({ ...d, direccion: OFICINAS[d.clave]?.[0] ?? null, telefono: OFICINAS[d.clave]?.[1] ?? null })) });
   }));
@@ -115,6 +116,70 @@ export function crearApp(db) {
     return s;
   }
 
+  // Revisión que comparten el pre-registro en línea y la recepción en ventanilla.
+  async function revisar(b, c) {
+    exigir(TIPOS_PERSONA.some(([k]) => k === b.tipo), 'Elige el tipo de persona solicitante.');
+    exigir(String(b.nombre || '').trim().length > 2, 'Captura el nombre o la denominación de la persona solicitante.');
+    const curp = String(b.curp || '').trim().toUpperCase();
+    exigir(!curp || /^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/.test(curp), 'La CURP no tiene el formato correcto.');
+    exigir(String(b.predio || '').trim().length > 1, 'Captura el nombre del predio.');
+    const mun = await uno('select m.*, d.nombre as delegacion_nombre from municipios m join delegaciones d on d.clave=m.delegacion where m.id=$1', [b.municipio_id]);
+    exigir(mun, 'Elige el municipio del predio.');
+    const pedidos = (b.conceptos || []).map((x) => ({ k: c.conceptos.find((k) => k.id === x.id && k.abierto), sup: Number(x.superficie) }));
+    exigir(pedidos.length > 0 && pedidos.every((x) => x.k), 'Elige al menos un concepto abierto en la convocatoria.');
+    exigir(pedidos.every((x) => x.sup > 0), 'Captura la superficie de cada concepto.');
+    const refrendo = String(b.refrendo_folio || '').trim().toUpperCase() || null;
+    exigir(!refrendo || pedidos.every((x) => x.k.refrendo), 'Alguno de los conceptos elegidos no admite refrendo (FORM-012).');
+    const aplican = R.requisitosAplicables(c.requisitos, { tipo: b.tipo, representante: !!b.representante, certificado: !!b.certificado,
+      refrendo: !!refrendo, docLegalVigente: !!refrendo && !!b.doc_legal_vigente, conceptos: pedidos.map((x) => x.k) });
+    return { curp, mun, pedidos, refrendo, aplican };
+  }
+  const oficina = (clave, nombre) => ({ clave, nombre, direccion: OFICINAS[clave]?.[0] ?? null, telefono: OFICINAS[clave]?.[1] ?? null });
+
+  // ---------- pre-registro en línea: la persona llena su solicitud antes de ir a la Delegación (HU-58, HU-59)
+  app.post('/api/publico/preregistros', ruta(async (req, res) => {
+    const b = req.body || {}, h = await hoy(), c = await convocatoriaVigente();
+    exigir(c.estado === 'publicada' && h >= c.inicio && h <= c.cierre, `La convocatoria recibe solicitudes del ${c.inicio} al ${c.cierre} (CONV-091).`);
+    const { curp, mun, pedidos, refrendo, aplican } = await revisar(b, c);
+    for (const { k, sup } of pedidos)   // los límites de superficie se revisan antes de que la persona vaya a la Delegación
+      exigir((k.sup_min == null || sup >= k.sup_min) && (k.sup_max == null || sup <= k.sup_max),
+        `En «${k.nombre}» la superficie va de ${k.sup_min ?? 'sin mínimo'} a ${k.sup_max ?? 'sin máximo'} hectáreas.`);
+    const listos = (b.listos || []).map(Number).filter((n) => aplican.some((r) => r.numero === n));
+    const datos = { tipo: b.tipo, nombre: b.nombre.trim(), curp, representante: !!b.representante, predio: b.predio.trim(), municipio_id: mun.id,
+      localidad: String(b.localidad || '').trim(), certificado: !!b.certificado, conceptos: pedidos.map((x) => ({ id: x.k.id, superficie: x.sup })),
+      refrendo_folio: refrendo || '', doc_legal_vigente: !!refrendo && !!b.doc_legal_vigente, listos };
+    const LETRAS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';   // sin 0, 1, I ni O, que se confunden al dictarlas
+    const clave = 'PRE-' + [...randomBytes(6)].map((x) => LETRAS[x % LETRAS.length]).join('');
+    await db.query('insert into preregistros (clave, convocatoria_id, delegacion, creado, datos) values ($1,$2,$3,$4,$5)', [clave, c.id, mun.delegacion, h, JSON.stringify(datos)]);
+    res.status(201).json(await preregistroPublico(clave));
+  }));
+  const buscarPreregistro = async (clave) => {
+    const p = await uno(`select p.*, d.nombre as delegacion_nombre, s.folio, c.cierre from preregistros p join delegaciones d on d.clave=p.delegacion
+      join convocatorias c on c.id=p.convocatoria_id left join solicitudes s on s.id=p.solicitud_id where p.clave=$1`, [String(clave).trim().toUpperCase()]);
+    exigir(p, 'No encontramos un pre-registro con esa clave.', 404);
+    return p;
+  };
+  // Lo que ve quien tiene la clave: sin nombre, CURP ni datos del predio (PSAH-055, PSAH-098).
+  async function preregistroPublico(clave) {
+    const p = await buscarPreregistro(clave), c = await convocatoriaVigente(), d = p.datos;
+    const aplican = R.requisitosAplicables(c.requisitos, { tipo: d.tipo, representante: d.representante, certificado: d.certificado, refrendo: !!d.refrendo_folio,
+      docLegalVigente: d.doc_legal_vigente, conceptos: c.conceptos.filter((k) => d.conceptos.some((x) => x.id === k.id)) });
+    return { clave: p.clave, creado: p.creado, cierre: p.cierre, folio: p.folio || null, delegacion: oficina(p.delegacion, p.delegacion_nombre),
+      documentos: aplican.map((r) => ({ numero: r.numero, descripcion: r.descripcion, listo: d.listos.includes(r.numero) })) };
+  }
+  app.get('/api/publico/preregistros/:clave', ruta(async (req, res) => res.json(await preregistroPublico(req.params.clave))));
+  // Lo que ve la ventanilla: los datos completos, solo si el predio es de su Delegación y el pre-registro no se ha recibido.
+  async function preregistroPara(clave, u) {
+    const p = await buscarPreregistro(clave);
+    exigir(p.delegacion === u.delegacion, `Ese pre-registro corresponde a la Delegación ${p.delegacion_nombre} (CONV-076).`, 403);
+    exigir(!p.folio, `Ese pre-registro ya se recibió con el folio ${p.folio}.`, 409);
+    return p;
+  }
+  app.get('/api/preregistros/:clave', conSesion('ventanilla'), ruta(async (req, res) => {
+    const p = await preregistroPara(req.params.clave, req.usuario);
+    res.json({ clave: p.clave, creado: p.creado, ...p.datos });
+  }));
+
   app.get('/api/solicitudes', conSesion(), ruta(async (req, res) => {   // HU-12 bandeja
     const u = req.usuario, h = await hoy();
     const filas = await q(`select s.id, s.folio, s.delegacion, s.fecha_recepcion, s.fecha_limite, s.turnada_en, p.nombre as persona, pr.nombre as predio,
@@ -134,22 +199,10 @@ export function crearApp(db) {
     exigir(FECHA.test(recepcion) && recepcion <= h, 'La fecha de recepción no es válida.');
     exigir(recepcion >= c.inicio && recepcion <= c.cierre, `La convocatoria recibe solicitudes del ${c.inicio} al ${c.cierre} (CONV-091).`);
     exigir(R.esHabil(recepcion, c.inhabiles.map((i) => i.fecha)), 'La fecha de recepción es un día inhábil.');
-    exigir(TIPOS_PERSONA.some(([k]) => k === b.tipo), 'Elige el tipo de persona solicitante.');
-    exigir(String(b.nombre || '').trim().length > 2, 'Captura el nombre o la denominación de la persona solicitante.');
-    const curp = String(b.curp || '').trim().toUpperCase();
-    exigir(!curp || /^[A-Z]{4}\d{6}[HM][A-Z]{5}[A-Z0-9]\d$/.test(curp), 'La CURP no tiene el formato correcto.');
-    exigir(String(b.predio || '').trim().length > 1, 'Captura el nombre del predio.');
-    const mun = await uno('select m.*, d.nombre as delegacion_nombre from municipios m join delegaciones d on d.clave=m.delegacion where m.id=$1', [b.municipio_id]);
-    exigir(mun, 'Elige el municipio del predio.');
+    const { curp, mun, pedidos, refrendo, aplican } = await revisar(b, c);
     // RN-4: solo recibe la Delegación del municipio del predio (CONV-076, CONV-078).
     exigir(mun.delegacion === u.delegacion, `El predio está en ${mun.nombre}, que corresponde a la Delegación ${mun.delegacion_nombre}. No se puede recibir aquí (CONV-076).`);
-    const pedidos = (b.conceptos || []).map((x) => ({ k: c.conceptos.find((k) => k.id === x.id && k.abierto), sup: Number(x.superficie) }));
-    exigir(pedidos.length > 0 && pedidos.every((x) => x.k), 'Elige al menos un concepto abierto en la convocatoria.');
-    exigir(pedidos.every((x) => x.sup > 0), 'Captura la superficie de cada concepto.');
-    const refrendo = String(b.refrendo_folio || '').trim().toUpperCase() || null;
-    exigir(!refrendo || pedidos.every((x) => x.k.refrendo), 'Alguno de los conceptos elegidos no admite refrendo (FORM-012).');
-    const aplican = R.requisitosAplicables(c.requisitos, { tipo: b.tipo, representante: !!b.representante, certificado: !!b.certificado,
-      refrendo: !!refrendo, docLegalVigente: !!refrendo && !!b.doc_legal_vigente, conceptos: pedidos.map((x) => x.k) });
+    const pre = b.preregistro ? await preregistroPara(b.preregistro, u) : null;
     const entregados = new Set(b.entregados || []);
     const limite = R.fechaLimite(recepcion, c.plazo_dias, c.inhabiles.map((i) => i.fecha), c.cierre);
 
@@ -167,7 +220,8 @@ export function crearApp(db) {
           !!refrendo && !!b.doc_legal_vigente, u.id]);
       for (const x of pedidos) await tx.query('insert into solicitud_conceptos values ($1,$2,$3)', [s.id, x.k.id, x.sup]);
       for (const r of aplican) await tx.query('insert into documentos (solicitud_id, requisito_id, entregado) values ($1,$2,$3)', [s.id, r.id, entregados.has(r.numero)]);
-      await anotar(tx, u, 'recibir', 'solicitud', s.folio, `${aplican.length - aplican.filter((r) => entregados.has(r.numero)).length} documentos faltantes`);
+      if (pre) await tx.query('update preregistros set solicitud_id=$1 where id=$2', [s.id, pre.id]);
+      await anotar(tx, u, 'recibir', 'solicitud', s.folio, `${aplican.length - aplican.filter((r) => entregados.has(r.numero)).length} documentos faltantes${pre ? `, pre-registro ${pre.clave}` : ''}`);
       return s.id;
     });
     res.status(201).json(await detalle(id, u));

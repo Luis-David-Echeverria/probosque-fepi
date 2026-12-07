@@ -55,20 +55,34 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   await js(`(() => { const pon = ${PON}; document.querySelectorAll('input[type=number]').forEach((i) => pon(i, '60')); return 1; })()`);
   await foto('m8_calculadora');
 
-  // ventanilla: captura una solicitud de ejemplo (datos ficticios) y la recibe
-  await entrar('ventanilla.toluca');
-  await ir('/solicitudes/nueva');
+  // la persona llena su solicitud en línea (datos ficticios) y recibe su clave de pre-registro
   const CAMPO = `(etq) => { const l = [...document.querySelectorAll('label')].find((x) => x.textContent.trim().startsWith(etq)); return l && l.querySelector('input, select'); }`;
+  const marcaDos = `(titulo) => { const sec = [...document.querySelectorAll('h2')].find((h) => h.textContent.includes(titulo)).parentElement; [...sec.querySelectorAll('input[type=checkbox]')].slice(0, 2).forEach((c) => c.click()); }`;
+  await ir('/solicitud-en-linea');
   await js(`(() => { const pon = ${PON}; const campo = ${CAMPO};
     pon(campo('CURP'), 'XEXX010101HMCXXX00'); pon(campo('Nombre o denominación'), 'Persona de ejemplo Uno');
     pon(campo('Nombre del predio'), 'Predio de ejemplo Los Pinos'); pon(campo('Localidad'), 'Localidad de ejemplo');
-    const m = campo('Municipio'); pon(m, ([...m.options].find((o) => o.textContent.trim() === 'Toluca') || [...m.options].find((o) => o.value)).value);   // municipio de la Delegación Toluca
+    const m = campo('Municipio'); pon(m, [...m.options].find((o) => o.textContent.trim() === 'Toluca').value);
     [...document.querySelectorAll('label.marca-linea')].find((l) => l.textContent.includes('Cuenca alta')).querySelector('input').click(); return 1; })()`);
   await espera(500);
   await js(`(() => { const pon = ${PON}; pon(document.querySelector('label.sup input'), '100'); return 1; })()`);
   await espera(500);
+  await js(`(${marcaDos})('Documentos que ya tengo'); 1`);
+  await foto('m9_preregistro');
+  await js(`[...document.querySelectorAll('button.btn')].find((b) => b.textContent.includes('Guardar pre-registro')).click(); 1`);
+  await espera(1500);
+  const clave = (await js(`(document.querySelector('.clave-pre') || {}).textContent || ''`)).trim();
+  console.log('clave', clave);
+  await foto('m10_comprobante');
+
+  // ventanilla: trae el pre-registro con la clave, coteja y recibe
+  await entrar('ventanilla.toluca');
+  await ir('/solicitudes/nueva');
+  await js(`(() => { const pon = ${PON}; const campo = ${CAMPO}; pon(campo('Clave de pre-registro'), ${JSON.stringify(clave)});
+    [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Traer datos')).click(); return 1; })()`);
+  await espera(1200);
   // marca los dos primeros documentos de la sección IV; los demás quedan como faltantes
-  await js(`(() => { const sec = [...document.querySelectorAll('h2')].find((h) => h.textContent.includes('Documentos entregados')).parentElement; [...sec.querySelectorAll('input[type=checkbox]')].slice(0, 2).forEach((c) => c.click()); return 1; })()`);
+  await js(`(${marcaDos})('Documentos entregados'); 1`);
   await foto('m2_nueva');
   await js(`[...document.querySelectorAll('button.btn')].find((b) => b.textContent.includes('Recibir solicitud')).click(); 1`);
   await espera(1800);

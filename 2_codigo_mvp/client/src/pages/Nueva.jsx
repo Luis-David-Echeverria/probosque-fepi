@@ -11,6 +11,7 @@ export default function Nueva({ usuario }) {
     predio: '', municipio_id: '', localidad: '', certificado: false, refrendo: false, refrendo_folio: '', doc_legal_vigente: false });
   const [sel, setSel] = useState({});            // concepto id → superficie
   const [docs, setDocs] = useState([]); const [marcados, setMarcados] = useState(new Set());
+  const [clavePre, setClavePre] = useState(''); const [pre, setPre] = useState(null);
   const [sugeridas, setSugeridas] = useState([]); const [error, setError] = useState(''); const [enviando, setEnviando] = useState(false);
   useEffect(() => { api('/catalogos').then((c) => { setCat(c); setF((x) => ({ ...x, fecha_recepcion: c.hoy })); }).catch((x) => setError(x.message)); }, []);
   const pon = (campo) => (e) => setF({ ...f, [campo]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -38,10 +39,19 @@ export default function Nueva({ usuario }) {
   const alternar = (k) => { const s = { ...sel }; if (k.id in s) delete s[k.id]; else s[k.id] = ''; setSel(s); };
   const porPrograma = cat.conceptos.reduce((a, k) => ({ ...a, [k.programa_nombre]: [...(a[k.programa_nombre] || []), k] }), {});
 
+  const cargarPre = async () => {   // HU-59: trae lo que la persona ya capturó en línea
+    setError('');
+    try {
+      const p = await api('/preregistros/' + encodeURIComponent(clavePre.trim()));
+      setF((x) => ({ ...x, tipo: p.tipo, nombre: p.nombre, curp: p.curp || '', representante: p.representante, persona_id: null, predio: p.predio, municipio_id: String(p.municipio_id),
+        localidad: p.localidad || '', certificado: p.certificado, refrendo: !!p.refrendo_folio, refrendo_folio: p.refrendo_folio || '', doc_legal_vigente: p.doc_legal_vigente }));
+      setSel(Object.fromEntries(p.conceptos.map((k) => [k.id, String(k.superficie)]))); setMarcados(new Set()); setPre(p);
+    } catch (x) { setPre(null); setError(x.message); }
+  };
   const guardar = async (e) => {
     e.preventDefault(); setError(''); setEnviando(true);
     try {
-      const s = await api('/solicitudes', { metodo: 'POST', cuerpo: { ...f, municipio_id: Number(f.municipio_id), refrendo_folio: f.refrendo && admiteRefrendo ? f.refrendo_folio : '',
+      const s = await api('/solicitudes', { metodo: 'POST', cuerpo: { ...f, preregistro: pre?.clave, municipio_id: Number(f.municipio_id), refrendo_folio: f.refrendo && admiteRefrendo ? f.refrendo_folio : '',
         conceptos: ids.map((id) => ({ id, superficie: sel[id] })), entregados: docs.filter((d) => marcados.has(d.numero)).map((d) => d.numero) } });
       ir(`/solicitudes/${s.id}?nuevo=1`);
     } catch (x) { setError(x.message); window.scrollTo({ top: 0, behavior: 'smooth' }); } finally { setEnviando(false); }
@@ -51,6 +61,14 @@ export default function Nueva({ usuario }) {
     <form onSubmit={guardar}>
       <h1>Nueva solicitud</h1>
       <Error texto={error} />
+      <div className="tarjeta">
+        <div className="fila">
+          <label className="campo crece"><span>Clave de pre-registro en línea</span><input value={clavePre} onChange={(e) => setClavePre(e.target.value.toUpperCase())} placeholder="PRE-7K4M2Q" /></label>
+          <button type="button" className="btn fantasma" disabled={!clavePre.trim()} onClick={cargarPre}>Traer datos</button>
+        </div>
+        {pre ? <p className="aviso ok">Se cargó el pre-registro {pre.clave}, hecho el {fecha(pre.creado)}. Revisa los datos contra los originales y marca los documentos que entrega.</p>
+          : <p className="nota">Si la persona llenó su solicitud en línea, con su clave no hay que capturarla de nuevo.</p>}
+      </div>
       <div className="tarjeta">
         <h2><span className="paso">I</span> Persona solicitante</h2>
         <div className="rejilla">
@@ -94,6 +112,7 @@ export default function Nueva({ usuario }) {
       <div className="tarjeta">
         <h2><span className="paso">IV</span> Documentos entregados</h2>
         {docs.length === 0 ? <p className="nota">Elige al menos un concepto para ver los documentos que aplican.</p> : <>
+          {pre && pre.listos.length > 0 && <p className="nota">En su pre-registro la persona indicó que ya tenía los documentos {pre.listos.join(', ')}.</p>}
           <Documentos docs={docs} marcados={marcados} alCambiar={marcar} />
           <p className={faltan.length ? 'aviso' : 'aviso ok'}>{faltan.length
             ? `Faltan ${faltan.length} documento${faltan.length > 1 ? 's' : ''}. Al guardar se calcula la fecha límite de ${cat.convocatoria.plazo_dias} días hábiles, sin pasar del ${fecha(cat.convocatoria.cierre)}.`

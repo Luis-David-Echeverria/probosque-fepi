@@ -109,6 +109,10 @@ fieldset { border: 0; border-top: 1px solid var(--linea); margin: 0; padding: .9
 .medidor .riel em { position: absolute; top: -5px; width: 2px; height: 22px; background: #fff; }
 .monto { display: flex; flex-direction: column; margin-bottom: 1rem; } .monto span { color: #a9bcb1; font-size: .9rem; } .monto b { font-family: var(--titulos); font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 1.05; letter-spacing: -.03em; }
 
+/* pre-registro en línea */
+.entrada { font-size: 1.1rem; color: var(--gris); max-width: 62ch; margin: -.4rem 0 1.4rem; }
+.llamada { align-items: center; margin-top: 1.8rem; } .llamada span { color: var(--gris); max-width: 34ch; font-size: .95rem; } .llamada .btn { font-size: 1.05rem; padding: .75rem 1.5rem; }
+.clave-pre { font-size: clamp(2rem, 6vw, 2.8rem); margin: 0 0 .8rem; letter-spacing: .04em; }
 /* mapa de Delegaciones */
 .mapa { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.2rem 2rem; align-items: start; margin-top: .2rem; }
 .mapa svg { display: block; width: 100%; height: auto; }

@@ -4,6 +4,7 @@ import { api, sesion } from './api.js';
 import Inicio from './pages/Inicio.jsx';
 import Consulta from './pages/Consulta.jsx';
 import Calculadora from './pages/Calculadora.jsx';
+import Preregistro from './pages/Preregistro.jsx';
 import Entrar from './pages/Entrar.jsx';
 import Bandeja from './pages/Bandeja.jsx';
 import Nueva from './pages/Nueva.jsx';
@@ -28,6 +29,7 @@ export default function App() {
           <NavLink to="/" className="marca"><span className="hoja" aria-hidden="true" />Apoyos forestales</NavLink>
           <nav>
             <NavLink to="/" end>Convocatoria</NavLink>
+            {!u && <NavLink to="/solicitud-en-linea">Solicitud en línea</NavLink>}
             <NavLink to="/consulta">Consultar folio</NavLink>
             <NavLink to="/calculadora">Calculadora</NavLink>
             {u && <span className="sep" aria-hidden="true" />}
@@ -44,6 +46,7 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Inicio />} />
+          <Route path="/solicitud-en-linea" element={<Preregistro />} />
           <Route path="/consulta" element={<Consulta />} />
           <Route path="/calculadora" element={<Calculadora />} />
           <Route path="/entrar" element={<Entrar alEntrar={entrar} />} />

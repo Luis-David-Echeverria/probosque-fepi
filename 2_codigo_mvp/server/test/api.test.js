@@ -21,7 +21,7 @@ const mun = (n) => cat.municipios.find((m) => m.nombre === n).id;
 const con = (clave) => cat.conceptos.find((k) => k.clave === clave).id;
 const ejido = { tipo: 'nucleo_agrario', nombre: 'Ejido de prueba Uno', predio: 'Predio de prueba', municipio_id: mun('Toluca'),
   conceptos: [{ id: con('PSA-ALTA'), superficie: 120 }], entregados: [1, 2, 3, 4], fecha_recepcion: '2026-03-03' };
-let primera;
+let primera, pre;
 
 test('La convocatoria pública da las nueve Delegaciones con su oficina y sus municipios, y el mapa los dibuja todos (CONV-080 a CONV-082)', async () => {
   const { delegaciones } = (await api('/publico/convocatoria')).datos;
@@ -72,6 +72,29 @@ test('HU-21: el refrendo con documentación vigente solo pide la CURP, y solo en
   assert.deepEqual(r.datos.documentos.map((d) => d.numero), [2]); assert.equal(r.datos.folio, 'PB2601002');
   const no = await api('/solicitudes', { method: 'POST', token: toluca, body: { ...b, conceptos: [{ id: con('PFC'), superficie: 5 }] } });
   assert.equal(no.estado, 400);
+});
+test('HU-58: la persona se pre-registra en línea y recibe su clave, su Delegación y los documentos que le faltan, sin datos personales', async () => {
+  const b = { tipo: 'nucleo_agrario', nombre: 'Ejido de prueba Tres', predio: 'Predio en línea', municipio_id: mun('Valle de Bravo'),
+    conceptos: [{ id: con('PSA-ALTA'), superficie: 120 }], listos: [1, 2, 3] };
+  const fuera = await api('/publico/preregistros', { method: 'POST', body: { ...b, conceptos: [{ id: con('PSA-ALTA'), superficie: 5 }] } });
+  assert.equal(fuera.estado, 400); assert.match(fuera.datos.error, /20 a 400/);
+  const r = await api('/publico/preregistros', { method: 'POST', body: b });
+  assert.equal(r.estado, 201); pre = r.datos;
+  assert.match(pre.clave, /^PRE-[2-9A-Z]{6}$/);
+  assert.equal(pre.delegacion.nombre, 'Valle de Bravo'); assert.ok(pre.delegacion.direccion);
+  assert.deepEqual(pre.documentos.filter((d) => !d.listo).map((d) => d.numero), [4, 5, 6]);
+  const consulta = (await api(`/publico/preregistros/${pre.clave}`)).datos;
+  assert.equal(consulta.folio, null); assert.ok(!JSON.stringify(consulta).includes('Ejido de prueba'));
+});
+test('HU-59: la ventanilla recibe el pre-registro sin volver a capturar; solo en su Delegación y una sola vez', async () => {
+  assert.equal((await api(`/preregistros/${pre.clave}`, { token: toluca })).estado, 403);
+  assert.equal((await api(`/preregistros/${pre.clave}`)).estado, 401);
+  const datos = (await api(`/preregistros/${pre.clave}`, { token: valle })).datos;
+  assert.equal(datos.nombre, 'Ejido de prueba Tres'); assert.deepEqual(datos.listos, [1, 2, 3]);
+  const r = await api('/solicitudes', { method: 'POST', token: valle, body: { ...datos, entregados: datos.listos, preregistro: pre.clave, fecha_recepcion: '2026-03-03' } });
+  assert.equal(r.estado, 201); assert.equal(r.datos.folio, 'PB2607001'); assert.equal(r.datos.persona, 'Ejido de prueba Tres');
+  assert.equal((await api(`/publico/preregistros/${pre.clave}`)).datos.folio, 'PB2607001');
+  assert.equal((await api(`/preregistros/${pre.clave}`, { token: valle })).estado, 409);
 });
 test('HU-13: al pasar la fecha límite la solicitud queda desechada y ya no se puede completar (CONV-087)', async () => {
   const c = (await api('/convocatoria', { token: ejecutora })).datos;

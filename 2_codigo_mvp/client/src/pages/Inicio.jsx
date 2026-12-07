@@ -21,11 +21,12 @@ export default function Inicio() {
     <>
       <section className="portada">
         <h1>{abierta ? <>Recibimos solicitudes hasta el {fecha(c.cierre)}</> : c.hoy < c.inicio ? <>La recepción abre el {fecha(c.inicio)}</> : <>La convocatoria {c.ejercicio} cerró el {fecha(c.cierre)}</>}</h1>
-        <p>Entrega tu Solicitud Única en la Delegación Regional Forestal del municipio donde está tu predio, de lunes a viernes de 9:00 a 17:00. Si te falta un documento tienes {c.plazo_dias} días hábiles para llevarlo.</p>
+        <p>Llena tu Solicitud Única en línea y preséntala con tus documentos en la Delegación Regional Forestal del municipio donde está tu predio, de lunes a viernes de 9:00 a 17:00. Si te falta un documento tienes {c.plazo_dias} días hábiles para llevarlo.</p>
         <div className="ventana" role="img" aria-label={`Recepción del ${fecha(c.inicio)} al ${fecha(c.cierre)}`}>
           <div className="riel"><i style={{ width: `${avance}%` }} />{abierta && <em style={{ left: `${avance}%` }}><span>Hoy</span></em>}</div>
           <div className="extremos"><span>Abre<b>{fecha(c.inicio)}</b></span><span>Cierra<b>{fecha(c.cierre)}</b></span></div>
         </div>
+        {abierta && <div className="fila llamada"><Link className="btn" to="/solicitud-en-linea">Llenar mi solicitud en línea</Link><span>Llegas a la Delegación con todo capturado y sabiendo qué documentos llevar.</span></div>}
       </section>
       <div className="dos">
         <section>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, fecha } from '../api.js';
-import { Estado, Error } from './comunes.jsx';
+import { Estado, Error, FichaPreregistro } from './comunes.jsx';
 const TEXTO = {
   pendiente: 'Faltan documentos. Entrégalos en tu Delegación a más tardar en la fecha límite; después de ese día la solicitud se desecha.',
   completa: 'Tu solicitud tiene todos sus documentos. Sigue la visita técnica y la dictaminación.',
@@ -9,16 +9,17 @@ const TEXTO = {
 };
 export default function Consulta() {
   const [folio, setFolio] = useState(''); const [r, setR] = useState(null); const [error, setError] = useState('');
-  const buscar = async (e) => { e.preventDefault(); setError(''); setR(null); try { setR(await api('/publico/folio/' + encodeURIComponent(folio.trim()))); } catch (x) { setError(x.message); } };
+  const buscar = async (e) => { e.preventDefault(); setError(''); setR(null); try { const t = folio.trim(); setR(await api((t.startsWith('PRE') ? '/publico/preregistros/' : '/publico/folio/') + encodeURIComponent(t))); } catch (x) { setError(x.message); } };
   return (
     <section className="angosto">
       <h1>Consultar mi solicitud</h1>
       <form className="tarjeta fila" onSubmit={buscar}>
-        <label className="campo crece"><span>Folio del comprobante</span><input value={folio} onChange={(e) => setFolio(e.target.value.toUpperCase())} placeholder="PB2601001" /></label>
+        <label className="campo crece"><span>Folio o clave de pre-registro</span><input value={folio} onChange={(e) => setFolio(e.target.value.toUpperCase())} placeholder="PB2601001" /></label>
         <button className="btn" disabled={!folio.trim()}>Consultar</button>
       </form>
       <Error texto={error} />
-      {r && (
+      {r && r.clave && <FichaPreregistro r={r} />}
+      {r && !r.clave && (
         <div className="tarjeta">
           <div className="fila entre"><h2 className="folio">{r.folio}</h2><Estado valor={r.estado} /></div>
           <p>{TEXTO[r.estado]}</p>

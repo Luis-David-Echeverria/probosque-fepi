@@ -36,6 +36,8 @@ create table if not exists avisos (id serial primary key, solicitud_id int not n
   texto text not null, usuario_id int references usuarios);
 create table if not exists bitacora (id serial primary key, fecha text not null, usuario_id int references usuarios, accion text not null,
   entidad text not null, entidad_id text, detalle text);
+create table if not exists preregistros (id serial primary key, clave text not null unique, convocatoria_id int not null references convocatorias,
+  delegacion text not null references delegaciones, creado text not null, datos jsonb not null, solicitud_id int references solicitudes);
 create table if not exists ajustes (clave text primary key, valor text);
 `;
 
