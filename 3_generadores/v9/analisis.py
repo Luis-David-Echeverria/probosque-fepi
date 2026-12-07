@@ -3,7 +3,7 @@
 Necesidades genéricas redactadas como «Mecanismo para…», desde el lado de PROBOSQUE, con particularidades por programa
 y una propuesta de solución por módulos."""
 import json, sys, re
-S = '/tmp/claude-0/-home-claude/aa0af9f1-a4cc-5d58-a059-ef1d15977a9e/scratchpad/'
+import os as _os; S = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))).replace(chr(92), '/') + '/'
 sys.path.insert(0, S + 'shared')
 from base import EV, LSTD, ubic, check_cite, ids_in, idkey, corto, origen, SRC, ORDER
 

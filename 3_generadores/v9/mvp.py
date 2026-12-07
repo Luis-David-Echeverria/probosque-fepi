@@ -2,7 +2,7 @@
 """Plan del MVP con Programación Extrema (XP): metodología, arquitectura, historias de usuario,
 plan de entregas e iteraciones. Usa las necesidades y funciones de datos.json."""
 import json, sys
-S = '/tmp/claude-0/-home-claude/aa0af9f1-a4cc-5d58-a059-ef1d15977a9e/scratchpad/'
+import os as _os; S = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))).replace(chr(92), '/') + '/'
 sys.path.insert(0, S + 'shared')
 from base import EV, LSTD, check_cite, ids_in, idkey, corto, ubic, origen
 from PIL import Image

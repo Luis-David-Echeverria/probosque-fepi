@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Agrega el diseño a los tres modelos: portada, resúmenes por sección, cifras y tarjetas. No cambia el contenido."""
 import json, sys, copy
-S = '/tmp/claude-0/-home-claude/aa0af9f1-a4cc-5d58-a059-ef1d15977a9e/scratchpad/'
+import os as _os; S = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))).replace(chr(92), '/') + '/'
 D = json.load(open(S + 'v9/datos.json', encoding='utf-8')); HU = json.load(open(S + 'v9/hu.json', encoding='utf-8'))
 M4 = json.load(open(S + 'v4/model.json', encoding='utf-8'))
 NP, NN = len(D['PROB']), len(D['NEC']); NROL, NPASOS = len(M4['roles']), len(M4['procesos'])

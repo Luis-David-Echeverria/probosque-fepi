@@ -5,7 +5,7 @@ Parte de la versión revisada por el profesor (v7 y v8) y aplica los cambios aco
 4 dispersión en el pago; 5 capacitación y rendición de cuentas del guardabosque, reintegro como particularidad;
 6 quitar la necesidad de convenios externos y el problema P-20. Renumera todo sin huecos."""
 import json, sys, re
-S = '/tmp/claude-0/-home-claude/aa0af9f1-a4cc-5d58-a059-ef1d15977a9e/scratchpad/'
+import os as _os; S = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))).replace(chr(92), '/') + '/'
 sys.path.insert(0, S + 'shared')
 from base import EV, origen
 

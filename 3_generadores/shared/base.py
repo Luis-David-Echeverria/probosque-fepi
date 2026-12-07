@@ -3,7 +3,7 @@
 import re, subprocess, unicodedata, glob, os
 from openpyxl import load_workbook
 
-A = '/mnt/user-data/attachments/aa0af9f1-a4cc-5d58-a059-ef1d15977a9e/'
+A = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), '4_fuentes_oficiales').replace(chr(92), '/') + '/'
 XLSX = A + '6cd83c60-PROBOSQUE_matriz_trazabilidad.xlsx'
 # clave: (nombre corto, archivo, título completo)
 SRC = {
@@ -99,10 +99,10 @@ def source_text(key):
     if key not in _txt:
         f = A + SRC[key][1]
         if f.endswith('.pdf'):
-            raw = subprocess.run(['pdftotext', '-layout', f, '-'], capture_output=True, text=True).stdout
+            raw = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-layout', f, '-'], capture_output=True, text=True, encoding='utf-8', errors='replace').stdout
             raw = '\n'.join(l for l in raw.splitlines() if not re.match(r'^\s*(Lunes|Martes|Miércoles|Jueves|Viernes) \d+ de \w+ de 20\d\d\s+Sección', l) and not re.match(r'^\s*\d{1,3}\s*$', l) and 'Tomo: CC' not in l)
         else:
-            raw = subprocess.run(['pandoc', f, '-t', 'plain', '--wrap=none'], capture_output=True, text=True).stdout
+            raw = subprocess.run(['pandoc', f, '-t', 'plain', '--wrap=none'], capture_output=True, text=True, encoding='utf-8', errors='replace').stdout
         _txt[key] = norm(raw)
     return _txt[key]
 

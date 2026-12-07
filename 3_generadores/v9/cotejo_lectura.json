@@ -1,0 +1,15 @@
+{
+ "_nota": "Evidencias cuya cita no sale idéntica al extraer el texto del PDF y que se cotejaron leyendo la fuente. Cada una dice qué se revisó.",
+ "tabla": "Dato de una tabla. Al extraer el texto del PDF las columnas se mezclan, así que se comprobó viendo la página: el dato coincide con la tabla.",
+ "texto": "La frase está completa en la fuente. Al extraer el texto del PDF queda separada por el número de fracción, un salto de columna o un signo, y por eso no sale idéntica.",
+ "claves": {
+  "CC-088": "texto", "CC-092": "texto", "CC-093": "texto", "CC-142": "texto", "CC-143": "texto", "CC-146": "texto",
+  "CONV-034": "tabla", "CONV-037": "tabla", "CONV-044": "tabla", "CONV-048": "tabla", "CONV-052": "tabla", "CONV-060": "tabla",
+  "CONV-069": "tabla", "CONV-074": "tabla", "CONV-080": "tabla",
+  "CONV-098": "texto", "CONV-100": "texto", "CONV-101": "texto", "CONV-119": "texto",
+  "MFS-026": "tabla", "MFS-027": "tabla", "MFS-029": "tabla", "MFS-043": "texto", "MFS-054": "tabla",
+  "MGO-013": "tabla", "PEGC-027": "texto",
+  "PEGR-105": "texto", "PEGR-106": "texto", "PEGR-107": "texto", "PEGR-108": "texto", "PEGR-118": "texto",
+  "PLAN-117": "texto", "PLAN-118": "texto"
+ }
+}
