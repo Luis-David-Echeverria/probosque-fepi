@@ -12,22 +12,45 @@ Paquete completo al 7 de diciembre de 2026.
 
 ## Cómo se generan los documentos
 
-Todo sale de `3_generadores/v9`, en este orden:
+Todo sale de `3_generadores/v9`. Los scripts ya usan rutas relativas, así que corren desde cualquier carpeta. En este orden:
 
-1. `datos.py` arma los problemas, necesidades, particularidades, módulos y funciones (`datos.json`).
-2. `analisis.py`, `prop.py` y `mvp.py` arman el contenido de cada documento (`model_*.json`). `mvp.py` también define las historias de usuario.
-3. `decorar.py` les agrega portada, resúmenes y tarjetas (`model_*2.json`).
-4. `shared/build_docx2.js` convierte cada modelo a Word: `node build_docx2.js modelo.json salida.docx` (necesita el paquete npm `docx`).
-5. `shared/pdf_con_indice.py` exporta a PDF con LibreOffice y llena el índice.
-6. `xlsx.py` arma la Matriz de trazabilidad.
+1. `python v9/datos.py` arma los problemas, necesidades, particularidades y módulos (`datos.json`).
+2. `python v9/mvp.py` define las historias de usuario (`hu.json`) y, a partir de ellas, los servicios de cada módulo (`servicios.json`). También arma el contenido del Plan del MVP.
+3. `python v9/prop.py` y `python v9/analisis.py` arman el contenido de la Propuesta y del Análisis (`model_*.json`).
+4. `python v9/decorar.py` les agrega portada, resúmenes y tarjetas (`model_*2.json`).
+5. `python v9/cotejo.py` coteja cada evidencia citada contra su fuente (`cotejo.json`). Si alguna queda pendiente, termina con error.
+6. `python v9/xlsx.py` arma la Matriz de trazabilidad, con las hojas Módulos, Servicios, Historias y Cotejo.
+7. `node shared/build_docx2.js v9/model_an2.json salida.docx` convierte cada modelo a Word (antes, `npm install` en `3_generadores`).
+8. El PDF se exporta desde Word, después de actualizar el índice.
 
-`datos.py` parte de versiones anteriores (`v4/model.json`, `v6/analisis.py`, `v7/analisis.py`, `v8/prop2.py`), por eso van incluidas. `shared/base.py` lee la base de evidencias de `6cd83c60-PROBOSQUE_matriz_trazabilidad.xlsx` y coteja cada cita contra los PDF de `4_fuentes_oficiales`.
+Necesitan Python 3 con `openpyxl` y `Pillow`, Node, y `pdftotext` y `pandoc` para leer las fuentes.
 
-**Ojo con las rutas.** Los scripts se escribieron en una sesión en la nube y traen rutas fijas al inicio: la variable `S` (carpeta de trabajo, equivale a `3_generadores`) y, en `shared/base.py`, la variable `A` (equivale a `4_fuentes_oficiales`). Hay que cambiarlas a las rutas de tu máquina antes de correrlos. Usan Python 3 con `openpyxl` y `Pillow`, y `pdftotext` y `pandoc` para leer las fuentes.
+## Formato de módulos, servicios e historias
+
+Es el que acordó el equipo (mensaje de Tadeo):
+
+- **Módulo:** ID, descripción, servicios, necesidades y meta.
+- **Servicio:** lo que el módulo ofrece para cubrir una necesidad. Una necesidad se cubre con uno o más servicios, y cada servicio se implementa en una historia de usuario. Por eso hay un servicio por historia: 57 servicios para 38 necesidades. El ID es el módulo y un número, por ejemplo `M2-S4`.
+- **Historia:** título, descripción (como, quiero, para) y origen. El origen dice el servicio, la necesidad y los documentos oficiales con sus claves de evidencia.
+- Todo considera los seis programas.
+
+La lógica está en `v9/servicios.py`.
+
+## Cómo se coteja contra los documentos oficiales
+
+Cada clave de evidencia (por ejemplo `PSAH-110`) tiene su cita, su numeral y su página. `cotejo.py` da uno de estos resultados:
+
+- **Textual:** la cita aparece tal cual en el texto del PDF o Word oficial, y la página anotada es la correcta.
+- **Por lectura:** la cita no sale idéntica al extraer el texto, casi siempre porque viene de una tabla o tiene un número de fracción en medio. Esas se revisaron leyendo la página, y están anotadas en `v9/cotejo_lectura.json` con lo que se revisó.
+- **Dato contado:** cifra que contamos sobre los listados publicados.
+
+Para comprobar una clave a mano: buscarla en la hoja Cotejo de la Matriz, abrir el archivo que indica en `4_fuentes_oficiales` e ir a la página.
 
 ## Pendientes
 
-- Pasar los documentos al formato que pidió Tadeo: módulos con ID, descripción, servicios, necesidades y meta; historias con título, descripción y origen; mock-ups a partir de las historias.
+- Mock-ups a partir de las historias de usuario.
+- La calculadora de masa forestal no está en los documentos (no tiene necesidad, servicio ni historia), porque no sale de ninguna fuente oficial.
+- Los tres documentos todavía dicen que el MVP cubre los seis programas; el código implementa tres.
 - Actualizar el Plan del MVP, que todavía dice Django, a Node + React.
 - Completar el MVP: documentos escaneados, Guardabosques, proyecto técnico, Manejo Forestal y catálogo oficial de municipios.
 - Rehacer presupuestos, evaluación financiera y presentación con el alcance actual.

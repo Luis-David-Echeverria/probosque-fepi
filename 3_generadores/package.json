@@ -1,0 +1,8 @@
+{
+  "name": "probosque-generadores",
+  "private": true,
+  "description": "Convierte los modelos JSON a Word",
+  "dependencies": {
+    "docx": "^9.16.2"
+  }
+}

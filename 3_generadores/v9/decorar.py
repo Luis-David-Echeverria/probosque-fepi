@@ -5,9 +5,9 @@ import os as _os; S = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file_
 D = json.load(open(S + 'v9/datos.json', encoding='utf-8')); HU = json.load(open(S + 'v9/hu.json', encoding='utf-8'))
 M4 = json.load(open(S + 'v4/model.json', encoding='utf-8'))
 NP, NN = len(D['PROB']), len(D['NEC']); NROL, NPASOS = len(M4['roles']), len(M4['procesos'])
-FUN = {}
-for m, (nm, pr, fs) in D['MOD'].items():
-    for i, f in enumerate(fs, 1): FUN[f[3]] = f'{m}-F{i}'
+sys.path.insert(0, S + 'v9')
+from servicios import servicios, origen_historia
+SERV = servicios(D, HU); SDE = {s['hu']: s for s in SERV}
 SERIE = ['Análisis de necesidades', 'Propuesta de solución', 'Plan del MVP']
 META = [['Materia', 'Formulación y Evaluación de Proyectos Informáticos'], ['Escuela', 'Escuela Superior de Cómputo, Instituto Politécnico Nacional'], ['Integrantes', ''], ['Fecha', 'Diciembre de 2026']]
 EYE = 'Formulación y Evaluación de Proyectos Informáticos · ESCOM-IPN'
@@ -49,11 +49,11 @@ json.dump(m, open(S + 'v9/model_an2.json', 'w', encoding='utf-8'), ensure_ascii=
 # ======================= propuesta
 m = json.load(open(S + 'v9/model_prop.json', encoding='utf-8')); B = m['blocks']
 m['cover'] = dict(eyebrow=EYE, title='Propuesta de solución', subtitle='Sistema de gestión de apoyos forestales de PROBOSQUE', doc='Documento 2 de 3', series=SERIE, current=1, meta=META,
-                  stats=[['7', 'módulos por etapa'], ['1', 'base común'], [str(NN), 'funciones'], ['4', 'incrementos']])
+                  stats=[['7', 'módulos por etapa'], ['1', 'base común'], [str(len(SERV)), 'servicios'], ['4', 'incrementos']])
 after_h1(B, '1. Propósito', call('En una frase', 'Un solo sistema web para los seis programas, organizado por las etapas del trámite. Lo que cambia entre programas se configura cada ejercicio, no se programa aparte.'))
 after_h1(B, '2. Partes interesadas', call(LP, 'Casi todo el trabajo lo hacen las áreas de PROBOSQUE. Las personas solicitantes y beneficiarias presentan, comprueban y consultan; en Guardabosques el núcleo agrario propone y ratifica a su guardabosque.'))
 after_h1(B, '4. Descomposición', call(LP, 'Cada módulo atiende una etapa del trámite y le pasa al siguiente lo que necesita. Cada necesidad del análisis queda en un solo módulo.'))
-after_h1(B, '5. Funciones', call(LP, f'{NN} funciones, una por necesidad. Cada una dice qué recibe el módulo y qué deja listo para la persona o para el siguiente módulo.'))
+after_h1(B, '5. Módulos', call(LP, f'{len(SERV)} servicios en siete módulos y una base común. Cada necesidad se cubre con uno o más servicios, y cada servicio se implementa en una historia de usuario.'))
 after_h1(B, '8. Construcción', call(LP, 'Se construye en cuatro incrementos, en el orden del trámite. El primero es el MVP: convocatorias y solicitudes, que es donde está el problema medido y lo que usan todos los demás módulos.', color='B5651D'))
 i = tbl(B, ['Clave', 'Módulo', 'Propósito'])
 B[i] = dict(type='cards', cols=2, items=[dict(kicker=r[0]['t'] if r[0]['t'] != 'BC' else 'Base común', title=r[1]['t'], body=[r[2]], foot='Necesidades: ' + r[3],
@@ -69,7 +69,7 @@ after_h1(B, '1. Propósito', call('En una frase', 'El MVP es la ventanilla compl
 after_h1(B, '2. Metodología', call('Por qué XP', items=['El equipo es chico y el tiempo es corto.', 'Las historias con sus pruebas de aceptación sustituyen a una especificación de requerimientos aparte.',
        'Lo que más cambia son las reglas de cada ejercicio, y XP lo maneja con entregas pequeñas y pruebas automáticas.', 'Los entregables que pide el curso (historias, backlog, sprints) están en este plan con su equivalente en XP.']))
 after_h1(B, '3. Arquitectura', call(LP, 'Un monolito modular: una sola aplicación web y una sola base de datos para los seis programas, con un componente aparte para las reglas que cambian cada ejercicio.'))
-after_h1(B, '4. Historias', call(LP, f'{len(HU)} historias en cuatro entregas. Cada tarjeta trae su prioridad, sus puntos, la necesidad y la función de donde sale, y las pruebas que el cliente revisa para darla por terminada.'))
+after_h1(B, '4. Historias', call(LP, f'{len(HU)} historias en cuatro entregas. Cada tarjeta trae título, descripción y origen: el servicio que implementa, la necesidad de la que sale y los documentos oficiales que la justifican. También su prioridad, sus puntos y las pruebas que el cliente revisa para darla por terminada.'))
 for e in (1, 2, 3, 4):
     h2 = idx(B, 'h2', f'4.{e} ')
     assert B[h2 + 1]['type'] == 'table'
@@ -77,8 +77,8 @@ for e in (1, 2, 3, 4):
     for h in [x for x in HU if x['ent'] == e]:
         f, tc = PRI[h['pri']]
         cards.append(dict(kicker=h['id'], title=h['t'], tsize=20, color='1F4D3A' if e == 1 else '2E6B4F',
-                          chips=[[f"Prioridad {h['pri'].lower()}", f, tc], [f"{h['pts']} puntos", 'EEF4F0', '1F4D3A'], [h['nec'], 'EEF4F0', '1F4D3A'], [FUN[h['nec']], 'EEF4F0', '1F4D3A'], [f"Iteración {h['it']}", 'EDEFEC', '4A5A50']],
-                          body=[f"Como {h['rol']}, quiero {h['quiero']}, para {h['para']}."], bsize=18, listTitle='Pruebas de aceptación', list=h['pa']))
+                          chips=[[f"Prioridad {h['pri'].lower()}", f, tc], [f"{h['pts']} puntos", 'EEF4F0', '1F4D3A'], [f"Iteración {h['it']}", 'EDEFEC', '4A5A50']],
+                          body=[f"Como {h['rol']}, quiero {h['quiero']}, para {h['para']}."], bsize=18, listTitle='Pruebas de aceptación', list=h['pa'], foot='Origen. ' + origen_historia(h, SDE, D)))
     B[h2 + 1] = dict(type='cards', cols=2, items=cards)
 i = tbl(B, ['Entrega', 'Nombre'])
 rows = B[i]['rows']

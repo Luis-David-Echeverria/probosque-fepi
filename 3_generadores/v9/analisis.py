@@ -27,7 +27,7 @@ add(dict(B4[1]))
 add(dict(type='pagebreak')); add(dict(type='toc'))
 
 add(H1('1. Cómo trabajamos'))
-add(P('Leímos completos los documentos oficiales y sacamos cada regla que dice quién hace qué, con la frase textual, el numeral y la página de la Gaceta. Después comprobamos con un programa que cada frase aparece tal cual en el PDF.'))
+add(P('Leímos completos los documentos oficiales y sacamos cada regla que dice quién hace qué, con la frase textual, el numeral y la página de la Gaceta. Después cotejamos cada frase contra su fuente. Un programa la busca en el PDF, y las que no salen idénticas al extraer el texto, casi todas de tablas, las revisamos leyendo la página. El resultado de cada clave está en la hoja Cotejo de la Matriz de trazabilidad.'))
 add(P('Con esa base seguimos cinco pasos. Identificamos los roles que nombran los documentos. Reconstruimos cómo se hace hoy cada trámite, paso por paso. De ahí sacamos los problemas: lo que hoy se resuelve a mano, se repite o depende de avisos y plazos que nadie controla. Escribimos las necesidades como los mecanismos que PROBOSQUE y los demás actores necesitan para atender esos problemas. Al final agrupamos las necesidades en los módulos de la propuesta de solución.'))
 add(T([2280] * 6, ['Fuente', 'Evidencia', 'Proceso actual', 'Problema', 'Necesidad', 'Módulo'], [[
  'Reglas de Operación, convocatorias, Manual General de Organización, formatos y listados oficiales', 'Frase textual con numeral y página, por ejemplo PSAH-110',
@@ -99,7 +99,8 @@ add(H1('8. Referencias'))
 for i in range(98, 132): add(dict(B4[i]))
 text = json.dumps(blocks, ensure_ascii=False)
 ids = sorted(set(ids_in(text)), key=idkey)
-miss = [i for i in ids if i not in EV]; bad = [i for i in ids if i in EV and not check_cite(i)]
+miss = [i for i in ids if i not in EV]; LECT = json.load(open(S + 'v9/cotejo_lectura.json', encoding='utf-8'))['claves']
+bad = [i for i in ids if i in EV and not check_cite(i) and i not in LECT]
 add(H1('Anexo A. Evidencia citada'))
 add(P('Aquí está cada clave citada en el documento, con la frase tal como aparece en la fuente y dónde encontrarla. Las páginas son las de la Gaceta. Solo corregimos espacios que se descomponen al copiar del PDF.'))
 grupos = {}
@@ -119,12 +120,13 @@ model = dict(titulo='Análisis de necesidades de PROBOSQUE', landscape=True, toc
   M4['portada'][2],
   'El análisis es documental. Todo sale de las Reglas de Operación y convocatorias de 2026, el Manual General de Organización, los formatos de Solicitud Única y los listados de resultados que publica PROBOSQUE. Cuando un documento no dice algo lo señalamos en vez de suponerlo.'],
  blocks=blocks)
-json.dump(model, open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False)
+OUT = sys.argv[1] if len(sys.argv) > 1 else S + 'v9/model_an.json'
+json.dump(model, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False)
 json.dump(dict(prob=[dict(id=p[0], problema=p[2], actor=p[3], solucion=p[4], origen=origen(PEV[p[0]])) for p in PROB],
                nec=[dict(id=n[0], modulo=n[1], actor=n[2], necesidad=n[3], desc=n[4], programas=n[5], prob=n[6], origen=origen(n[7]), evid=n[7]) for n in NEC],
                part=[dict(prog=k, nec=r[0], texto=r[1], origen=origen(r[2]), evid=r[2]) for k, v in PART.items() for r in v],
                mod=[dict(id=m[0], nombre=m[1], hace=m[2], nec=[n[0] for n in NEC if n[1] == m[0]]) for m in ETAPAS]),
-          open(sys.argv[1].replace('.json', '_data.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+          open(OUT.replace('.json', '_data.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 print('necesidades', len(NEC), '| particularidades', sum(len(v) for v in PART.values()), '| problemas', len(PROB), '| evidencias citadas', len(ids), '| inexistentes', miss, '| cita no encontrada', bad)
 print('problemas sin necesidad:', [p[0] for p in PROB if not por_prob(p[0])])
 print('necesidades que no empiezan con Mecanismo:', [n[0] for n in NEC if not n[3].startswith('Mecanismo')])

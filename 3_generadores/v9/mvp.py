@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Plan del MVP con Programación Extrema (XP): metodología, arquitectura, historias de usuario,
-plan de entregas e iteraciones. Usa las necesidades y funciones de datos.json."""
+plan de entregas e iteraciones. Usa las necesidades de datos.json; de las historias salen los servicios de cada módulo (servicios.py)."""
 import json, sys
 import os as _os; S = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))).replace(chr(92), '/') + '/'
 sys.path.insert(0, S + 'shared')
@@ -9,9 +9,8 @@ from PIL import Image
 
 D = json.load(open(S + 'v9/datos.json', encoding='utf-8'))
 NEC = {n[0]: n for n in D['NEC']}; MOD = D['MOD']; ETN = {e[0]: e[1] for e in D['ETAPAS']}
-FUN = {}
-for m, (nm, pr, fs) in MOD.items():
-    for i, f in enumerate(fs, 1): FUN[f[3]] = f'{m}-F{i}'
+sys.path.insert(0, S + 'v9')
+from servicios import servicios, origen_historia
 
 def P(t, **k): return dict(type='p', t=t, **k)
 def H1(t, brk=True): return dict(type='h1', t=t, brk=brk)
@@ -196,6 +195,7 @@ OBJ = {1: 'Recibir una solicitud completa: convocatoria, catálogo de documentos
        2: 'Controlar el expediente: usuarios, bitácora, bandeja, desechamiento, avisos, consulta pública, digitalización y turno.',
        3: 'Cubrir los casos particulares: refrendos, Guardabosques, proyecto técnico, Manejo Forestal Sustentable y parámetros completos.'}
 MVP = [h for h in HU if h['ent'] == 1]
+SERV = servicios(D, HU); SDE = {s['hu']: s for s in SERV}   # un servicio por historia
 def como(h): return f"Como {h['rol']}, quiero {h['quiero']}, para {h['para']}."
 
 blocks = []; add = blocks.append
@@ -216,7 +216,7 @@ add(T([2800, 10880], ['', 'MVP'], [
 # 2 metodología
 add(H1('2. Metodología: Programación Extrema (XP)'))
 add(P('Trabajamos con Programación Extrema (XP). La elegimos por tres razones: el equipo es chico, el tiempo es corto y lo que más cambia en este sistema son las reglas de cada ejercicio, que es justo lo que XP maneja bien con entregas pequeñas y pruebas automáticas.'))
-add(P('En XP los requerimientos se escriben como historias de usuario, y cada historia lleva sus pruebas de aceptación. Por eso no hay una especificación de requerimientos aparte: la historia con sus pruebas es el requerimiento, y cada una está ligada a la necesidad y a la función de la propuesta de las que sale.'))
+add(P('En XP los requerimientos se escriben como historias de usuario, y cada historia lleva sus pruebas de aceptación. Por eso no hay una especificación de requerimientos aparte: la historia con sus pruebas es el requerimiento, y cada una implementa un servicio de la propuesta y sale de una necesidad del análisis.'))
 add(H2('2.1 Equivalencias con Scrum'))
 add(P('Como el curso usa los términos de Scrum, esta tabla dice dónde está cada cosa en este plan.'))
 add(T([3000, 3400, 7280], ['En Scrum', 'En XP', 'Dónde está en este documento'], [
@@ -353,12 +353,12 @@ add(IMG('proto/p3_comprobante.png', 520, 'Figura 5. Prototipo: comprobante.'))
 
 # 4 historias
 add(H1('4. Historias de usuario'))
-add(P(f"Son {len(HU)} historias, todas ligadas a una necesidad del análisis y a una función de la propuesta. La prioridad la pone el cliente (Alta, Media o Baja) y la estimación los programadores, en puntos (1, 2, 3, 5 u 8) que miden tamaño relativo, no horas. Las pruebas de aceptación son las condiciones que el cliente revisa para dar la historia por terminada; donde salen de una regla, llevan la clave de evidencia."))
+add(P(f"Son {len(HU)} historias. Cada una tiene título, descripción y origen: el origen dice qué servicio de la propuesta implementa, de qué necesidad sale y qué documentos oficiales la justifican, con sus claves de evidencia. La prioridad la pone el cliente (Alta, Media o Baja) y la estimación los programadores, en puntos (1, 2, 3, 5 u 8) que miden tamaño relativo, no horas. Las pruebas de aceptación son las condiciones que el cliente revisa para dar la historia por terminada; donde salen de una regla, llevan la clave de evidencia."))
 for e in (1, 2, 3, 4):
     add(H2(f'4.{e} Entrega {e}: {ENT[e][0]}'))
     rows = [[dict(lines=[dict(t=h['id'], bold=True), dict(t=h['t'], bold=True, size=15)]), como(h),
-             dict(lines=[dict(t='• ' + p) for p in h['pa']]), dict(lines=[dict(t=h['nec'], bold=True), dict(t=FUN[h['nec']], size=15)]), c(h['pri']), c(h['pts'])] for h in HU if h['ent'] == e]
-    add(T([1850, 3850, 5030, 1100, 950, 900], ['Historia', 'Como… quiero… para…', 'Pruebas de aceptación', 'Necesidad y función', 'Prioridad', 'Puntos'], rows, split=True, small=[2]))
+             origen_historia(h, SDE, D), dict(lines=[dict(t='• ' + p) for p in h['pa']]), c(h['pri']), c(h['pts'])] for h in HU if h['ent'] == e]
+    add(T([1700, 3100, 3200, 3930, 900, 850], ['Título', 'Descripción', 'Origen', 'Pruebas de aceptación', 'Prioridad', 'Puntos'], rows, split=True, small=[2, 3]))
 
 # 5 plan de entregas
 add(H1('5. Plan de entregas (backlog)'))
@@ -368,8 +368,8 @@ add(T([1200, 2900, 2200, 4580, 1300, 1500], ['Entrega', 'Nombre', 'Módulos', 'Q
       + [[b('Total'), '', '', '', c(len(ITS)), b(str(sum(h['pts'] for h in HU)), align='center')]], zebra=False))
 add(P(f'Son {len(ITS)} iteraciones, unas {len(ITS) * 2} semanas. El MVP ocupa las tres primeras y llena casi toda la velocidad supuesta. Las iteraciones 4 a 8 quedaron con holgura a propósito: sus historias dependen de reglas que tenemos menos detalladas (dictamen, pagos y seguimiento) y se vuelven a estimar al terminar el MVP, con la velocidad real del equipo.'))
 add(H2('5.1 Historias por orden de prioridad'))
-add(T([1000, 4600, 1200, 1100, 1300, 1000, 1200, 1300], ['ID', 'Historia', 'Necesidad', 'Función', 'Prioridad', 'Puntos', 'Entrega', 'Iteración'],
-      [[b(h['id']), h['t'], h['nec'], FUN[h['nec']], c(h['pri']), c(h['pts']), c(h['ent']), c(h['it'])] for h in HU], split=True))
+add(T([1000, 4600, 1200, 1100, 1300, 1000, 1200, 1300], ['ID', 'Título', 'Necesidad', 'Servicio', 'Prioridad', 'Puntos', 'Entrega', 'Iteración'],
+      [[b(h['id']), h['t'], h['nec'], SDE[h['id']]['id'], c(h['pri']), c(h['pts']), c(h['ent']), c(h['it'])] for h in HU], split=True))
 
 # 6 iteraciones del MVP
 add(H1('6. Iteraciones del MVP'))
@@ -405,9 +405,9 @@ add(P('P es probabilidad e I es impacto, del 1 al 5. El nivel es su producto: de
 
 # 7 trazabilidad
 add(H1('7. Trazabilidad de necesidades a historias'))
-add(P('Cada necesidad del análisis tiene al menos una historia, y cada historia sale de una necesidad.'))
-add(T([1100, 6280, 1100, 3400, 1800], ['Necesidad', 'Mecanismo', 'Función', 'Historias', 'Entrega'],
-      [[b(k), NEC[k][3], FUN[k], ', '.join(h['id'] for h in HU if h['nec'] == k), c(', '.join(str(e) for e in sorted({h['ent'] for h in HU if h['nec'] == k})))] for k in sorted(NEC)], small=[1], split=True))
+add(P('Cada necesidad del análisis se cubre con uno o más servicios, y cada servicio se implementa en una historia. Ninguna necesidad se queda sin historia.'))
+add(T([1100, 6280, 4500, 1800], ['Necesidad', 'Mecanismo', 'Servicio e historia que lo implementa', 'Entrega'],
+      [[b(k), NEC[k][3], '\n'.join(f"{s['id']} ({s['hu']}) {s['nombre']}" for s in SERV if s['nec'] == k), c(', '.join(str(e) for e in sorted({h['ent'] for h in HU if h['nec'] == k})))] for k in sorted(NEC)], small=[1], split=True))
 
 # referencias y anexo
 add(H1('8. Referencias'))
@@ -415,7 +415,8 @@ for t in ['Beck, K. y Andres, C. (2004). Extreme Programming Explained: Embrace 
           'Análisis de necesidades de PROBOSQUE y Propuesta de solución. Documentos del equipo; en el anexo del análisis están las citas de todas las fuentes oficiales.']:
     add(dict(type='ref', key='', t=t))
 txt = json.dumps(blocks, ensure_ascii=False); ids = sorted(set(ids_in(txt)), key=idkey)
-bad = [i for i in ids if i not in EV or not check_cite(i)]
+LECT = json.load(open(S + 'v9/cotejo_lectura.json', encoding='utf-8'))['claves']
+bad = [i for i in ids if i not in EV or not (check_cite(i) or i in LECT)]
 add(H1('Anexo. Evidencia citada'))
 add(P('Las claves de evidencia que aparecen en este documento, con la frase tal como está en la fuente.'))
 add(T([1100, 8600, 3980], ['Clave', 'Texto de la fuente', 'Dónde está'],
@@ -425,4 +426,5 @@ json.dump(dict(titulo='Plan del MVP: sistema de gestión de apoyos forestales de
  portada=['Formulación y Evaluación de Proyectos Informáticos. Diciembre de 2026.', 'Tercero de tres documentos. Sale del Análisis de necesidades y de la Propuesta de solución, y usa sus mismas claves. Metodología: Programación Extrema (XP).'], blocks=blocks),
  open(S + 'v9/model_mvp.json', 'w', encoding='utf-8'), ensure_ascii=False)
 json.dump(HU, open(S + 'v9/hu.json', 'w', encoding='utf-8'), ensure_ascii=False)
+json.dump(SERV, open(S + 'v9/servicios.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 print('historias', len(HU), '| MVP', len(MVP), sum(h['pts'] for h in MVP), '| puntos por iteración', PTS, '| claves', len(ids), '| malas', bad)

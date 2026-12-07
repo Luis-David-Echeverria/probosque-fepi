@@ -1,0 +1,458 @@
+[
+{
+"id": "M1-S1",
+"mod": "M1",
+"nombre": "Crear la convocatoria del ejercicio",
+"hace": "Dar de alta la convocatoria del ejercicio con los programas y conceptos que abre, las fechas de recepción y cierre, y las Delegaciones que reciben.",
+"nec": "NEC-01",
+"hu": "HU-01"
+},
+{
+"id": "M1-S2",
+"mod": "M1",
+"nombre": "Catálogo de documentos por programa y tipo de persona",
+"hace": "Registrar los documentos que pide cada programa y a qué tipo de persona o concepto aplica cada uno.",
+"nec": "NEC-03",
+"hu": "HU-02"
+},
+{
+"id": "M1-S3",
+"mod": "M1",
+"nombre": "Plazos y días inhábiles",
+"hace": "Configurar el plazo para completar documentos y los días inhábiles del ejercicio.",
+"nec": "NEC-03",
+"hu": "HU-03"
+},
+{
+"id": "M1-S4",
+"mod": "M1",
+"nombre": "Publicar la convocatoria",
+"hace": "Publicar la convocatoria cuando esté lista.",
+"nec": "NEC-02",
+"hu": "HU-19"
+},
+{
+"id": "M1-S5",
+"mod": "M1",
+"nombre": "Consultar la convocatoria y sus documentos",
+"hace": "Ver qué documentos me pedirían según el programa y mi tipo de persona.",
+"nec": "NEC-02",
+"hu": "HU-20"
+},
+{
+"id": "M1-S6",
+"mod": "M1",
+"nombre": "Conceptos, modalidades y montos",
+"hace": "Registrar los conceptos, modalidades, montos y superficies de cada programa en el ejercicio.",
+"nec": "NEC-03",
+"hu": "HU-25"
+},
+{
+"id": "M1-S7",
+"mod": "M1",
+"nombre": "Copiar parámetros al ejercicio siguiente",
+"hace": "Copiar los parámetros de un ejercicio al siguiente.",
+"nec": "NEC-03",
+"hu": "HU-26"
+},
+{
+"id": "M1-S8",
+"mod": "M1",
+"nombre": "Tabla de puntos por programa",
+"hace": "Registrar la tabla de puntos y los criterios de desempate de cada programa.",
+"nec": "NEC-03",
+"hu": "HU-28"
+},
+{
+"id": "M2-S1",
+"mod": "M2",
+"nombre": "Recibir solo predios de la Delegación",
+"hace": "Que el sistema me impida registrar una solicitud cuyo predio está en un municipio que no me corresponde.",
+"nec": "NEC-10",
+"hu": "HU-04"
+},
+{
+"id": "M2-S2",
+"mod": "M2",
+"nombre": "Capturar la solicitud única",
+"hace": "Capturar la solicitud en el orden del formato: persona solicitante, predio, programas y conceptos con su superficie.",
+"nec": "NEC-04",
+"hu": "HU-05"
+},
+{
+"id": "M2-S3",
+"mod": "M2",
+"nombre": "Lista de documentos que aplica",
+"hace": "Ver solo los documentos que le corresponden a la solicitud según su programa y tipo de persona.",
+"nec": "NEC-04",
+"hu": "HU-06"
+},
+{
+"id": "M2-S4",
+"mod": "M2",
+"nombre": "Marcar documentos y calcular la fecha límite",
+"hace": "Marcar los documentos entregados y que el sistema calcule hasta qué día se pueden entregar los faltantes.",
+"nec": "NEC-10",
+"hu": "HU-07"
+},
+{
+"id": "M2-S5",
+"mod": "M2",
+"nombre": "Asignar el folio",
+"hace": "Que cada solicitud reciba un folio con el año, la Delegación y un consecutivo.",
+"nec": "NEC-11",
+"hu": "HU-08"
+},
+{
+"id": "M2-S6",
+"mod": "M2",
+"nombre": "Emitir el acuse o el comprobante",
+"hace": "Imprimir el acuse con los documentos faltantes y su fecha límite, o el comprobante de recepción si la solicitud está completa.",
+"nec": "NEC-10",
+"hu": "HU-09"
+},
+{
+"id": "M2-S7",
+"mod": "M2",
+"nombre": "Bandeja de pendientes",
+"hace": "Ver mis solicitudes pendientes ordenadas por fecha límite.",
+"nec": "NEC-10",
+"hu": "HU-12"
+},
+{
+"id": "M2-S8",
+"mod": "M2",
+"nombre": "Desechar al vencer el plazo",
+"hace": "Que una solicitud que no se completó en el plazo pase a desechada.",
+"nec": "NEC-10",
+"hu": "HU-13"
+},
+{
+"id": "M2-S9",
+"mod": "M2",
+"nombre": "Avisar faltantes con constancia",
+"hace": "Registrar cada aviso que le doy a la persona sobre documentos faltantes o complementarios, con fecha y medio.",
+"nec": "NEC-12",
+"hu": "HU-14"
+},
+{
+"id": "M2-S10",
+"mod": "M2",
+"nombre": "Consulta pública por folio",
+"hace": "Consultar con mi folio el estado de mi solicitud.",
+"nec": "NEC-12",
+"hu": "HU-15"
+},
+{
+"id": "M2-S11",
+"mod": "M2",
+"nombre": "Digitalizar y validar el expediente",
+"hace": "Adjuntar los documentos escaneados de cada solicitud y marcar el expediente como validado.",
+"nec": "NEC-11",
+"hu": "HU-16"
+},
+{
+"id": "M2-S12",
+"mod": "M2",
+"nombre": "Turnar expedientes al área central",
+"hace": "Turnar los expedientes completos al área responsable del programa.",
+"nec": "NEC-10",
+"hu": "HU-17"
+},
+{
+"id": "M2-S13",
+"mod": "M2",
+"nombre": "Ligar persona y predio ya registrados",
+"hace": "Encontrar por CURP o nombre a una persona o un predio que ya está en el sistema.",
+"nec": "NEC-11",
+"hu": "HU-18"
+},
+{
+"id": "M2-S14",
+"mod": "M2",
+"nombre": "Refrendo con el folio anterior",
+"hace": "Registrar un refrendo citando el folio anterior y reutilizando la documentación legal que ya está en archivo.",
+"nec": "NEC-05",
+"hu": "HU-21"
+},
+{
+"id": "M2-S15",
+"mod": "M2",
+"nombre": "Solicitud del núcleo agrario en Guardabosques",
+"hace": "Registrar la solicitud del núcleo agrario con la persona que designó su asamblea.",
+"nec": "NEC-06",
+"hu": "HU-22"
+},
+{
+"id": "M2-S16",
+"mod": "M2",
+"nombre": "Ratificación anual del guardabosque",
+"hace": "Registrar el escrito de ratificación del guardabosque para el año siguiente.",
+"nec": "NEC-07",
+"hu": "HU-23"
+},
+{
+"id": "M2-S17",
+"mod": "M2",
+"nombre": "Adjuntar el proyecto técnico",
+"hace": "Que el proyecto técnico y su shapefile se agreguen al expediente de mi solicitud.",
+"nec": "NEC-08",
+"hu": "HU-24"
+},
+{
+"id": "M2-S18",
+"mod": "M2",
+"nombre": "Solicitud de Manejo Forestal Sustentable",
+"hace": "Capturar las solicitudes de Manejo Forestal Sustentable con su formato FO-PB-501B.",
+"nec": "NEC-04",
+"hu": "HU-27"
+},
+{
+"id": "M2-S19",
+"mod": "M2",
+"nombre": "Sustituir el proyecto técnico",
+"hace": "Sustituir mi proyecto técnico cuando me asignan otra superficie.",
+"nec": "NEC-09",
+"hu": "HU-38"
+},
+{
+"id": "M3-S1",
+"mod": "M3",
+"nombre": "Levantamiento del polígono en campo",
+"hace": "Registrar el polígono y los datos técnicos que levanto en la visita.",
+"nec": "NEC-13",
+"hu": "HU-29"
+},
+{
+"id": "M3-S2",
+"mod": "M3",
+"nombre": "Dictamen técnico con puntaje",
+"hace": "Emitir el dictamen técnico de una solicitud con su calificación.",
+"nec": "NEC-14",
+"hu": "HU-30"
+},
+{
+"id": "M3-S3",
+"mod": "M3",
+"nombre": "Dictamen jurídico",
+"hace": "Emitir el dictamen jurídico de una solicitud por separado del técnico.",
+"nec": "NEC-15",
+"hu": "HU-31"
+},
+{
+"id": "M3-S4",
+"mod": "M3",
+"nombre": "Listado preliminar con motivos",
+"hace": "Generar el listado preliminar de solicitudes factibles y no factibles con el motivo de cada rechazo.",
+"nec": "NEC-16",
+"hu": "HU-32"
+},
+{
+"id": "M4-S1",
+"mod": "M4",
+"nombre": "Sesiones y acuerdos del comité",
+"hace": "Registrar cada sesión con su quórum, votos, acuerdos y acta.",
+"nec": "NEC-17",
+"hu": "HU-33"
+},
+{
+"id": "M4-S2",
+"mod": "M4",
+"nombre": "Asignación según presupuesto",
+"hace": "Asignar apoyos a las solicitudes factibles hasta donde alcance el presupuesto.",
+"nec": "NEC-18",
+"hu": "HU-34"
+},
+{
+"id": "M4-S3",
+"mod": "M4",
+"nombre": "Lista de espera y reasignaciones",
+"hace": "Administrar la lista de espera y reasignar lo que se libera.",
+"nec": "NEC-18",
+"hu": "HU-35"
+},
+{
+"id": "M4-S4",
+"mod": "M4",
+"nombre": "Publicar resultados con totales",
+"hace": "Publicar las listas de resultados con totales calculados.",
+"nec": "NEC-19",
+"hu": "HU-36"
+},
+{
+"id": "M4-S5",
+"mod": "M4",
+"nombre": "Padrón de beneficiarios",
+"hace": "Consultar el padrón actualizado de cada programa.",
+"nec": "NEC-20",
+"hu": "HU-37"
+},
+{
+"id": "M5-S1",
+"mod": "M5",
+"nombre": "Notificar aprobación y citar a firma",
+"hace": "Registrar el aviso de aprobación y la cita a firma.",
+"nec": "NEC-21",
+"hu": "HU-39"
+},
+{
+"id": "M5-S2",
+"mod": "M5",
+"nombre": "Generar el contrato con sus adjuntos",
+"hace": "Generar el contrato de adhesión desde el modelo validado, con el programa de actividades y los datos bancarios.",
+"nec": "NEC-22",
+"hu": "HU-40"
+},
+{
+"id": "M5-S3",
+"mod": "M5",
+"nombre": "Controlar la firma en plazo",
+"hace": "Ver qué contratos no se han firmado y cuánto les queda.",
+"nec": "NEC-22",
+"hu": "HU-41"
+},
+{
+"id": "M5-S4",
+"mod": "M5",
+"nombre": "Solicitar una ministración",
+"hace": "Generar la solicitud de cada ministración con el soporte que la libera.",
+"nec": "NEC-23",
+"hu": "HU-42"
+},
+{
+"id": "M5-S5",
+"mod": "M5",
+"nombre": "Dispersión y notificación del pago",
+"hace": "Registrar la dispersión de cada ministración y notificarla.",
+"nec": "NEC-24",
+"hu": "HU-43"
+},
+{
+"id": "M5-S6",
+"mod": "M5",
+"nombre": "Confirmar que se recibió el pago",
+"hace": "Registrar el acuse de la persona de que recibió el pago.",
+"nec": "NEC-25",
+"hu": "HU-44"
+},
+{
+"id": "M6-S1",
+"mod": "M6",
+"nombre": "Comprobación de actividades",
+"hace": "Entregar la comprobación de mis actividades y avisar que terminé.",
+"nec": "NEC-26",
+"hu": "HU-45"
+},
+{
+"id": "M6-S2",
+"mod": "M6",
+"nombre": "Registro de la verificación en campo",
+"hace": "Registrar cada visita de verificación con minuta, superficie, sobrevivencia, fotos y ubicación.",
+"nec": "NEC-27",
+"hu": "HU-46"
+},
+{
+"id": "M6-S3",
+"mod": "M6",
+"nombre": "Entrega de planta",
+"hace": "Registrar la planta entregada con su vale.",
+"nec": "NEC-28",
+"hu": "HU-47"
+},
+{
+"id": "M6-S4",
+"mod": "M6",
+"nombre": "Reporte mensual del guardabosque",
+"hace": "Entregar mi reporte mensual de actividades.",
+"nec": "NEC-29",
+"hu": "HU-48"
+},
+{
+"id": "M6-S5",
+"mod": "M6",
+"nombre": "Evaluar los reportes del guardabosque",
+"hace": "Evaluar cada reporte antes de que se pida el pago.",
+"nec": "NEC-30",
+"hu": "HU-49"
+},
+{
+"id": "M6-S6",
+"mod": "M6",
+"nombre": "Capacitación y credencial",
+"hace": "Registrar la capacitación de cada guardabosque y la entrega de su credencial.",
+"nec": "NEC-31",
+"hu": "HU-50"
+},
+{
+"id": "M6-S7",
+"mod": "M6",
+"nombre": "Rendición de cuentas al núcleo agrario",
+"hace": "Adjuntar la evidencia de que informé a mi núcleo agrario.",
+"nec": "NEC-32",
+"hu": "HU-51"
+},
+{
+"id": "M6-S8",
+"mod": "M6",
+"nombre": "Registro de prestadores",
+"hace": "Registrar a los prestadores de servicios técnicos y certificadoras con su acreditación.",
+"nec": "NEC-33",
+"hu": "HU-52"
+},
+{
+"id": "M7-S1",
+"mod": "M7",
+"nombre": "Incumplimientos y reintegros",
+"hace": "Llevar cada suspensión, cancelación, baja y reintegro hasta su cierre.",
+"nec": "NEC-34",
+"hu": "HU-53"
+},
+{
+"id": "M7-S2",
+"mod": "M7",
+"nombre": "Listado único de incumplidos",
+"hace": "Mantener un solo listado de incumplidos con un formato de folio.",
+"nec": "NEC-34",
+"hu": "HU-54"
+},
+{
+"id": "M7-S3",
+"mod": "M7",
+"nombre": "Resultados finales e informe anual",
+"hace": "Emitir los resultados finales y el informe anual de cada programa.",
+"nec": "NEC-35",
+"hu": "HU-55"
+},
+{
+"id": "M7-S4",
+"mod": "M7",
+"nombre": "Estadísticas y evidencia de auditoría",
+"hace": "Obtener estadísticas por programa y el expediente completo de un apoyo.",
+"nec": "NEC-36",
+"hu": "HU-56"
+},
+{
+"id": "BC-S1",
+"mod": "BC",
+"nombre": "Usuarios por área y Delegación",
+"hace": "Dar de alta usuarios con su perfil, su área y su Delegación.",
+"nec": "NEC-38",
+"hu": "HU-10"
+},
+{
+"id": "BC-S2",
+"mod": "BC",
+"nombre": "Bitácora de cambios",
+"hace": "Consultar quién creó o cambió cada solicitud y cuándo.",
+"nec": "NEC-38",
+"hu": "HU-11"
+},
+{
+"id": "BC-S3",
+"mod": "BC",
+"nombre": "Quejas y denuncias",
+"hace": "Registrar las quejas de cualquier canal y turnarlas al Órgano Interno de Control.",
+"nec": "NEC-37",
+"hu": "HU-57"
+}
+]

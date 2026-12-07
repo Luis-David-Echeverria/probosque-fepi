@@ -16,18 +16,19 @@ def IMG(f,w,cap):
 D=json.load(open(S+'v9/datos.json',encoding='utf-8'))
 MAPN=D['MAPN']; NN=len(D['NEC'])
 MOD={k:(v[0],v[1],[tuple(f) for f in v[2]]) for k,v in D['MOD'].items()}
-def fun_id(old):
-    k=MAPN[old]
-    for m,(nm,pr,fs) in MOD.items():
-        for i,f in enumerate(fs,1):
-            if f[3]==k: return f'{m}-F{i}'
+HU=json.load(open(S+'v9/hu.json',encoding='utf-8'))
+sys.path.insert(0,S+'v9')
+from servicios import servicios
+SERV=servicios(D,HU)   # un servicio por historia de usuario
+DESC={e[0]:e[2] for e in D['ETAPAS']}; MODN={n[0]:n[1] for n in D['NEC']}
+def serv_ids(old): return ', '.join(s['id'] for s in SERV if s['nec']==MAPN[old])
 
 B=[]; add=B.append
 add(dict(type='toc')); add(dict(type='pagebreak'))
 add(H1('1. Propósito y alcance'))
 add(P('Este documento presenta la propuesta de solución que sale del Análisis de necesidades de PROBOSQUE. Dice qué sistema proponemos, cómo se divide, qué hace cada parte, con qué calidad debe funcionar y en qué orden lo construiríamos.'))
 add(P('La propuesta es un sistema web de gestión de apoyos forestales para los seis programas que analizamos: PSAHEM, Restauración Hidrológico-Forestal, Capturando Carbono, Plantaciones Sustentables, Manejo Forestal Sustentable y Guardabosques. Cubre el trámite completo, de la convocatoria al cierre del ejercicio.'))
-add(P('Es una propuesta a nivel de concepto. Cada función de la sección 5 se detalla en historias de usuario con sus pruebas de aceptación en el Plan del MVP, que es el documento que sigue a este.'))
+add(P('Es una propuesta a nivel de concepto. Cada servicio de la sección 5 se implementa en una historia de usuario, con sus pruebas de aceptación, en el Plan del MVP, que es el documento que sigue a este.'))
 add(H2('1.1 Normas que usamos como guía'))
 add(P('Ordenamos la propuesta con la estructura que piden estas normas. Las usamos como guía de qué debe decir cada parte; no declaramos conformidad con ellas.'))
 add(T([3000,6360],['Norma','Para qué la usamos'],[
@@ -40,7 +41,8 @@ add(H2('1.2 Términos'))
 add(T([2300,7060],['Término','Qué significa aquí'],[
  [b('Necesidad'),f'Mecanismo que se requiere para resolver un problema del trámite. Son las {NN} del análisis (NEC-01 a NEC-{NN:02d}).'],
  [b('Módulo'),'Parte del sistema que atiende una etapa del trámite (M1 a M7) o lo que es común a todas (BC).'],
- [b('Función'),'Lo que hace un módulo para cubrir una necesidad. Se identifica con el módulo y un número, por ejemplo M2-F4.'],
+ [b('Servicio'),'Lo que ofrece un módulo para cubrir una necesidad. Cada servicio se implementa en una historia de usuario. Se identifica con el módulo y un número, por ejemplo M2-S4.'],
+ [b('Historia de usuario'),'La forma en que se construye un servicio: título, descripción (como, quiero, para) y origen. Están en el Plan del MVP.'],
  [b('Parámetro'),'Dato de las reglas de un programa que cambia cada año y que se configura, no se programa.'],
  [b('Instancia ejecutora'),'El área de PROBOSQUE que opera el programa según sus reglas de operación.']],zebra=False))
 
@@ -80,15 +82,17 @@ add(T([1500,1500,6360],['De','A','Qué entrega'],[
  ['M7','M3','El listado de incumplidos que revisa el dictamen jurídico.'],
  ['BC','Todos','Usuarios, permisos y bitácora.']]))
 
-add(H1('5. Funciones por módulo',True))
-add(P('Cada función cubre una necesidad del análisis. La entrada es lo que el módulo recibe y la salida es lo que deja listo para la persona o para el siguiente módulo.'))
+add(H1('5. Módulos y servicios',True))
+add(P('Cada módulo se describe con su identificador, lo que hace, los servicios que ofrece, las necesidades que cubre y su meta. Un servicio es lo que el módulo ofrece para cubrir una necesidad. Una necesidad se cubre con uno o más servicios, cada servicio cubre una sola necesidad y cada servicio se implementa en una historia de usuario del Plan del MVP.'))
+add(P('Los módulos y sus servicios consideran los seis programas.'))
+add(T([1200,2050,2960,1250,1900],['ID','Descripción','Servicios','Necesidades','Meta'],
+      [[dict(lines=[dict(t=k,bold=True),dict(t=name,size=15)]),DESC[k],'\n'.join(f"{s['id']} {s['nombre']}" for s in SERV if s['mod']==k),'\n'.join(dict.fromkeys(s['nec'] for s in SERV if s['mod']==k)),prop] for k,(name,prop,fs) in MOD.items()],small=[2],split=True))
 TR=[]
 for k,(name,prop,fs) in MOD.items():
     add(H2(f'5.{list(MOD).index(k)+1} {k}. {name}'))
-    rows=[]
-    for i,(fn,ent,sal,nec) in enumerate(fs,1):
-        fid=f'{k}-F{i}'; rows.append([b(fid),fn,ent,sal,nec]); TR.append((nec,fid,k,name))
-    add(T([850,3660,1800,1900,1150],['ID','Función','Entrada','Salida','Necesidad'],rows,split=True))
+    add(T([2300,4760,1150,1150],['Servicio','Qué ofrece','Necesidad','Historia'],
+          [[dict(lines=[dict(t=s['id'],bold=True),dict(t=s['nombre'],size=15)]),s['hace'],s['nec'],s['hu']] for s in SERV if s['mod']==k],split=True))
+    TR+=[(s['nec'],s,k,name) for s in SERV if s['mod']==k]
 
 add(H1('6. Atributos de calidad',True))
 add(P('Los planteamos con las características de la norma ISO/IEC 25010. Cada uno dice qué significa en este sistema y de dónde sale.'))
@@ -123,17 +127,16 @@ add(T([1300,2500,3260,2300],['Incremento','Módulos','Qué deja funcionando','C�
  [b('2'),'M3 y M4','Se dictamina, se aprueba en comité y se publican resultados.','Los listados salen con totales correctos y cada rechazo tiene su motivo.'],
  [b('3'),'M5','Se firma el contrato y se lleva cada ministración.','Los porcentajes de pago coinciden con las reglas de cada programa.'],
  [b('4'),'M6 y M7','Se da seguimiento, se cierra y se sacan informes y estadísticas.','El informe anual sale de los datos sin captura adicional.']],zebra=False))
-add(P(f"Del incremento 1 ya existe un prototipo de la ventanilla de recepción, que cubre las funciones {fun_id('NEC-03')}, {fun_id('NEC-06')} y {fun_id('NEC-08')}. El detalle de este primer incremento, que es el MVP, está en el Plan del MVP."))
+add(P(f"Del incremento 1 ya existe un prototipo de la ventanilla de recepción, que cubre los servicios {serv_ids('NEC-03')}, {serv_ids('NEC-06')} y {serv_ids('NEC-08')}. El detalle de este primer incremento, que es el MVP, está en el Plan del MVP."))
 
-add(H1('9. Trazabilidad de necesidades a funciones',True))
-add(P('Cada necesidad del análisis tiene una función y un módulo. No hay necesidades sin función ni funciones sin necesidad.'))
-TR.sort()
-add(T([1100,5260,1100,1900],['Necesidad','Mecanismo','Función','Módulo'],[[b(n),NEC[n]['necesidad'],f,f'{k} {nm}'] for n,f,k,nm in TR],small=[1],split=True))
+add(H1('9. Trazabilidad de necesidades a servicios',True))
+add(P('Cada necesidad del análisis tiene al menos un servicio, y cada servicio cubre una sola necesidad y tiene su historia de usuario. No hay necesidades sin servicio ni servicios sin necesidad.'))
+add(T([1100,3700,3460,1100],['Necesidad','Mecanismo','Servicios que la cubren','Módulo'],[[b(n),NEC[n]['necesidad'],'\n'.join(f"{s['id']} ({s['hu']}) {s['nombre']}" for s in SERV if s['nec']==n),MODN[n]] for n in NEC],small=[1,2],split=True))
 add(H1('10. Referencias'))
 for t in ['ISO/IEC/IEEE 29148:2018. Systems and software engineering. Life cycle processes. Requirements engineering.','ISO/IEC/IEEE 42010:2022. Software, systems and enterprise. Architecture description.','ISO/IEC 25010:2023. Systems and software engineering. Systems and software Quality Requirements and Evaluation (SQuaRE). Product quality model.','ISO/IEC/IEEE 12207:2017. Systems and software engineering. Software life cycle processes.','Project Management Institute (2017). Guía de los fundamentos para la dirección de proyectos (Guía del PMBOK), sexta edición.','Análisis de necesidades de PROBOSQUE. Documento del equipo, con las fuentes oficiales de 2026 y el anexo de evidencia donde está la cita textual de cada clave usada aquí.']:
     add(dict(type='ref',key='',t=t))
 txt=json.dumps(B,ensure_ascii=False); ids=sorted(set(ids_in(txt)))
 print('claves',ids,'malas',[i for i in ids if i not in EV or not check_cite(i)])
-print('necesidades cubiertas',len({t[0] for t in TR}),'funciones',len(TR))
+print('necesidades cubiertas',len({t[0] for t in TR}),'servicios',len(TR))
 json.dump(dict(titulo='Propuesta de solución: sistema de gestión de apoyos forestales de PROBOSQUE',landscape=False,toc=True,pie='Propuesta de solución · PROBOSQUE',
  portada=['Formulación y Evaluación de Proyectos Informáticos. Noviembre de 2026.','Documento de concepto del sistema. Es el segundo de tres documentos: sale del Análisis de necesidades de PROBOSQUE, usa sus mismas claves y lo sigue el Plan del MVP.'],blocks=B),open(S+'v9/model_prop.json','w',encoding='utf-8'),ensure_ascii=False)
