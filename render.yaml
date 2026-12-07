@@ -1,0 +1,14 @@
+# Despliegue del MVP en Render (plan gratuito). En Render: New > Blueprint y elegir este repositorio.
+# El servicio se duerme tras 15 minutos sin visitas y, al despertar, vuelve a los datos iniciales.
+services:
+  - type: web
+    name: probosque-mvp
+    runtime: node
+    plan: free
+    rootDir: 2_codigo_mvp
+    buildCommand: npm install --prefix server && npm install --prefix client --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/publico/convocatoria
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
