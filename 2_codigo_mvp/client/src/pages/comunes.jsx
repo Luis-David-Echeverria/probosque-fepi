@@ -103,13 +103,13 @@ export function ProgramasSolicitud({ conceptos, fichas = {}, sel, setSel, datos,
   const dato = (k, campo) => (e) => setDatos({ ...datos, [k.id]: { zona: 'templada', ...datos[k.id], [campo]: e.target.type === 'checkbox' ? e.target.checked : e.target.value } });
   const fuera = (k) => sel[k.id] !== '' && ((k.sup_min != null && Number(sel[k.id]) < k.sup_min) || (k.sup_max != null && Number(sel[k.id]) > k.sup_max));
   return (<>
-    <p className="nota">Elige el programa. La solicitud pide solo lo que ese programa necesita.</p>
+    <p className="nota">Elige el programa.</p>
     <div className="programas" role="group" aria-label="Programas">
       {programas.map(([p, nombre]) => <button type="button" key={p} aria-pressed={activos.has(p)} className={activos.has(p) ? 'activo' : ''} onClick={() => alternarPrograma(p)}>{nombre}</button>)}
     </div>
     {programas.filter(([p]) => activos.has(p)).map(([p, nombre]) => (
       <fieldset key={p}><legend>{nombre}</legend>
-        {fichas[p] && <p className="ficha"><b>Cómo se paga.</b> {fichas[p].pagos} {fichas[p].orden} <span className="fuente">{fichas[p].fuente}, {fichas[p].fuenteOrden}</span></p>}
+        {fichas[p] && <p className="ficha"><b>Cómo se paga.</b> {fichas[p].pagos} {fichas[p].orden}</p>}
         {conceptos.filter((k) => k.programa === p).map((k) => {
           const d = datos[k.id] || {}, e = est[k.id], metodo = k.params?.metodo;
           return (

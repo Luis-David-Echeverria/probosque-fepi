@@ -17,7 +17,6 @@ export default function Calculadora() {
   return (
     <section>
       <h1>Calculadora de masa forestal</h1>
-      <p className="nota">Calcula la densidad o cobertura arbolada del predio, revisa los límites del concepto y estima el apoyo. La superficie factible la determina el dictamen técnico.</p>
       <div className="dos">
         <div className="tarjeta">
           <Campo etiqueta="Concepto"><select value={f.concepto} onChange={pon('concepto')}><option value="">Elige un concepto</option>{conceptos.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></Campo>
@@ -35,7 +34,6 @@ export default function Calculadora() {
               <small>Mínimo para este tipo de vegetación: {r.minimo}%</small></div>}
             {r.monto != null && <div className="monto"><span>Apoyo estimado</span><b>{pesos(r.monto)}</b><small>{r.superficiePagable} ha × {pesos(r.cuota)} por hectárea</small></div>}
             {r.avisos?.map((a) => <p className="nota" key={a}>{a}</p>)}
-            {k?.params?.fuente && <p className="fuente">Fuente de los parámetros: {k.params.fuente}</p>}
           </>}
         </div>
       </div>

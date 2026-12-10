@@ -67,7 +67,7 @@ export default function Nueva({ usuario }) {
           <button type="button" className="btn fantasma" disabled={!clavePre.trim()} onClick={cargarPre}>Traer datos</button>
         </div>
         {pre ? <p className="aviso ok">Se cargó el pre-registro {pre.clave}, hecho el {fecha(pre.creado)}. Revisa los datos contra los originales y marca los documentos que entrega.</p>
-          : <p className="nota">Si la persona llenó su solicitud en línea, con su clave no hay que capturarla de nuevo.</p>}
+          : null}
       </div>
       <div className="tarjeta">
         <h2><span className="paso">I</span> Persona solicitante</h2>

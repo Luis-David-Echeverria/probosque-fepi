@@ -31,7 +31,6 @@ export default function Consulta() {
           <h3>Acuses de tu trámite</h3><Expediente acuses={r.acuses} />
         </div>
       )}
-      <p className="nota">Esta consulta no muestra nombres ni datos del predio.</p>
     </section>
   );
 }

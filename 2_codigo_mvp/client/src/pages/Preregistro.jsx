@@ -53,7 +53,7 @@ export default function Preregistro() {
   return (
     <form onSubmit={guardar}>
       <h1>Solicitud en línea</h1>
-      <p className="entrada">Llena aquí tu Solicitud Única antes de ir a la Delegación. Te decimos al momento qué oficina te toca y qué documentos necesitas, y en ventanilla solo cotejan tus originales.</p>
+      <p className="entrada">Llena aquí tu Solicitud Única antes de ir a la Delegación.</p>
       <Error texto={error} />
       <div className="tarjeta">
         <h2><span className="paso">I</span> Persona solicitante</h2>
