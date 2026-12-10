@@ -46,6 +46,14 @@ alter table solicitudes add column if not exists juridico text, add column if no
 alter table solicitud_conceptos add column if not exists tecnico text, add column if not exists sup_factible double precision, add column if not exists respuestas jsonb,
   add column if not exists puntos int, add column if not exists motivo text, add column if not exists lista text, add column if not exists monto double precision, add column if not exists orden int;
 create table if not exists ajustes (clave text primary key, valor text);
+alter table solicitud_conceptos add column if not exists datos jsonb;
+create table if not exists constancias (id serial primary key, codigo text not null unique, solicitud_id int not null references solicitudes, tipo text not null, fecha text not null,
+  momento text not null, usuario_id int references usuarios, emisor text not null, datos jsonb not null, anterior text not null, huella text not null);
+create table if not exists apoyos (id serial primary key, solicitud_id int not null references solicitudes, concepto_id int not null references conceptos, monto double precision not null,
+  contrato text, notificada text, medio text, limite_firma text, firmada text, comprobada text, verificada text, pct double precision, baja_fecha text, baja_motivo text, baja_acuerdo text,
+  reintegro double precision, reintegro_fecha text, cerrada text, unique (solicitud_id, concepto_id));
+create table if not exists pagos (id serial primary key, apoyo_id int not null references apoyos, numero int not null, monto double precision not null, solicitada text,
+  dispersada text, medio text, recibida text, cancelada boolean not null default false, unique (apoyo_id, numero));
 `;
 
 export function hashClave(clave, sal = randomBytes(16).toString('hex')) {

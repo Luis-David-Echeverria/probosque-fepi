@@ -84,6 +84,7 @@ export const USUARIOS = [
   ['ventanilla.toluca', 'Ventanilla Toluca', 'ventanilla', '01'], ['ventanilla.valle', 'Ventanilla Valle de Bravo', 'ventanilla', '07'],
   ['ejecutora', 'Instancia ejecutora', 'ejecutora', null], ['admin', 'Responsable de sistemas', 'admin', null],
   ['area.tecnica', 'Área responsable del programa', 'area', null], ['juridica', 'Unidad Jurídica', 'juridica', null],
+  ['finanzas', 'Dirección de Administración y Finanzas', 'finanzas', null],
 ];
 export const CLAVE_DEMO = 'probosque2026';
 
@@ -104,3 +105,13 @@ export const CRITERIOS_2026 = { PSAHEM: [
   [13, 'Acuífero según la clasificación de la CONAGUA', [['Déficit', 10], ['Disponibilidad', 5]]],
   [14, 'Certificado de buen manejo forestal', [['Sí', 14], ['No', 5]]],
 ] };
+
+// Cómo paga y qué pide cada programa después de la aprobación, para mostrarlo en la solicitud. Cada frase sale de sus reglas de operación.
+export const FICHAS = {
+  PSAHEM: { pagos: 'Dos pagos: 70% después de firmar el Contrato de Adhesión y 30% con el informe final y la verificación en campo.', fuente: 'PSAH-022, PSAH-023, PSAH-024',
+    orden: 'Si el presupuesto no alcanza, se asigna por la tabla de puntos del programa.', fuenteOrden: 'PSAH-036' },
+  CC: { pagos: 'Hasta 5 hectáreas aprobadas, un solo pago después de firmar el contrato. Con más de 5 hectáreas, 70% al firmar y 30% con el informe final.', fuente: 'CC-018, CC-020, CC-021',
+    orden: 'Al firmar se entrega copia del documento del banco.', fuenteOrden: 'CC-066' },
+  PLAN: { pagos: 'Dos pagos: 70% después de firmar el contrato y 30%, o la parte proporcional de lo realizado, al concluir las actividades.', fuente: 'PLAN-011, PLAN-012, PLAN-020',
+    orden: 'Al firmar se entrega copia de un documento bancario con CLABE.', fuenteOrden: 'PLAN-055, PLAN-056' },
+};
