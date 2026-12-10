@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, fecha } from '../api.js';
-import { Campo, Documentos, Error, FichaPreregistro } from './comunes.jsx';
+import { Campo, Documentos, Error, FichaPreregistro, ProgramasSolicitud, conceptosDe } from './comunes.jsx';
 
 // Pre-registro en línea: la persona llena su Solicitud Única antes de ir a la Delegación (HU-58).
 // Sigue el orden del formato FO-PB-501A: I persona solicitante, II predio, III programas, IV documentos.
@@ -10,6 +10,7 @@ export default function Preregistro() {
   const [f, setF] = useState({ tipo: 'propietario', nombre: '', curp: '', representante: false, predio: '', municipio_id: '', localidad: '', certificado: false,
     refrendo: false, refrendo_folio: '', doc_legal_vigente: false });
   const [sel, setSel] = useState({});            // concepto id → superficie
+  const [datos, setDatos] = useState({});        // concepto id → datos propios del concepto
   const [docs, setDocs] = useState([]); const [listos, setListos] = useState(new Set());
   const [error, setError] = useState(''); const [enviando, setEnviando] = useState(false); const [hecho, setHecho] = useState(null);
   useEffect(() => { api('/publico/convocatoria').then(setC).catch((x) => setError(x.message)); }, []);
@@ -38,15 +39,13 @@ export default function Preregistro() {
   const delegacion = municipio && c.delegaciones.find((d) => d.clave === municipio.delegacion);
   const fuera = (k) => sel[k.id] !== '' && ((k.sup_min != null && Number(sel[k.id]) < k.sup_min) || (k.sup_max != null && Number(sel[k.id]) > k.sup_max));
   const marcar = (n, v) => { const s = new Set(listos); v ? s.add(n) : s.delete(n); setListos(s); };
-  const alternar = (k) => { const s = { ...sel }; if (k.id in s) delete s[k.id]; else s[k.id] = ''; setSel(s); };
-  const porPrograma = c.conceptos.reduce((a, k) => ({ ...a, [k.programa_nombre]: [...(a[k.programa_nombre] || []), k] }), {});
   const faltan = docs.filter((d) => !listos.has(d.numero)).length;
 
   const guardar = async (e) => {
     e.preventDefault(); setError(''); setEnviando(true);
     try {
       setHecho(await api('/publico/preregistros', { metodo: 'POST', cuerpo: { ...f, municipio_id: Number(f.municipio_id), refrendo_folio: f.refrendo && admiteRefrendo ? f.refrendo_folio : '',
-        conceptos: ids.map((id) => ({ id, superficie: sel[id] })), listos: docs.filter((d) => listos.has(d.numero)).map((d) => d.numero) } }));
+        conceptos: conceptosDe(sel, datos), listos: docs.filter((d) => listos.has(d.numero)).map((d) => d.numero) } }));
       window.scrollTo({ top: 0 });
     } catch (x) { setError(x.message); window.scrollTo({ top: 0, behavior: 'smooth' }); } finally { setEnviando(false); }
   };
@@ -77,15 +76,7 @@ export default function Preregistro() {
       </div>
       <div className="tarjeta">
         <h2><span className="paso">III</span> Programas y conceptos</h2>
-        {Object.entries(porPrograma).map(([prog, ks]) => (
-          <fieldset key={prog}><legend>{prog}</legend>
-            {ks.map((k) => (
-              <div className="concepto" key={k.id}>
-                <label className="marca-linea"><input type="checkbox" checked={k.id in sel} onChange={() => alternar(k)} /> {k.nombre}</label>
-                {k.id in sel && <label className="sup">Superficie <input type="number" min="0.1" step="0.1" required value={sel[k.id]} onChange={(e) => setSel({ ...sel, [k.id]: e.target.value })} /> ha</label>}
-                {k.id in sel && fuera(k) && <p className="error">Este concepto apoya de {k.sup_min ?? '—'} a {k.sup_max ?? '—'} hectáreas.</p>}
-              </div>))}
-          </fieldset>))}
+        <ProgramasSolicitud conceptos={c.conceptos} fichas={c.fichas} sel={sel} setSel={setSel} datos={datos} setDatos={setDatos} />
         {admiteRefrendo && <div className="refrendo">
           <label className="marca-linea"><input type="checkbox" checked={f.refrendo} onChange={pon('refrendo')} /> Es refrendo o mantenimiento de un ejercicio anterior</label>
           {f.refrendo && <div className="rejilla">

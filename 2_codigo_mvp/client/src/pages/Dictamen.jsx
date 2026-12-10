@@ -48,6 +48,7 @@ export default function Dictamen({ usuario }) {
                     <label className="marca-linea"><input type="radio" name="fac" checked={!f.factible} onChange={() => setF({ ...f, factible: false })} /> No factible</label>
                   </div>
                   {f.factible ? <>
+                    {x.datos && <p className="nota">La persona declaró en su solicitud: {[x.datos.zona && `vegetación ${x.datos.zona}`, x.datos.cobertura != null && `cobertura arbolada de ${x.datos.cobertura}%`, x.datos.arboles != null && `${x.datos.arboles} árboles`, x.datos.fsc && 'certificación FSC'].filter(Boolean).join(', ')}.</p>}
                     <Campo etiqueta="Superficie factible (hectáreas)" ayuda={`De la visita técnica. Lo solicitado son ${x.superficie} ha.`}><input className="corto" type="number" min="0.1" step="0.1" max={x.superficie} value={f.sup_factible} onChange={(e) => setF({ ...f, sup_factible: e.target.value })} /></Campo>
                     {criterios.length > 0 ? <>
                       <h3>Tabla de puntos del programa</h3>

@@ -108,6 +108,18 @@
 "resultado": "Textual"
 },
 {
+"clave": "CC-021",
+"documento": "Reglas Capturando Carbono 2026",
+"archivo": "2b7c0b4f-ROCapturandoCarbono2026.pdf",
+"numeral": "7.2",
+"gaceta": 69,
+"pdf": 7,
+"afirmamos": "La segunda ministración, del 30%, se entrega en función de la información técnica, de gabinete y geográfica de los trabajos realizados.",
+"texto": "para el otorgamiento de la segunda ministración correspondiente al 30%, se entregará en función de la información técnica, de gabinete y geográfica de los trabajos realizados por la persona beneficiaria",
+"nota": "",
+"resultado": "Textual"
+},
+{
 "clave": "CC-022",
 "documento": "Reglas Capturando Carbono 2026",
 "archivo": "2b7c0b4f-ROCapturandoCarbono2026.pdf",
@@ -128,6 +140,18 @@
 "pdf": 7,
 "afirmamos": "El personal del área técnica responsable determina la superficie factible a partir del análisis cartográfico y del diagnóstico técnico forestal.",
 "texto": "El personal adscrito al área técnica responsable de PROBOSQUE determinará la superficie factible a partir del análisis cartográfico y con base en el diagnóstico técnico forestal",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "CC-028",
+"documento": "Reglas Capturando Carbono 2026",
+"archivo": "2b7c0b4f-ROCapturandoCarbono2026.pdf",
+"numeral": "8.1.1.1 tabla, nota *",
+"gaceta": 69,
+"pdf": 7,
+"afirmamos": "La densidad arbolada correspondiente al 100% es de 1,000 árboles por hectárea.",
+"texto": "*La densidad arbolada correspondiente al 100% será de 1,000 árboles por ha.",
 "nota": "",
 "resultado": "Textual"
 },
@@ -912,6 +936,18 @@
 "resultado": "Por lectura"
 },
 {
+"clave": "CONV-036",
+"documento": "Convocatoria 2026",
+"archivo": "e0994fb5-Convocatoria2026.pdf",
+"numeral": "Base TERCERA, PSAHEM, Cuenca media y baja (Prioridad 2)",
+"gaceta": 14,
+"pdf": 4,
+"afirmamos": "PSAHEM Cuenca media y baja (Prioridad 2): mismas coberturas por formación (50-100% bosque templado; 40-100% tropical caducifolio y semiáridas); superficie mínima 20 ha y máxima 300 ha; $1,500.00 por hectárea.",
+"texto": "elegibles del Pago por Bosque $1,500.00 y 50 al 100 Servicios Ambientales templado exclusivamente Hidrológicos, se Bosque para predios Cuenca clasifican en dos tropical 40 al 100 con media y baja 20 300",
+"nota": "Dato de una tabla. Al extraer el texto del PDF las columnas se mezclan, así que se comprobó viendo la página: el dato coincide con la tabla.",
+"resultado": "Por lectura"
+},
+{
 "clave": "CONV-037",
 "documento": "Convocatoria 2026",
 "archivo": "e0994fb5-Convocatoria2026.pdf",
@@ -970,6 +1006,18 @@
 "texto": "Contar con el 60% de densidad arbolada en III. Capturando zonas templadas y el Carbono 50% en zonas semiáridas y bosque tropical caducifolio en",
 "nota": "Dato de una tabla. Al extraer el texto del PDF las columnas se mezclan, así que se comprobó viendo la página: el dato coincide con la tabla.",
 "resultado": "Por lectura"
+},
+{
+"clave": "CONV-049",
+"documento": "Convocatoria 2026",
+"archivo": "e0994fb5-Convocatoria2026.pdf",
+"numeral": "Base TERCERA, Capturando Carbono (monto)",
+"gaceta": 16,
+"pdf": 6,
+"afirmamos": "Capturando Carbono aplica a Plantaciones Forestales Comerciales con fines maderables, plantaciones navideñas y reforestaciones; el monto es de $2,000.00 por hectárea.",
+"texto": "Plantaciones Forestales Comerciales con fines Maderables, $2,000.00 por hectárea. navideñas y reforestaciones,",
+"nota": "",
+"resultado": "Textual"
 },
 {
 "clave": "CONV-050",
@@ -3924,6 +3972,18 @@
 "resultado": "Textual"
 },
 {
+"clave": "PLAN-012",
+"documento": "Reglas Plantaciones 2026",
+"archivo": "593dbe8e-ROPlantacionesSustentables2026.pdf",
+"numeral": "7.2 Concepto I",
+"gaceta": 88,
+"pdf": 7,
+"afirmamos": "En el Concepto I la segunda ministración es del 30%, o la parte proporcional del porcentaje realizado, al concluir las actividades comprometidas.",
+"texto": "Convocatoria; y la segunda del 30% o en su caso la parte proporcional del porcentaje realizado a la conclusión de las actividades comprometidas",
+"nota": "",
+"resultado": "Textual"
+},
+{
 "clave": "PLAN-020",
 "documento": "Reglas Plantaciones 2026",
 "archivo": "593dbe8e-ROPlantacionesSustentables2026.pdf",
@@ -4028,6 +4088,18 @@
 "pdf": 10,
 "afirmamos": "Si la documentación está incompleta, la persona solicitante tiene cinco días hábiles desde la recepción para entregar lo faltante, sin rebasar la fecha límite de la Convocatoria.",
 "texto": "contará con un término de cinco días hábiles a partir de la recepción de la solicitud para la presentación de la documentación faltante",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "PLAN-055",
+"documento": "Reglas Plantaciones 2026",
+"archivo": "593dbe8e-ROPlantacionesSustentables2026.pdf",
+"numeral": "8.1.1.2 fr. XX",
+"gaceta": 92,
+"pdf": 11,
+"afirmamos": "Al firmar el Contrato de Adhesión, la persona beneficiaria entrega copia de un documento bancario vigente a su nombre.",
+"texto": "al momento de la firma del Contrato de Adhesión, deberá presentar copia legible del documento emitido por la institución bancaria vigente a nombre de la persona beneficiaria",
 "nota": "",
 "resultado": "Textual"
 },
@@ -4208,6 +4280,18 @@
 "pdf": 16,
 "afirmamos": "La persona beneficiaria está obligada a reintegrar las ministraciones otorgadas o el valor de la planta no establecida a la cuenta bancaria de PROBOSQUE.",
 "texto": "La persona beneficiaria estará obligada a realizar el reintegro de los montos de las ministraciones otorgadas, o en su caso el valor de la planta no establecida a la cuenta bancaria de PROBOSQUE",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "PLAN-091",
+"documento": "Reglas Plantaciones 2026",
+"archivo": "593dbe8e-ROPlantacionesSustentables2026.pdf",
+"numeral": "8.1.9 inciso c, c)",
+"gaceta": 97,
+"pdf": 16,
+"afirmamos": "Procede el reintegro si las actividades realizadas son menores al 70% de la superficie asignada.",
+"texto": "Realizar las actividades menores al 70% de la superficie asignada.",
 "nota": "",
 "resultado": "Textual"
 },
@@ -5196,6 +5280,18 @@
 "resultado": "Textual"
 },
 {
+"clave": "PSAH-126",
+"documento": "Reglas PSAHEM 2026",
+"archivo": "c5ee3387-ROServiciosAmbHidrologicos2026.pdf",
+"numeral": "8.1.9.3 fr. III-IV",
+"gaceta": 39,
+"pdf": 17,
+"afirmamos": "Proceden reintegros por baja o desistimiento, y los montos no ejercidos por ajustes menores al 70%, cancelaciones y desistimientos deben reintegrarse.",
+"texto": "Por baja o desistimiento; IV. El monto no ejercido correspondiente a ajustes menores al 70%, cancelaciones y desistimientos deberá ser reintegrado",
+"nota": "",
+"resultado": "Textual"
+},
+{
 "clave": "PSAH-127",
 "documento": "Reglas PSAHEM 2026",
 "archivo": "c5ee3387-ROServiciosAmbHidrologicos2026.pdf",
@@ -5388,6 +5484,18 @@
 "resultado": "Textual"
 },
 {
+"clave": "PSAH-153",
+"documento": "Reglas PSAHEM 2026",
+"archivo": "c5ee3387-ROServiciosAmbHidrologicos2026.pdf",
+"numeral": "10.1 fr. VI",
+"gaceta": 41,
+"pdf": 19,
+"afirmamos": "Las personas beneficiarias requisitan los contratos a través de las Delegaciones Regionales, en los plazos de la Convocatoria, para su firma y sello (núcleos agrarios).",
+"texto": "serán requisitados por las personas beneficiarias a través de las Delegaciones Regionales, las cuales se apegarán a los plazos establecidos en la Convocatoria vigente para su firma y sello (en caso de Núcleos Agrarios)",
+"nota": "",
+"resultado": "Textual"
+},
+{
 "clave": "PSAH-154",
 "documento": "Reglas PSAHEM 2026",
 "archivo": "c5ee3387-ROServiciosAmbHidrologicos2026.pdf",
@@ -5408,6 +5516,18 @@
 "pdf": 19,
 "afirmamos": "El área responsable del programa solicita al Comité Técnico que, con base en los dictámenes, instruya a la FIDUCIARIA a destinar los apoyos del Fideicomiso al pago de las personas beneficiarias.",
 "texto": "La Instancia Ejecutora a través del Área responsable del programa solicitará al Comité Técnico del FIPASAHEM, con base en los dictámenes, instruya a la FIDUCIARIA para que destine los apoyos del Fideicomiso para el pago de las personas beneficiarias",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "PSAH-158",
+"documento": "Reglas PSAHEM 2026",
+"archivo": "c5ee3387-ROServiciosAmbHidrologicos2026.pdf",
+"numeral": "10.1 fr. IX",
+"gaceta": 41,
+"pdf": 19,
+"afirmamos": "No puede solicitarse el pago de ninguna persona beneficiaria sin la firma del Contrato de Adhesión o Convenio de Concertación.",
+"texto": "No se podrá solicitar el pago de alguna persona beneficiaria si aún no se cuenta con la firma del Contrato de Adhesión o Convenio de Concertación",
 "nota": "",
 "resultado": "Textual"
 },

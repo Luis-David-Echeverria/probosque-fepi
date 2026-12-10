@@ -84,5 +84,9 @@ test('Los datos de ejemplo se cargan completos y con las mismas reglas', async (
   const n = async (sql) => (await otra.query(sql)).rows[0].n;
   assert.equal(await n('select count(*)::int as n from solicitudes'), 15);
   assert.equal(await n(`select count(*)::int as n from solicitud_conceptos where tecnico='factible' and puntos between 40 and 100`), 8);
+  // la segunda parte deja Capturando Carbono publicado, con un apoyo cerrado, uno en pago y uno por notificar, y sus acuses
+  const s = crearApp(otra).locals.servicios; await (await import('../src/ejemplo.js')).avanzarEjemplo(otra, s);
+  assert.deepEqual((await s.cargar('', [], '2026-03-10')).map((a) => [a.municipio, a.etapa.clave]), [['Lerma', 'notificar'], ['Texcoco', 'cerrado'], ['Atlacomulco', 'recibido']]);
+  assert.equal(await n(`select count(*)::int as n from constancias c join solicitudes s on s.id=c.solicitud_id join predios p on p.id=s.predio_id join municipios m on m.id=p.municipio_id where m.nombre='Texcoco'`), 14);
   await otra.close();
 });

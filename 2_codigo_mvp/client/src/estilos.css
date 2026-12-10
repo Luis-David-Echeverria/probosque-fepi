@@ -126,6 +126,25 @@ tfoot td { border-bottom: 0; padding-top: .45rem; padding-bottom: .1rem; color: 
 .barra-h { display: flex; height: 18px; min-width: 4px; border-radius: 5px; overflow: hidden; gap: 2px; } .barra-h i, .leyenda i { display: block; }
 i.pendiente { background: var(--resina); } i.completa { background: var(--hoja); } i.turnada { background: var(--azul); } i.desechada { background: var(--rojo); }
 .leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .88rem; color: var(--gris); margin: 1rem 0 0; } .leyenda span { display: inline-flex; align-items: center; gap: .4rem; } .leyenda i { width: .8rem; height: .8rem; border-radius: 3px; }
+/* flujo completo: apoyos, acuses y solicitud por programa */
+.expediente { list-style: none; margin: .6rem 0 0; padding: 0 0 0 1.1rem; border-left: 2px solid var(--liquen); }
+.expediente li { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; padding: .45rem 0; }
+.expediente li::before { content: ''; position: absolute; left: calc(-1.1rem - 6px); top: .95rem; width: 10px; height: 10px; border-radius: 50%; background: var(--pino); }
+.sello { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; font-weight: 650; background: var(--verde-f); color: var(--pino); padding: .1rem .55rem; border-radius: 6px; text-decoration: none; white-space: nowrap; }
+.sello:hover { text-decoration: underline; } .sello-digital { border-top-style: dashed !important; }
+.programas { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 1rem; }
+.programas button { font: inherit; font-weight: 600; cursor: pointer; background: var(--papel); color: var(--tinta); border: 1.5px solid var(--borde); border-radius: 999px; padding: .5rem 1.1rem; }
+.programas button.activo { background: var(--pino); color: #fff; border-color: var(--pino); }
+.ficha { background: var(--niebla); border-radius: 10px; padding: .7rem 1rem; margin: 0 0 .6rem; font-size: .93rem; } .ficha .fuente { display: block; margin-top: .2rem; }
+.concepto.elegido { background: var(--niebla); border-radius: 10px; padding: .6rem .9rem; margin: .4rem 0; } .propios { flex-basis: 100%; } .propios .nota { margin: .2rem 0 .5rem; }
+.estimado { margin: .5rem 0 0; } .estimado small { display: block; color: var(--gris); }
+.apoyo.toca { border-left: 5px solid var(--pino); } .apoyo h2 { font-size: 1.1rem; margin: 0; } .apoyo .sub { margin: .15rem 0 0; }
+.tramos-apoyo { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 0; margin: 1rem 0 .4rem; font-size: .78rem; color: var(--gris); }
+.tramos-apoyo li { border-top: 5px solid var(--linea); padding-top: .3rem; } .tramos-apoyo li.hecho { border-color: var(--pino); color: var(--tinta); } .tramos-apoyo li.actual { border-color: var(--resina); color: var(--tinta); font-weight: 650; }
+.cifras.chicas dd { font-size: 1.15rem; } .panel-apoyo { background: var(--niebla); border-radius: 10px; padding: 1rem 1.2rem; margin-top: .8rem; } .panel-apoyo h3 { margin-top: 0; }
+h2.con-relleno { padding: 1.2rem 1.5rem 0; }
+.comprobante .veredicto { margin-bottom: .6rem; } .comprobante .veredicto.si { color: var(--pino); } .comprobante .veredicto.no { color: var(--rojo); }
+@media (max-width: 560px) { .tramos-apoyo { grid-template-columns: repeat(3, 1fr); } }
 /* pre-registro en línea */
 .entrada { font-size: 1.1rem; color: var(--gris); max-width: 62ch; margin: -.4rem 0 1.4rem; }
 .llamada { align-items: center; margin-top: 1.8rem; } .llamada span { color: #e3eedd; max-width: 34ch; font-size: .95rem; } .llamada .btn { font-size: 1.05rem; padding: .75rem 1.5rem; background: var(--liquen); border-color: var(--liquen); color: var(--tinta); } .llamada .btn:hover { background: #fff; border-color: #fff; }

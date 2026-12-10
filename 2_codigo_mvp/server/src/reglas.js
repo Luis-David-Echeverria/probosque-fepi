@@ -109,3 +109,51 @@ export function asignar(filas, presupuesto) {
   const suma = (l) => lista.filter((f) => f.lista === l).reduce((t, f) => t + f.monto, 0);
   return { lista, asignado: suma('beneficiaria'), en_espera: suma('espera'), disponible: resto };
 }
+
+// RN-10. Ministraciones. PSAHEM y Plantaciones pagan 70% después de la firma del contrato y 30% al concluir (PSAH-022, PSAH-023, PLAN-011, PLAN-012, PLAN-020).
+// Capturando Carbono paga una sola vez si la superficie aprobada es de 5 hectáreas o menos, y 70% y 30% si es mayor (CC-018, CC-020, CC-021).
+const centavos = (n) => Math.round(n * 100) / 100;
+export function ministraciones(programa, superficie, monto) {
+  if (programa === 'CC' && superficie <= 5) return [{ numero: 1, pct: 100, monto: centavos(monto) }];
+  const primera = centavos(monto * 0.7);
+  return [{ numero: 1, pct: 70, monto: primera }, { numero: 2, pct: 30, monto: centavos(monto - primera) }];
+}
+
+// RN-11. Plazo para firmar el Contrato de Adhesión: 10 días hábiles desde la notificación (CC-105, PLAN-089).
+// Las reglas de PSAHEM remiten a «los plazos de la Convocatoria» sin dar el número (PSAH-153): usamos los mismos 10 días y es lectura nuestra.
+export const DIAS_FIRMA = 10;
+export const limiteFirma = (notificacion, inhabiles) => fechaLimite(notificacion, DIAS_FIRMA, inhabiles, null);
+
+// RN-12. Segunda ministración según lo verificado en campo. Con menos del 70% de la superficie no hay segundo pago y procede el reintegro
+// (CC-116, PLAN-091, PSAH-126). Entre 70% y 100% se paga «la parte proporcional del porcentaje realizado» (CC-022, PLAN-012):
+// la leemos como el monto que corresponde a lo realizado menos lo ya pagado.
+export const MINIMO_REALIZADO = 70;
+export function segundaMinistracion(monto, primera, pct) {
+  if (pct < MINIMO_REALIZADO) return { procede: false, monto: 0 };
+  return { procede: true, monto: Math.max(0, centavos(monto * Math.min(pct, 100) / 100 - primera)) };
+}
+
+// Etapa en la que está un apoyo aprobado y a quién le toca el siguiente paso. El orden sale de las reglas de operación:
+// contrato (PSAH-153, CC-152), notificación y cita (PLAN-120), firma (PSAH-158), pago (PSAH-159, CC-155, PLAN-122), informe final (PSAH-111, CC-019),
+// verificación en campo (PSAH-024, PLAN-035) y segunda ministración (PSAH-166, CC-156, PLAN-125).
+export const PASOS = {
+  contrato: ['Generar el contrato', 'area'], notificar: ['Notificar y citar a firma', 'ventanilla'], firmar: ['Registrar la firma del contrato', 'ventanilla'],
+  firma_vencida: ['Plazo de firma vencido', 'ejecutora'], solicitar: ['Solicitar la ministración', 'area'], dispersar: ['Dispersar el pago', 'finanzas'],
+  recibido: ['Confirmar que se recibió el pago', 'ventanilla'], comprobar: ['Recibir el informe final', 'ventanilla'], verificar: ['Registrar la verificación en campo', 'ventanilla'],
+  incumplimiento: ['Incumplimiento por resolver', 'ejecutora'], reintegro: ['Registrar el reintegro', 'ejecutora'], baja: ['Baja', null], cerrado: ['Cerrado', null],
+};
+export function etapa(a, pagos, hoy) {
+  const p = (clave, pago) => ({ clave, texto: PASOS[clave][0], toca: PASOS[clave][1], ...(pago && { pago }) });
+  if (a.baja_fecha) return p(a.reintegro > 0 && !a.reintegro_fecha ? 'reintegro' : 'baja');
+  if (!a.contrato) return p('contrato');
+  if (!a.notificada) return p('notificar');
+  if (!a.firmada) return p(hoy > a.limite_firma ? 'firma_vencida' : 'firmar');
+  const pendiente = (x) => (!x.solicitada ? p('solicitar', x.numero) : !x.dispersada ? p('dispersar', x.numero) : !x.recibida ? p('recibido', x.numero) : null);
+  const [uno, dos] = [...pagos].sort((x, y) => x.numero - y.numero);
+  const e1 = uno && pendiente(uno); if (e1) return e1;
+  if (!a.comprobada) return p('comprobar');
+  if (!a.verificada) return p('verificar');
+  if (a.pct < MINIMO_REALIZADO) return p('incumplimiento');
+  const e2 = dos && !dos.cancelada && pendiente(dos); if (e2) return e2;
+  return p('cerrado');
+}

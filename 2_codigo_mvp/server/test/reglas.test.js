@@ -42,29 +42,29 @@ test('CP-03 estado: pendiente dentro del plazo y desechada al vencer (CONV-087)'
   assert.equal(estado(s, '2026-03-11'), 'desechada');
   assert.equal(estado({ ...s, faltantes: 0 }, '2026-03-11'), 'completa');
 });
-test('calculadora Capturando Carbono: 10 ha con 7,000 árboles da 70% y $20,000 (CC-028, CONV-049)', () => {
+test('HU-61 calculadora Capturando Carbono: 10 ha con 7,000 árboles da 70% y $20,000 (CC-028, CONV-049)', () => {
   const r = calculadora(c('CC'), { superficie: 10, zona: 'templada', arboles: 7000 });
   assert.equal(r.densidad, 70); assert.equal(r.elegible, true); assert.equal(r.monto, 20000);
 });
-test('calculadora Capturando Carbono: 55% no alcanza en zona templada pero sí en semiárida (CONV-048)', () => {
+test('HU-61 calculadora Capturando Carbono: 55% no alcanza en zona templada pero sí en semiárida (CONV-048)', () => {
   assert.equal(calculadora(c('CC'), { superficie: 10, zona: 'templada', arboles: 5500 }).elegible, false);
   assert.equal(calculadora(c('CC'), { superficie: 10, zona: 'semiarida', arboles: 5500 }).elegible, true);
 });
-test('calculadora Capturando Carbono: el apoyo topa en 200 ha (CONV-050)', () => {
+test('HU-61 calculadora Capturando Carbono: el apoyo topa en 200 ha (CONV-050)', () => {
   const r = calculadora(c('CC'), { superficie: 250, arboles: 250000 });
   assert.equal(r.superficiePagable, 200); assert.equal(r.monto, 400000);
 });
-test('calculadora PSAHEM cuenca alta: $3,500 por ha, y $3,600 con tope de 450 ha si hay certificación FSC (CONV-034, CONV-035)', () => {
+test('HU-61 calculadora PSAHEM cuenca alta: $3,500 por ha, y $3,600 con tope de 450 ha si hay certificación FSC (CONV-034, CONV-035)', () => {
   assert.equal(calculadora(c('PSA-ALTA'), { superficie: 100, cobertura: 80 }).monto, 350000);
   assert.equal(calculadora(c('PSA-ALTA'), { superficie: 500, cobertura: 80 }).monto, 400 * 3500);
   assert.equal(calculadora(c('PSA-ALTA'), { superficie: 500, cobertura: 80, fsc: true }).monto, 450 * 3600);
 });
-test('calculadora PSAHEM: menos de 20 ha o cobertura menor al mínimo no es elegible (CONV-033)', () => {
+test('HU-61 calculadora PSAHEM: menos de 20 ha o cobertura menor al mínimo no es elegible (CONV-033)', () => {
   assert.equal(calculadora(c('PSA-ALTA'), { superficie: 10, cobertura: 80 }).elegible, false);
   assert.equal(calculadora(c('PSA-ALTA'), { superficie: 50, cobertura: 45, zona: 'templada' }).elegible, false);
   assert.equal(calculadora(c('PSA-ALTA'), { superficie: 50, cobertura: 45, zona: 'tropical' }).elegible, true);
 });
-test('calculadora Plantaciones: plantación comercial a $10,000 por ha, de 1 a 150 ha (CONV-052, CONV-053)', () => {
+test('HU-61 calculadora Plantaciones: plantación comercial a $10,000 por ha, de 1 a 150 ha (CONV-052, CONV-053)', () => {
   assert.equal(calculadora(c('PFC'), { superficie: 12 }).monto, 120000);
   assert.equal(calculadora(c('PFC'), { superficie: 0.5 }).elegible, false);
 });

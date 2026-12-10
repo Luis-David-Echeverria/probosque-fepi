@@ -16,6 +16,12 @@ export default function Tablero() {
         {ESTADO.map((e) => <div key={e}><dt>{ESTADOS[e]}s</dt><dd>{t.porEstado[e]}</dd></div>)}
         <div><dt>Pre-registros en línea</dt><dd>{t.preregistros.total}</dd></div><div><dt>Ya recibidos en ventanilla</dt><dd>{t.preregistros.recibidos}</dd></div>
       </dl>
+      {t.apoyos.length > 0 && <div className="tarjeta sin-relleno">
+        <h2 className="con-relleno">Avance de los apoyos aprobados</h2>
+        <table className="tabla"><thead><tr><th>Programa</th><th className="der">Apoyos</th><th className="der">Contratos firmados</th><th className="der">Asignado</th><th className="der">Pagado</th><th className="der">Verificados</th><th className="der">Bajas</th><th className="der">Por reintegrar</th><th className="der">Cerrados</th></tr></thead>
+          <tbody>{t.apoyos.map((p) => <tr key={p.clave}><td>{p.nombre}</td><td className="der">{p.apoyos}</td><td className="der">{p.firmados}</td><td className="der">{pesos(p.asignado)}</td><td className="der">{pesos(p.pagado)}</td>
+            <td className="der">{p.verificados}</td><td className="der">{p.bajas}</td><td className="der">{pesos(p.por_reintegrar)}</td><td className="der">{p.cerrados}</td></tr>)}</tbody></table>
+      </div>}
       <div className="dos">
         <div className="tarjeta">
           <h2>Solicitudes por Delegación</h2>

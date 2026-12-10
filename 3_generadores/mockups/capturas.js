@@ -26,9 +26,9 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   const cdp = (method, params = {}) => new Promise((r) => { const id = ++n; pend.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
   const js = async (expr) => (await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })).result.value;
   const ir = async (ruta) => { await cdp('Page.navigate', { url: URL + ruta }); await espera(1200); };
-  const foto = async (nombre) => {
+  const foto = async (nombre, tope) => {   // tope: alto máximo en pixeles, para listas largas
     await espera(400);
-    const alto = await js('Math.ceil(document.documentElement.scrollHeight)');
+    const alto = Math.min(await js('Math.ceil(document.documentElement.scrollHeight)'), tope || Infinity);
     await cdp('Emulation.setDeviceMetricsOverride', { width: 1180, height: alto, deviceScaleFactor: 1.5, mobile: false });
     const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(path.join(__dirname, nombre + '.png'), Buffer.from(data, 'base64'));
@@ -70,6 +70,13 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     await espera(1200); await foto('m12_asignacion');
     await js(`[...${TARJETA}.querySelectorAll('button')].find((b) => b.textContent.includes('Aprobar')).click(); 1`); await espera(1200);
     await ir('/resultados'); await foto('m13_resultados');
+    // seguimiento de los apoyos, expediente con acuses y verificación pública de un acuse
+    await entrar('ejecutora'); await ir('/apoyos'); await foto('m15_apoyos', 1420);
+    await entrar('ventanilla.toluca'); await ir('/apoyos');
+    await js(`document.querySelector('.apoyo h2 a').click(); 1`); await espera(1200); await foto('m16_expediente');
+    await ir('/'); await js('localStorage.clear(); sessionStorage.clear(); 1');
+    const acuses = (await fetch(URL + '/api/publico/folio/PB2603001').then((r) => r.json())).acuses;
+    await ir('/verificar/' + acuses[acuses.length - 1].codigo); await foto('m17_verificar');
     ws.close(); edge.kill(); return;
   }
 
@@ -91,10 +98,12 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     pon(campo('CURP'), 'XEXX010101HMCXXX00'); pon(campo('Nombre o denominación'), 'Persona de ejemplo Uno');
     pon(campo('Nombre del predio'), 'Predio de ejemplo Los Pinos'); pon(campo('Localidad'), 'Localidad de ejemplo');
     const m = campo('Municipio'); pon(m, [...m.options].find((o) => o.textContent.trim() === 'Toluca').value);
-    [...document.querySelectorAll('label.marca-linea')].find((l) => l.textContent.includes('Cuenca alta')).querySelector('input').click(); return 1; })()`);
-  await espera(500);
-  await js(`(() => { const pon = ${PON}; pon(document.querySelector('label.sup input'), '100'); return 1; })()`);
-  await espera(500);
+    [...document.querySelectorAll('.programas button')].find((b) => b.textContent.includes('Hidrol')).click(); return 1; })()`);   // primero el programa
+  await espera(400);
+  await js(`[...document.querySelectorAll('label.marca-linea')].find((l) => l.textContent.includes('Cuenca alta')).querySelector('input').click(); 1`);
+  await espera(400);
+  await js(`(() => { const pon = ${PON}; const campo = ${CAMPO}; pon(document.querySelector('label.sup input'), '100'); pon(campo('Cobertura arbolada'), '80'); return 1; })()`);
+  await espera(900);
   await js(`(${marcaDos})('Documentos que ya tengo'); 1`);
   await foto('m9_preregistro');
   await js(`[...document.querySelectorAll('button.btn')].find((b) => b.textContent.includes('Guardar pre-registro')).click(); 1`);
