@@ -46,7 +46,7 @@ add(T([2300,7060],['Término','Qué significa aquí'],[
  [b('Instancia ejecutora'),'El área de PROBOSQUE que opera el programa según sus reglas de operación.']],zebra=False))
 
 add(H2('1.3 Qué cambia respecto al trámite actual'))
-add(P('La propuesta no copia el trámite en una pantalla. Mantiene lo que las reglas y la convocatoria obligan, como la entrega en persona, la firma y el sello, y cambia los pasos donde encontramos los problemas del análisis. La tabla compara cada paso como lo describen los documentos con lo que propone el sistema.'))
+add(P('La propuesta no copia el trámite en una pantalla. Mantiene lo que las reglas y la convocatoria obligan, como la entrega en persona y la firma del contrato, y cambia los pasos donde encontramos los problemas del análisis. La tabla compara cada paso como lo describen los documentos con lo que propone el sistema.'))
 add(T([2000,3400,3960],['Paso','Hoy, según los documentos','Con el sistema'],[
  [b('Llenar la solicitud'),'La persona llena el formato en papel y lo entrega en la oficina receptora, donde se revisa (CONV-076, FORM-002).','La persona la llena en línea antes de ir y recibe una clave. En la Delegación solo se cotejan los originales; nadie la captura de nuevo.'],
  [b('Saber qué documentos llevar'),'La lista del formato es la misma para todos y cada quien deduce cuáles le aplican (FORM-009). Lo que falta se descubre en la ventanilla y hay cinco días hábiles para completarlo (CONV-085).','Al llenar la solicitud, el sistema arma la lista que le toca a esa persona y a ese programa, y le dice cuáles le faltan antes de salir de casa.'],
@@ -54,7 +54,10 @@ add(T([2000,3400,3960],['Paso','Hoy, según los documentos','Con el sistema'],[
  [b('Revisar superficies y fechas'),'Los límites de cada concepto y las fechas están en el texto de la convocatoria (CONV-033, CONV-091).','El sistema no deja pre-registrar ni recibir una solicitud fuera de fechas o con una superficie fuera de los límites del concepto.'],
  [b('Capturar persona y predio'),'En cada refrendo la persona vuelve a presentar la solicitud y cita a mano el folio del expediente anterior (FORM-012).','Se registran una vez y se reutilizan en los refrendos y en otros programas.'],
  [b('Contar el plazo de faltantes'),'Se cuenta a mano desde la recepción, sin pasar del cierre (CONV-085, CONV-086).','El sistema calcula la fecha límite con los días inhábiles y marca la solicitud como desechada cuando vence.'],
- [b('Conocer el estado del trámite'),'La persona depende de los avisos de la Delegación (CONV-084).','La persona consulta su folio en línea y cada aviso queda registrado con su fecha.']],zebra=False))
+ [b('Conocer el estado del trámite'),'La persona depende de los avisos de la Delegación (CONV-084).','La persona consulta su folio en línea y cada aviso queda registrado con su fecha.'],
+ [b('Dar validez a un acuse'),'El comprobante lleva nombre, firma y sello de quien recibe (FORM-008, CONV-083). No se puede comprobar a distancia.','Cada paso deja un acuse con sello digital. Cualquier persona lo comprueba con su código, y si alguien lo altera, la comprobación lo delata.'],
+ [b('Reunir la evidencia'),'Los programas se auditan por fuera y por dentro (PSAH-181, PSAH-182, CC-169). Los documentos no dicen cómo se reúne la evidencia de cada expediente.','El expediente es la línea de acuses de la solicitud, de la recepción al cierre. La evidencia queda al terminar cada proceso.'],
+ [b('Seguir el apoyo aprobado'),'La firma, los pagos y la verificación pasan por varias áreas, con plazos que se cuentan a mano (CC-105, PLAN-089).','El sistema dice en qué etapa va cada apoyo y a quién le toca el siguiente paso, calcula el plazo de firma y las ministraciones, y no deja saltar pasos.']],zebra=False))
 add(P('El cambio más visible es para la persona solicitante: hoy puede hacer más de un viaje a la Delegación porque se entera en la ventanilla de lo que le falta. Con la solicitud en línea llega una sola vez y con todo completo. En PSAHEM 2026, 79 de las 143 solicitudes no factibles se rechazaron por incumplir requisitos (LST-003).'))
 
 add(H1('2. Partes interesadas',True))
@@ -124,7 +127,8 @@ add(H1('7. Supuestos, restricciones y exclusiones',True))
 add(T([2000,7360],['Tipo','Descripción'],[
  [b('Supuesto'),'Las Delegaciones tienen computadora con navegador y acceso a internet. Los documentos no lo dicen.'],
  [b('Supuesto'),'PROBOSQUE puede alojar el sistema o contratar un servidor. Los documentos no describen su infraestructura.'],
- [b('Restricción'),'La entrega en persona, la firma y el sello se mantienen, porque la convocatoria y los formatos los piden (CONV-076, CONV-083). La solicitud en línea adelanta la captura y la revisión de requisitos, pero la solicitud se recibe hasta que la persona se presenta en la Delegación.'],
+ [b('Restricción'),'La entrega en persona se mantiene, porque la convocatoria la pide (CONV-076). La solicitud en línea adelanta la captura y la revisión de requisitos, pero la solicitud se recibe hasta que la persona se presenta en la Delegación. También se mantiene la firma de la persona beneficiaria en el Contrato de Adhesión (PSAH-158, CC-155, PLAN-122).'],
+ [b('Supuesto'),'El sello digital de los acuses sustituye al sello de goma y a la firma de quien recibe, que hoy piden los formatos (FORM-008, CONV-083). Ningún documento oficial describe un sello o una firma electrónica para estos programas: es propuesta nuestra y PROBOSQUE tendría que validarla y ajustar sus formatos. No es una firma electrónica avanzada.'],
  [b('Restricción'),'Los datos personales se tratan conforme a la ley estatal de protección de datos (PSAH-055).'],
  [b('Restricción'),'El desarrollo e implantación de sistemas corresponde a la Unidad de Comunicación Social y Tecnologías de la Información (MGO-076).'],
  [b('Exclusión'),'El sistema no decide: no sustituye al comité ni a quien dictamina. Registra sus decisiones y calcula lo que la regla define.'],
@@ -138,7 +142,7 @@ add(T([1300,2500,3260,2300],['Incremento','Módulos','Qué deja funcionando','C�
  [b('2'),'M3 y M4','Se dictamina, se aprueba en comité y se publican resultados.','Los listados salen con totales correctos y cada rechazo tiene su motivo.'],
  [b('3'),'M5','Se firma el contrato y se lleva cada ministración.','Los porcentajes de pago coinciden con las reglas de cada programa.'],
  [b('4'),'M6 y M7','Se da seguimiento, se cierra y se sacan informes y estadísticas.','El informe anual sale de los datos sin captura adicional.']],zebra=False))
-add(P('El incremento 1 es el MVP y ya está programado para tres programas: PSAHEM, Capturando Carbono y Plantaciones Sustentables. Del incremento 2 adelantamos el dictamen con puntaje, la asignación según presupuesto, la lista de espera y la publicación de resultados, para poder mostrar el camino completo de una solicitud. El detalle está en el Plan del MVP, sección 1.3.'))
+add(P('El incremento 1 es el MVP y ya está programado para tres programas: PSAHEM, Capturando Carbono y Plantaciones Sustentables. De los incrementos 2, 3 y 4 adelantamos lo necesario para recorrer completo el flujo de esos tres programas: dictamen con puntaje, asignación según presupuesto, lista de espera, resultados, contrato, ministraciones, informe final, verificación, bajas, reintegros y cierre, con un acuse de sello digital en cada paso. El detalle, con lo que le falta a cada historia, está en el Plan del MVP, secciones 1.3 y 1.4.'))
 
 add(H1('9. Trazabilidad de necesidades a servicios',True))
 add(P('Cada necesidad del análisis tiene al menos un servicio, y cada servicio cubre una sola necesidad y tiene su historia de usuario. No hay necesidades sin servicio ni servicios sin necesidad.'))
