@@ -1,4 +1,4 @@
-// Pruebas del flujo después de la aprobación y de los acuses (HU-35, HU-39 a HU-46, HU-53, HU-55, HU-56, HU-60, HU-61), con una base en memoria.
+// Pruebas del flujo después de la aprobación y de los acuses (HU-18, HU-35, HU-39 a HU-46, HU-53, HU-55, HU-56, HU-58, HU-60), con una base en memoria.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { abrir } from '../src/db.js';
@@ -130,7 +130,7 @@ test('HU-55: el avance de los apoyos sale de los mismos registros', async () => 
   const cc = r.find((p) => p.clave === 'CC'); assert.deepEqual([cc.apoyos, cc.bajas, cc.reintegrado, cc.asignado], [2, 2, 8000, 0]);
 });
 
-test('HU-61 y HU-18: la solicitud guarda los datos propios del concepto y propone los predios ya registrados', async () => {
+test('HU-58 y HU-18: la solicitud guarda los datos propios del concepto y propone los predios ya registrados', async () => {
   const d = (await api(`/solicitudes/${psa.id}`, { token: T.toluca })).datos;
   assert.deepEqual(d.conceptos[0].datos, { zona: 'templada', cobertura: 80 });
   const e = (await api('/publico/estimacion', { method: 'POST', body: { conceptos: [{ id: concepto('PSA-ALTA'), superficie: 100, datos: { zona: 'templada', cobertura: 30 } },
