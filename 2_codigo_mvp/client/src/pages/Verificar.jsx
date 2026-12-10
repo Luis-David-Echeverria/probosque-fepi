@@ -16,7 +16,7 @@ export default function Verificar() {
   return (
     <section className="angosto">
       <h1>Verificar un acuse</h1>
-      <p className="entrada no-imprimir">Cada paso del trámite deja un acuse con un código. Escríbelo aquí para comprobar que es auténtico y que nadie lo cambió.</p>
+      <p className="entrada no-imprimir">Escribe el código de tu acuse para comprobar que es auténtico.</p>
       <form className="tarjeta fila no-imprimir" onSubmit={(e) => { e.preventDefault(); ir('/verificar/' + encodeURIComponent(texto.trim().toUpperCase())); }}>
         <label className="campo crece"><span>Código del acuse</span><input value={texto} onChange={(e) => setTexto(e.target.value.toUpperCase())} placeholder="AC-7K4M-2QXD" /></label>
         <button className="btn" disabled={!texto.trim()}>Verificar</button>
@@ -31,7 +31,6 @@ export default function Verificar() {
           <div><dt>Lo emitió</dt><dd>{v.emisor}</dd></div><div><dt>Sello digital</dt><dd className="mono">{v.codigo}</dd></div>
         </dl>
         <DatosAcuse datos={v.datos} />
-        <p className="nota">El acuse no lleva nombre, CURP ni datos del predio. El sello se comprueba en esta misma página.</p>
         <div className="fila fin no-imprimir"><button className="btn fantasma" onClick={() => window.print()}>Imprimir acuse</button></div>
       </article>}
       {exp?.acuses?.length > 0 && <div className="tarjeta no-imprimir"><h2>Expediente del folio {exp.folio}</h2><Expediente acuses={exp.acuses} /></div>}

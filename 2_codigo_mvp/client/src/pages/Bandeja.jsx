@@ -24,7 +24,6 @@ export default function Bandeja({ usuario }) {
             <tr key={f.id}><td><Link className="mono" to={`/solicitudes/${f.id}`}>{f.folio}</Link></td><td>{f.persona}</td><td>{f.predio}</td><td>{f.programas}</td>
               <td>{f.faltantes || '—'}</td><td>{f.estado === 'pendiente' ? <b>{fecha(f.fecha_limite, true)}</b> : <span className="gris">{fecha(f.fecha_limite)}</span>}</td><td><Estado valor={f.estado} /></td></tr>))}</tbody>
         </table></div>)}
-      <p className="nota">Las pendientes van primero, ordenadas por la fecha límite más próxima.</p>
     </section>
   );
 }

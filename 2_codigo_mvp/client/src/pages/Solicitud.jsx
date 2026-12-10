@@ -42,7 +42,7 @@ export default function Solicitud({ usuario }) {
         {s.estado === 'turnada' && <p className="aviso ok">Expediente turnado al área responsable el {fecha(s.turnada_en)}.</p>}
         <div className="firmas"><div>Lugar y fecha de la visita técnica de campo</div><div>{recepcion ? `Recibió: ${recepcion.emisor}` : 'Nombre de quien recibe'}</div>
           <div className="sello-digital">{recepcion ? <><b>Sello digital {recepcion.codigo}</b><br />Compruébalo en «Verificar acuse»</> : 'Sello de la Delegación'}</div></div>
-        <p className="nota">Puedes consultar el estado de la solicitud con el folio {s.folio} en la sección «Consultar folio». El sello digital sustituye al sello de goma: se comprueba con su código y deja de coincidir si el acuse se altera.</p>
+        <p className="nota">Puedes consultar el estado de la solicitud con el folio {s.folio} en la sección «Consultar folio».</p>
       </article>
       <div className="fila fin no-imprimir">
         <button className="btn fantasma" onClick={() => window.print()}>Imprimir {faltan.length ? 'acuse' : 'comprobante'}</button>
@@ -50,7 +50,6 @@ export default function Solicitud({ usuario }) {
       </div>
       <div className="tarjeta no-imprimir">
         <h2>Expediente</h2>
-        <p className="nota">Cada paso del trámite deja un acuse con su sello digital. Aquí está la línea completa de esta solicitud.</p>
         {s.apoyos.map((a) => <p className="aviso ok" key={a.id}>{a.concepto}: {a.etapa.texto.toLowerCase()}{a.etapa.pago ? ` ${a.etapa.pago}` : ''}. <Link to="/apoyos">Ver en Apoyos</Link></p>)}
         <Expediente acuses={s.acuses} conEmisor />
       </div>

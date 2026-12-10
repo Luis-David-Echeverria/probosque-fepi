@@ -23,7 +23,6 @@ export default function Asignacion() {
   return (
     <section>
       <h1>Asignación de apoyos</h1>
-      <p className="entrada">Con el presupuesto de cada programa, el sistema ordena las solicitudes factibles como dicen sus reglas y arma la lista de beneficiarias y la de espera. El comité las aprueba con su acuerdo.</p>
       <Error texto={error} />
       {ps.map((p) => {
         const n = (l) => p.lista.filter((f) => f.lista === l).length;
@@ -39,7 +38,7 @@ export default function Asignacion() {
                 <Campo etiqueta="Presupuesto del programa (pesos)"><input type="number" min="0" step="1000" value={pres[p.clave] ?? (p.presupuesto || '')} onChange={(e) => setPres({ ...pres, [p.clave]: e.target.value })} /></Campo>
                 <Campo etiqueta="Acuerdo del comité"><input value={acuerdo[p.clave] || ''} onChange={(e) => setAcuerdo({ ...acuerdo, [p.clave]: e.target.value })} placeholder="CT-01/2026" /></Campo>
               </div>}
-              <p className="nota">{p.conTabla ? 'Orden: puntaje de la tabla del programa y, en empate, fecha de registro.' : 'Las reglas de este programa no publican tabla de puntos: el orden es el de recepción.'}</p>
+              <p className="nota">{p.conTabla ? 'Orden: puntaje y, en empate, fecha de registro.' : 'Orden: fecha de recepción.'}</p>
               {p.lista.length > 0 && <table className="tabla">
                 <thead><tr><th>Orden</th><th>Folio</th><th>Municipio</th><th className="der">Puntos</th><th>Recibida</th><th className="der">Superficie</th><th className="der">Apoyo</th><th>Lista</th></tr></thead>
                 <tbody>{p.lista.map((f) => <tr key={f.folio + f.concepto_id}><td>{f.orden}</td><td className="mono">{f.folio}</td><td>{f.municipio}</td><td className="der">{f.puntos ?? '—'}</td><td>{fecha(f.fecha_recepcion)}</td>

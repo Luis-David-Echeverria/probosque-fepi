@@ -28,7 +28,7 @@ export default function Inicio() {
           <div className="riel"><i style={{ width: `${avance}%` }} />{abierta && <em style={{ left: `${avance}%` }}><span>Hoy</span></em>}</div>
           <div className="extremos"><span>Abre<b>{fecha(c.inicio)}</b></span><span>Cierra<b>{fecha(c.cierre)}</b></span></div>
         </div>
-        {abierta && <div className="fila llamada"><Link className="btn" to="/solicitud-en-linea">Llenar mi solicitud en línea</Link><span>Llegas a la Delegación con todo capturado y sabiendo qué documentos llevar.</span></div>}
+        {abierta && <div className="fila llamada"><Link className="btn" to="/solicitud-en-linea">Llenar mi solicitud en línea</Link></div>}
       </section>
       <div className="dos">
         <section>

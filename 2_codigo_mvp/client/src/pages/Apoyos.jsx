@@ -70,7 +70,7 @@ export default function Apoyos({ usuario }) {
               <Error texto={error} />
               <div className="rejilla"><Campo etiqueta="Causa de la baja" ancho="doble"><input value={f.motivo} onChange={pon('motivo')} placeholder="No acudió a firmar el contrato en el plazo" /></Campo>
                 <Campo etiqueta="Acuerdo del comité"><input value={f.acuerdo} onChange={pon('acuerdo')} placeholder="CT-05/2026" /></Campo></div>
-              <p className="nota">Lo ya pagado ({pesos(pagado)}) queda por reintegrar. Lo que se libere se puede reasignar a la lista de espera en Asignación.</p>
+              <p className="nota">Lo ya pagado ({pesos(pagado)}) queda por reintegrar.</p>
               <div className="fila fin"><button className="btn" onClick={() => enviar(a, 'baja', f)}>Confirmar la baja</button></div>
             </div>}
           </article>);

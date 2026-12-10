@@ -56,7 +56,7 @@ export default function Dictamen({ usuario }) {
                         <Campo key={c.numero} etiqueta={`${c.numero}. ${c.texto}`}><select value={resp[c.numero] ?? ''} onChange={(e) => setResp({ ...resp, [c.numero]: e.target.value === '' ? undefined : Number(e.target.value) })}>
                           <option value="">Elige</option>{c.opciones.map(([t, p], i) => <option key={i} value={i}>{t} · {p} puntos</option>)}</select></Campo>))}</div>
                       <p className="aviso ok">Puntaje: <b>{suma}</b> de 100.</p>
-                    </> : <p className="nota">Las reglas de este programa no publican tabla de puntos. Si el presupuesto no alcanza, cuenta el orden de recepción.</p>}
+                    </> : <p className="nota">Este programa no tiene tabla de puntos.</p>}
                   </> : <Campo etiqueta="Motivo por el que no es factible"><input value={f.motivo} onChange={(e) => setF({ ...f, motivo: e.target.value })} /></Campo>}
                 </> : <>
                   <div className="fila">
