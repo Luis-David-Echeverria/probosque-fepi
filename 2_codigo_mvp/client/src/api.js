@@ -24,4 +24,4 @@ export function fecha(s, conDia = false) {
 }
 export const pesos = (n) => n == null ? 'Sin monto' : n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
 export const ESTADOS = { pendiente: 'Pendiente', completa: 'Completa', turnada: 'Turnada', desechada: 'Desechada', factible: 'Factible', no_factible: 'No factible',
-  procedente: 'Procedente', no_procedente: 'No procedente', beneficiaria: 'Beneficiaria', espera: 'Lista de espera', publicada: 'Publicada' };
+  procedente: 'Procedente', no_procedente: 'No procedente', beneficiaria: 'Beneficiaria', espera: 'Lista de espera', publicada: 'Publicada', cerrado: 'Cerrado', baja: 'Baja' };

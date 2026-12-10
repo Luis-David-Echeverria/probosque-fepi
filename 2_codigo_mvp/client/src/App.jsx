@@ -15,12 +15,14 @@ import Dictamen from './pages/Dictamen.jsx';
 import Asignacion from './pages/Asignacion.jsx';
 import Resultados from './pages/Resultados.jsx';
 import Tablero from './pages/Tablero.jsx';
+import Apoyos from './pages/Apoyos.jsx';
+import Verificar from './pages/Verificar.jsx';
 
 // Título de la pestaña según la pantalla, para quien navega con lector de pantalla o con varias pestañas.
-const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/entrar', 'Entrar'], ['/resultados', 'Resultados'], ['/dictamen', 'Dictaminación'], ['/asignacion', 'Asignación de apoyos'], ['/tablero', 'Tablero'], ['/solicitudes/nueva', 'Nueva solicitud'],
+const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/entrar', 'Entrar'], ['/resultados', 'Resultados'], ['/dictamen', 'Dictaminación'], ['/asignacion', 'Asignación de apoyos'], ['/tablero', 'Tablero'], ['/apoyos', 'Apoyos aprobados'], ['/verificar', 'Verificar un acuse'], ['/solicitudes/nueva', 'Nueva solicitud'],
   ['/solicitudes', 'Solicitudes'], ['/configuracion', 'Configuración'], ['/administracion', 'Usuarios y bitácora'], ['/', 'Convocatoria']];
-const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', admin: 'Sistemas', area: 'Área responsable', juridica: 'Unidad Jurídica' };
-const INICIO = { ventanilla: '/solicitudes', ejecutora: '/tablero', admin: '/administracion', area: '/dictamen', juridica: '/dictamen' };
+const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', admin: 'Sistemas', area: 'Área responsable', juridica: 'Unidad Jurídica', finanzas: 'Administración y Finanzas' };
+const INICIO = { ventanilla: '/solicitudes', ejecutora: '/tablero', admin: '/administracion', area: '/dictamen', juridica: '/dictamen', finanzas: '/apoyos' };
 
 export default function App() {
   const [s, setS] = useState(sesion.leer());
@@ -43,12 +45,14 @@ export default function App() {
             {!u && <NavLink to="/solicitud-en-linea">Solicitud en línea</NavLink>}
             <NavLink to="/consulta">Consultar folio</NavLink>
             <NavLink to="/resultados">Resultados</NavLink>
+            {!u && <NavLink to="/verificar">Verificar acuse</NavLink>}
             <NavLink to="/calculadora">Calculadora</NavLink>
             {u && <span className="sep" aria-hidden="true" />}
             {u?.perfil === 'ejecutora' && <NavLink to="/tablero">Tablero</NavLink>}
             {u && ['ventanilla', 'ejecutora'].includes(u.perfil) && <NavLink to="/solicitudes" end>Solicitudes</NavLink>}
             {u && ['area', 'juridica', 'ejecutora'].includes(u.perfil) && <NavLink to="/dictamen">Dictaminación</NavLink>}
             {u?.perfil === 'ejecutora' && <NavLink to="/asignacion">Asignación</NavLink>}
+            {u && ['ventanilla', 'area', 'finanzas', 'ejecutora'].includes(u.perfil) && <NavLink to="/apoyos">Apoyos</NavLink>}
             {u && ['ejecutora', 'admin'].includes(u.perfil) && <NavLink to="/configuracion">Configuración</NavLink>}
             {u && ['ejecutora', 'admin'].includes(u.perfil) && <NavLink to="/administracion">{u.perfil === 'admin' ? 'Usuarios y bitácora' : 'Bitácora'}</NavLink>}
           </nav>
@@ -65,6 +69,9 @@ export default function App() {
           <Route path="/consulta" element={<Consulta />} />
           <Route path="/calculadora" element={<Calculadora />} />
           <Route path="/resultados" element={<Resultados />} />
+          <Route path="/verificar" element={<Verificar />} />
+          <Route path="/verificar/:codigo" element={<Verificar />} />
+          <Route path="/apoyos" element={<Privada perfiles={['ventanilla', 'area', 'finanzas', 'ejecutora']}><Apoyos usuario={u} /></Privada>} />
           <Route path="/dictamen" element={<Privada perfiles={['area', 'juridica', 'ejecutora']}><Dictamen usuario={u} /></Privada>} />
           <Route path="/asignacion" element={<Privada perfiles={['ejecutora']}><Asignacion /></Privada>} />
           <Route path="/tablero" element={<Privada perfiles={['ejecutora', 'admin']}><Tablero /></Privada>} />

@@ -10,6 +10,11 @@ export default function Asignacion() {
   useEffect(() => { cargar(); }, []);
   useEffect(() => { const t = setTimeout(() => cargar(), 300); return () => clearTimeout(t); }, [pres]);
   if (!ps) return error ? <Error texto={error} /> : <p className="nota">Cargando…</p>;
+  const reasignar = async (p) => {
+    setError('');
+    try { await api(`/asignacion/${p.clave}/reasignar`, { metodo: 'POST', cuerpo: { acuerdo: acuerdo[p.clave] } }); setAcuerdo({ ...acuerdo, [p.clave]: '' }); await cargar(); }
+    catch (x) { setError(x.message); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  };
   const publicar = async (p) => {
     setError('');
     try { await api(`/asignacion/${p.clave}`, { metodo: 'POST', cuerpo: { presupuesto: pres[p.clave] ?? p.presupuesto, acuerdo: acuerdo[p.clave] } }); await cargar(); }
@@ -45,6 +50,15 @@ export default function Asignacion() {
               </table>}
               {p.publicada ? <p className="aviso ok">Publicado el {fecha(p.fecha)} con el acuerdo {p.acuerdo}. <Link to="/resultados">Ver resultados públicos</Link>.</p>
                 : <div className="fila fin"><button className="btn" disabled={p.sinDictamen > 0 || !(pres[p.clave] > 0) || !(acuerdo[p.clave] || '').trim()} onClick={() => publicar(p)}>Aprobar y publicar resultados</button></div>}
+              {p.liberado && <div className="panel-apoyo">
+                <h3>Reasignación a la lista de espera</h3>
+                <p>Presupuesto disponible, contando lo no asignado y lo liberado por bajas, reintegros y pagos proporcionales: <b>{pesos(p.liberado.disponible)}</b>.{' '}
+                  {p.liberado.siguiente ? <>Sigue en la lista de espera el folio <b className="mono">{p.liberado.siguiente.folio}</b>, que necesita {pesos(p.liberado.siguiente.monto)}.</> : 'No hay solicitudes en lista de espera.'}</p>
+                {p.liberado.siguiente && (p.liberado.siguiente.monto <= p.liberado.disponible
+                  ? <div className="fila"><Campo etiqueta="Acuerdo del comité que autoriza"><input value={acuerdo[p.clave] || ''} onChange={(e) => setAcuerdo({ ...acuerdo, [p.clave]: e.target.value })} placeholder="CT-06/2026" /></Campo>
+                    <button className="btn" disabled={!(acuerdo[p.clave] || '').trim()} onClick={() => reasignar(p)}>Reasignar al siguiente</button></div>
+                  : <p className="nota">Todavía no alcanza para reasignar.</p>)}
+              </div>}
               {!p.publicada && p.sinDictamen > 0 && <p className="aviso">Faltan {p.sinDictamen} dictámenes. No se puede asignar hasta que todos los expedientes turnados estén dictaminados.</p>}
             </>}
           </div>);

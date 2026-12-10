@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, fecha } from '../api.js';
-import { Campo, Documentos, Error, Estado } from './comunes.jsx';
+import { Campo, Documentos, Error, Estado, Expediente } from './comunes.jsx';
 const MEDIOS = ['Teléfono', 'Correo electrónico', 'Visita domiciliaria', 'En ventanilla', 'Otro'];
 export default function Solicitud({ usuario }) {
   const { id } = useParams(); const [params] = useSearchParams();
@@ -12,6 +12,7 @@ export default function Solicitud({ usuario }) {
   const faltan = s.documentos.filter((d) => !d.entregado);
   const puedeEditar = s.estado === 'pendiente';
   const marcados = new Set(s.documentos.filter((d) => d.entregado).map((d) => d.numero));
+  const recepcion = s.acuses.find((a) => a.tipo === 'recepcion');
   const marcar = (numero, entregado) => hacer('/documentos', { metodo: 'PUT', cuerpo: { documentos: [{ id: s.documentos.find((d) => d.numero === numero).id, entregado }] } });
   return (
     <section>
@@ -39,12 +40,19 @@ export default function Solicitud({ usuario }) {
         {faltan.length > 0 && s.estado === 'pendiente' && <p className="aviso">Faltan {faltan.length} documento{faltan.length > 1 ? 's' : ''}. Se pueden entregar a más tardar el <b>{fecha(s.fecha_limite, true)}</b>. Si no se completan, la solicitud se tendrá por desechada.</p>}
         {s.estado === 'desechada' && <p className="error">El plazo venció el {fecha(s.fecha_limite)} sin completar los documentos. La solicitud quedó desechada.</p>}
         {s.estado === 'turnada' && <p className="aviso ok">Expediente turnado al área responsable el {fecha(s.turnada_en)}.</p>}
-        <div className="firmas"><div>Lugar y fecha de la visita técnica de campo</div><div>Nombre y firma de quien recibe</div><div>Sello de la Delegación</div></div>
-        <p className="nota">Puedes consultar el estado de la solicitud con el folio {s.folio} en la sección «Consultar folio».</p>
+        <div className="firmas"><div>Lugar y fecha de la visita técnica de campo</div><div>{recepcion ? `Recibió: ${recepcion.emisor}` : 'Nombre de quien recibe'}</div>
+          <div className="sello-digital">{recepcion ? <><b>Sello digital {recepcion.codigo}</b><br />Compruébalo en «Verificar acuse»</> : 'Sello de la Delegación'}</div></div>
+        <p className="nota">Puedes consultar el estado de la solicitud con el folio {s.folio} en la sección «Consultar folio». El sello digital sustituye al sello de goma: se comprueba con su código y deja de coincidir si el acuse se altera.</p>
       </article>
       <div className="fila fin no-imprimir">
         <button className="btn fantasma" onClick={() => window.print()}>Imprimir {faltan.length ? 'acuse' : 'comprobante'}</button>
         {usuario.perfil === 'ventanilla' && s.estado === 'completa' && <button className="btn" onClick={() => hacer('/turnar', { metodo: 'POST' })}>Turnar al área responsable</button>}
+      </div>
+      <div className="tarjeta no-imprimir">
+        <h2>Expediente</h2>
+        <p className="nota">Cada paso del trámite deja un acuse con su sello digital. Aquí está la línea completa de esta solicitud.</p>
+        {s.apoyos.map((a) => <p className="aviso ok" key={a.id}>{a.concepto}: {a.etapa.texto.toLowerCase()}{a.etapa.pago ? ` ${a.etapa.pago}` : ''}. <Link to="/apoyos">Ver en Apoyos</Link></p>)}
+        <Expediente acuses={s.acuses} conEmisor />
       </div>
       <div className="tarjeta no-imprimir">
         <h2>Avisos a la persona solicitante</h2>

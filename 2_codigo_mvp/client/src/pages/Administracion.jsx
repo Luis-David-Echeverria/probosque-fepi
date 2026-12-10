@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { Campo, Error } from './comunes.jsx';
-const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', admin: 'Sistemas' };
+const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', area: 'Área responsable del programa', juridica: 'Unidad Jurídica', finanzas: 'Administración y Finanzas', admin: 'Sistemas' };
 export default function Administracion({ usuario }) {
   const [usuarios, setUsuarios] = useState([]); const [bit, setBit] = useState([]); const [dels, setDels] = useState([]); const [error, setError] = useState('');
   const [f, setF] = useState({ usuario: '', nombre: '', clave: '', perfil: 'ventanilla', delegacion: '01' });

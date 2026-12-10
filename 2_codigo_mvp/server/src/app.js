@@ -119,7 +119,7 @@ export function crearApp(db) {
     res.json({ tipos: TIPOS_PERSONA, delegaciones: await q('select * from delegaciones order by clave'),
       municipios: await q('select * from municipios order by nombre'), programas: await q('select * from programas'),
       convocatoria: { id: c.id, ejercicio: c.ejercicio, inicio: c.inicio, cierre: c.cierre, estado: c.estado, plazo_dias: c.plazo_dias },
-      conceptos: c.conceptos.filter((k) => k.abierto), hoy: await hoy() });
+      conceptos: c.conceptos.filter((k) => k.abierto), fichas: FICHAS, hoy: await hoy() });
   }));
   app.get('/api/personas', conSesion(), ruta(async (req, res) => {   // HU-18
     const t = `%${String(req.query.q || '').trim()}%`;
