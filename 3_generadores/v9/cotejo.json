@@ -564,6 +564,18 @@
 "resultado": "Textual"
 },
 {
+"clave": "CC-133",
+"documento": "Reglas Capturando Carbono 2026",
+"archivo": "2b7c0b4f-ROCapturandoCarbono2026.pdf",
+"numeral": "9.4.2",
+"gaceta": 78,
+"pdf": 16,
+"afirmamos": "La Secretaría Técnica expide la convocatoria a sesión por acuerdo de la Presidencia, con tres días hábiles de anticipación para ordinarias y 24 horas para extraordinarias.",
+"texto": "La Secretaría Técnica del Comité expedirá la Convocatoria por acuerdo de la presidencia, con tres días hábiles de anticipación como mínimo para sesiones ordinarias y para sesiones extraordinarias, con 24 horas de anticipación",
+"nota": "",
+"resultado": "Textual"
+},
+{
 "clave": "CC-134",
 "documento": "Reglas Capturando Carbono 2026",
 "archivo": "2b7c0b4f-ROCapturandoCarbono2026.pdf",
@@ -572,6 +584,18 @@
 "pdf": 16,
 "afirmamos": "La convocatoria indica lugar o plataforma digital, fecha y hora de la sesión, y se acompaña del orden del día.",
 "texto": "el cual deberá contener el lugar en donde se llevará a cabo, o a través de alguna plataforma digital, así como la fecha y hora de celebración de la sesión, misma que irá acompañada del orden del día.",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "CC-135",
+"documento": "Reglas Capturando Carbono 2026",
+"archivo": "2b7c0b4f-ROCapturandoCarbono2026.pdf",
+"numeral": "9.4.2",
+"gaceta": 78,
+"pdf": 16,
+"afirmamos": "Las sesiones son válidas con la mitad más uno de los integrantes, siempre que estén presentes la Presidencia, la Secretaría Técnica y el representante de la Secretaría de la Contraloría o sus suplencias.",
+"texto": "se deberá contar con la asistencia de la mitad más uno de sus integrantes, siempre y cuando se encuentra presente la Presidencia, la Secretaría Técnica y la persona representante de la Secretaría de la Contraloría o sus suplencias",
 "nota": "",
 "resultado": "Textual"
 },
@@ -1296,6 +1320,18 @@
 "resultado": "Textual"
 },
 {
+"clave": "CONV-092",
+"documento": "Convocatoria 2026",
+"archivo": "e0994fb5-Convocatoria2026.pdf",
+"numeral": "Base QUINTA, PSAHEM y Capturando Carbono fr. II",
+"gaceta": 19,
+"pdf": 9,
+"afirmamos": "PSAHEM y Capturando Carbono: evaluación, validación y calificación en campo y dictaminación técnica y jurídica al cierre de la convocatoria, sin exceder el último día hábil de junio de 2026.",
+"texto": "Al cierre de la Convocatoria se realizarán las evaluaciones correspondientes el cual no deberá calificación en campo; exceder al último día hábil del mes de junio de 2026 para la validación de las solicitudes.",
+"nota": "Dato de una tabla. Al extraer el texto del PDF las columnas se mezclan, así que se comprobó viendo la página: el dato coincide con la tabla.",
+"resultado": "Por lectura"
+},
+{
 "clave": "CONV-093",
 "documento": "Convocatoria 2026",
 "archivo": "e0994fb5-Convocatoria2026.pdf",
@@ -1704,18 +1740,6 @@
 "resultado": "Textual"
 },
 {
-"clave": "FORM-011",
-"documento": "Formato FO-PB-501A",
-"archivo": "10d44491-FO-PB-501ASolicitudUnica2026-3.docx",
-"numeral": "Sección IV, documento 9",
-"gaceta": "",
-"pdf": 1,
-"afirmamos": "Para Restauración Forestal Integral se entrega el Proyecto Técnico físico o digital.",
-"texto": "Proyecto Técnico de Restauración Forestal Integral físico o digital",
-"nota": "",
-"resultado": "Textual"
-},
-{
 "clave": "FORM-012",
 "documento": "Formato FO-PB-501A",
 "archivo": "10d44491-FO-PB-501ASolicitudUnica2026-3.docx",
@@ -1784,6 +1808,54 @@
 "pdf": 1,
 "afirmamos": "Para Estudios Técnicos Forestales se entrega el polígono o polígonos georreferenciados en formato shapefile.",
 "texto": "Polígono o polígonos en donde se propone realizar el estudio, debidamente georreferenciados, en formato shapefiles.",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "FORM-021",
+"documento": "Formato de Guardabosques",
+"archivo": "Formato_Solicitud_Unica_PEG_2026.pdf",
+"numeral": "Encabezado",
+"gaceta": "",
+"pdf": 1,
+"afirmamos": "El Programa Estatal de Guardabosques tiene su propio formato de Solicitud Única (versión 1, revisión de noviembre de 2025).",
+"texto": "SOLICITUD ÚNICA (PROGRAMA ESTATAL DE GUARDABOSQUES)",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "FORM-022",
+"documento": "Formato de Guardabosques",
+"archivo": "Formato_Solicitud_Unica_PEG_2026.pdf",
+"numeral": "Programa a solicitar",
+"gaceta": "",
+"pdf": 2,
+"afirmamos": "El formato pide la superficie forestal que se va a vigilar, en hectáreas.",
+"texto": "Superficie Forestal a Vigilar",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "FORM-023",
+"documento": "Formato de Guardabosques",
+"archivo": "Formato_Solicitud_Unica_PEG_2026.pdf",
+"numeral": "Datos de la persona propuesta",
+"gaceta": "",
+"pdf": 1,
+"afirmamos": "El formato pide los datos de la persona que designaron las autoridades del núcleo agrario.",
+"texto": "Datos generales de la persona propuesta como Guardabosque designada por las autoridades de núcleos agrarios",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "FORM-024",
+"documento": "Formato de Guardabosques",
+"archivo": "Formato_Solicitud_Unica_PEG_2026.pdf",
+"numeral": "Documentación presentada, número 8",
+"gaceta": "",
+"pdf": 1,
+"afirmamos": "La lista de quince documentos del formato incluye el Contrato de Adhesión de la función de Guardabosque.",
+"texto": "Contrato de Adhesión para realizar la función de Guardabosque",
 "nota": "",
 "resultado": "Textual"
 },
@@ -4092,18 +4164,6 @@
 "resultado": "Textual"
 },
 {
-"clave": "PLAN-055",
-"documento": "Reglas Plantaciones 2026",
-"archivo": "593dbe8e-ROPlantacionesSustentables2026.pdf",
-"numeral": "8.1.1.2 fr. XX",
-"gaceta": 92,
-"pdf": 11,
-"afirmamos": "Al firmar el Contrato de Adhesión, la persona beneficiaria entrega copia de un documento bancario vigente a su nombre.",
-"texto": "al momento de la firma del Contrato de Adhesión, deberá presentar copia legible del documento emitido por la institución bancaria vigente a nombre de la persona beneficiaria",
-"nota": "",
-"resultado": "Textual"
-},
-{
 "clave": "PLAN-056",
 "documento": "Reglas Plantaciones 2026",
 "archivo": "593dbe8e-ROPlantacionesSustentables2026.pdf",
@@ -4364,6 +4424,18 @@
 "pdf": 17,
 "afirmamos": "La convocatoria a sesión indica el lugar o, en su caso, la plataforma digital, la fecha y la hora, y va acompañada del orden del día.",
 "texto": "la cual deberá contener el lugar en donde se llevará a cabo, o en su caso, a través de alguna plataforma digital, así como la fecha y hora de celebración de la sesión",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "PLAN-111",
+"documento": "Reglas Plantaciones 2026",
+"archivo": "593dbe8e-ROPlantacionesSustentables2026.pdf",
+"numeral": "9.4.2",
+"gaceta": 98,
+"pdf": 17,
+"afirmamos": "Para que una sesión sea válida se requiere la mitad más uno de los integrantes, con presencia de la Presidencia, la Secretaría Técnica y el representante de la Secretaría de la Contraloría o sus suplencias.",
+"texto": "se deberá contar con la asistencia de la mitad más uno de sus integrantes, siempre y cuando se encuentre presente la Presidencia, la Secretaría Técnica y la persona representante de la Secretaría de la Contraloría",
 "nota": "",
 "resultado": "Textual"
 },

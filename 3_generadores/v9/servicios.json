@@ -1,490 +1,892 @@
 [
 {
+"mod": "M1",
+"nombre": "Crear la convocatoria",
+"obtiene": "La convocatoria del ejercicio completa y lista para publicarse.",
+"funciones": [
+"Elegir los programas y conceptos que se abren",
+"Registrar montos y límites de superficie",
+"Registrar los documentos que pide cada programa",
+"Registrar fechas, plazo y días inhábiles",
+"Copiar los datos del ejercicio anterior"
+],
+"nec": [
+"NEC-01",
+"NEC-03"
+],
+"rol": "instancia ejecutora",
+"quiero": "dar de alta la convocatoria del ejercicio",
+"considerando": [
+"Los programas y conceptos que se abren, con sus montos y superficies.",
+"La fecha de inicio y la fecha de cierre de la recepción.",
+"La convocatoria y las reglas de operación del ejercicio.",
+"Los formatos y documentos que pide cada programa."
+],
+"fin": "que las personas conozcan los programas y puedan participar",
+"pri": "Alta",
+"pts": 5,
+"it": 1,
+"ent": 1,
+"pa": [
+"La convocatoria queda guardada con sus programas, conceptos, fechas y documentos.",
+"La convocatoria de un ejercicio nuevo parte de los conceptos y documentos del ejercicio anterior."
+],
+"pant": [
+"m01_crear_convocatoria"
+],
+"ev": [
+"CONV-001",
+"CONV-091",
+"CONV-034",
+"CONV-052",
+"PSAH-002",
+"PEGR-102"
+],
 "id": "M1-S1",
-"mod": "M1",
-"nombre": "Crear la convocatoria del ejercicio",
-"hace": "Dar de alta la convocatoria del ejercicio con los programas y conceptos que abre, las fechas de recepción y cierre, y las Delegaciones que reciben.",
-"nec": "NEC-01",
-"hu": "HU-01"
+"hu": "HU-01",
+"t": "Crear la convocatoria"
 },
 {
-"id": "M1-S2",
-"mod": "M1",
-"nombre": "Catálogo de documentos por programa y tipo de persona",
-"hace": "Registrar los documentos que pide cada programa y a qué tipo de persona o concepto aplica cada uno.",
-"nec": "NEC-03",
-"hu": "HU-02"
-},
-{
-"id": "M1-S3",
-"mod": "M1",
-"nombre": "Plazos y días inhábiles",
-"hace": "Configurar el plazo para completar documentos y los días inhábiles del ejercicio.",
-"nec": "NEC-03",
-"hu": "HU-03"
-},
-{
-"id": "M1-S4",
 "mod": "M1",
 "nombre": "Publicar la convocatoria",
-"hace": "Publicar la convocatoria cuando esté lista.",
-"nec": "NEC-02",
-"hu": "HU-19"
+"obtiene": "La convocatoria a la vista de cualquier persona, con la recepción abierta en sus fechas.",
+"funciones": [
+"Publicar o regresar a borrador",
+"Cerrar la recepción",
+"Mostrar las oficinas de cada Delegación y los municipios que atienden"
+],
+"nec": [
+"NEC-02"
+],
+"rol": "instancia ejecutora",
+"quiero": "publicar la convocatoria del ejercicio",
+"considerando": [
+"La convocatoria ya dada de alta, con sus programas y fechas.",
+"Las reglas de operación y los formatos que la acompañan.",
+"Las oficinas de las Delegaciones que reciben solicitudes."
+],
+"fin": "que las personas interesadas sepan qué se abre, cuándo y a dónde acudir",
+"pri": "Alta",
+"pts": 2,
+"it": 1,
+"ent": 1,
+"pa": [
+"Al publicarla, la convocatoria aparece en la parte pública con sus programas, fechas, documentos y oficinas."
+],
+"pant": [
+"m02_publicar_convocatoria"
+],
+"ev": [
+"CONV-001",
+"CONV-075",
+"PSAH-174",
+"CC-162"
+],
+"id": "M1-S2",
+"hu": "HU-02",
+"t": "Publicar la convocatoria"
 },
 {
-"id": "M1-S5",
 "mod": "M1",
-"nombre": "Consultar la convocatoria y sus documentos",
-"hace": "Mostrar los documentos que se piden según el programa y el tipo de persona.",
-"nec": "NEC-02",
-"hu": "HU-20"
+"nombre": "Consultar la convocatoria",
+"obtiene": "La información para decidir si participa, en qué programa y en qué oficina.",
+"funciones": [
+"Mostrar los conceptos, montos y superficies de cada programa",
+"Armar la lista de documentos según el programa y el tipo de persona",
+"Ubicar la Delegación en el mapa con el municipio del predio"
+],
+"nec": [
+"NEC-02"
+],
+"rol": "persona interesada",
+"quiero": "consultar la convocatoria vigente",
+"considerando": [
+"Los programas y conceptos abiertos, con sus montos y superficies.",
+"Las fechas de recepción.",
+"Los documentos que me pedirían según el programa y mi tipo de persona.",
+"La oficina de la Delegación que atiende el municipio de mi predio."
+],
+"fin": "que pueda decidir en qué programa participar y llegar con mis documentos completos",
+"pri": "Media",
+"pts": 3,
+"it": 1,
+"ent": 1,
+"pa": [
+"Al elegir el programa y el tipo de persona se muestra la lista de documentos que le corresponde.",
+"Al elegir el municipio se muestra la Delegación con su domicilio y su teléfono."
+],
+"pant": [
+"m03_convocatoria"
+],
+"ev": [
+"CONV-029",
+"CONV-075",
+"PSAH-097"
+],
+"id": "M1-S3",
+"hu": "HU-03",
+"t": "Consultar la convocatoria"
 },
 {
-"id": "M1-S6",
-"mod": "M1",
-"nombre": "Conceptos, modalidades y montos",
-"hace": "Registrar los conceptos, modalidades, montos y superficies de cada programa en el ejercicio.",
-"nec": "NEC-03",
-"hu": "HU-25"
-},
-{
-"id": "M1-S7",
-"mod": "M1",
-"nombre": "Copiar parámetros al ejercicio siguiente",
-"hace": "Copiar los parámetros de un ejercicio al siguiente.",
-"nec": "NEC-03",
-"hu": "HU-26"
-},
-{
-"id": "M1-S8",
-"mod": "M1",
-"nombre": "Tabla de puntos por programa",
-"hace": "Registrar la tabla de puntos y los criterios de desempate de cada programa.",
-"nec": "NEC-03",
-"hu": "HU-28"
-},
-{
-"id": "M1-S9",
-"mod": "M1",
-"nombre": "Estimar el apoyo con la calculadora",
-"hace": "Calcular con los datos del predio si entra en el concepto y estimar el apoyo y sus pagos.",
-"nec": "NEC-02",
-"hu": "HU-61"
-},
-{
+"mod": "M2",
+"nombre": "Capturar la solicitud",
+"obtiene": "La Solicitud Única llena, con una clave para entregarla en la Delegación.",
+"funciones": [
+"Llenar la solicitud con los datos de un folio anterior, en los refrendos",
+"Pedir solo los datos del programa elegido",
+"Estimar el apoyo y sus pagos",
+"Indicar la Delegación que corresponde",
+"Llenar el formato oficial para imprimirlo y firmarlo"
+],
+"nec": [
+"NEC-04",
+"NEC-05",
+"NEC-06",
+"NEC-07",
+"NEC-08"
+],
+"rol": "persona solicitante",
+"quiero": "capturar mi Solicitud Única",
+"considerando": [
+"Los datos de la persona solicitante o del núcleo agrario.",
+"Los datos del predio.",
+"Los programas y conceptos que solicito, con su superficie.",
+"El folio anterior, si ya participé en otro ejercicio.",
+"Los documentos que ya tengo listos."
+],
+"fin": "que pueda participar en el programa y acudir una sola vez a la Delegación",
+"pri": "Alta",
+"pts": 8,
+"it": 1,
+"ent": 1,
+"pa": [
+"La solicitud queda guardada con una clave y se puede imprimir en el formato oficial ya lleno.",
+"Con el folio de un ejercicio anterior, la solicitud se llena con los datos que ya están registrados."
+],
+"pant": [
+"m04_solicitud_en_linea",
+"m05_preregistro",
+"m06_formato_oficial"
+],
+"ev": [
+"CONV-076",
+"CONV-079",
+"FORM-002",
+"FORM-009",
+"FORM-001",
+"FORM-012"
+],
 "id": "M2-S1",
-"mod": "M2",
-"nombre": "Recibir solo predios de la Delegación",
-"hace": "Impedir que una Delegación registre una solicitud cuyo predio está en un municipio que atiende otra, e indicar cuál le corresponde.",
-"nec": "NEC-10",
-"hu": "HU-04"
+"hu": "HU-04",
+"t": "Capturar la solicitud"
 },
 {
+"mod": "M2",
+"nombre": "Revisar la solicitud",
+"obtiene": "El expediente completo, con folio y en manos del área que lo dictamina.",
+"funciones": [
+"Traer con su clave la solicitud capturada en línea, o capturarla en ventanilla",
+"Cotejar los documentos entregados",
+"Asignar el folio y entregar el comprobante",
+"Calcular la fecha límite de los documentos faltantes",
+"Registrar los avisos a la persona",
+"Modificar la solicitud antes de turnarla",
+"Turnar el expediente al área responsable"
+],
+"nec": [
+"NEC-09",
+"NEC-10",
+"NEC-11",
+"NEC-12"
+],
+"rol": "oficina receptora de la Delegación",
+"quiero": "revisar la solicitud que entrega la persona",
+"considerando": [
+"La solicitud capturada, con los datos de la persona, el predio y los conceptos.",
+"Los documentos originales que pide el programa.",
+"Los documentos que faltan por entregar.",
+"El área responsable que va a dictaminar."
+],
+"fin": "que el expediente quede completo y pase a dictamen",
+"pri": "Alta",
+"pts": 5,
+"it": 1,
+"ent": 1,
+"pa": [
+"La solicitud recibida tiene folio, lista de documentos entregados y comprobante de recepción.",
+"Los datos de la solicitud se pueden corregir y el folio se conserva.",
+"El expediente completo aparece en los pendientes del área responsable."
+],
+"pant": [
+"m08_recibir_solicitud",
+"m09_revisar_solicitud",
+"m10_bandeja"
+],
+"ev": [
+"CONV-077",
+"CONV-083",
+"CONV-084",
+"CONV-085",
+"PSAH-144",
+"LST-021",
+"FORM-013"
+],
 "id": "M2-S2",
-"mod": "M2",
-"nombre": "Capturar la solicitud única",
-"hace": "Capturar la solicitud en el orden del formato: persona solicitante, predio, programas y conceptos con su superficie.",
-"nec": "NEC-04",
-"hu": "HU-05"
+"hu": "HU-05",
+"t": "Revisar la solicitud"
 },
 {
+"mod": "M2",
+"nombre": "Consultar la solicitud",
+"obtiene": "En qué etapa va la solicitud y qué sigue.",
+"funciones": [
+"Consultar con el folio o con la clave",
+"Mostrar los documentos pendientes y su fecha límite",
+"Mostrar el resultado y el avance de los pagos",
+"Comprobar un acuse con su código"
+],
+"nec": [
+"NEC-12"
+],
+"rol": "persona solicitante",
+"quiero": "consultar mi solicitud con su folio",
+"considerando": [
+"El folio o la clave de mi solicitud.",
+"Los documentos que tengo pendientes.",
+"La etapa en la que va y su resultado."
+],
+"fin": "que pueda saber cómo va mi trámite sin ir a la Delegación",
+"pri": "Alta",
+"pts": 2,
+"it": 1,
+"ent": 1,
+"pa": [
+"Con el folio se muestran la etapa de la solicitud, los documentos pendientes y, si ya hay, el resultado."
+],
+"pant": [
+"m12_consulta",
+"m27_verificar_acuse"
+],
+"ev": [
+"FORM-013",
+"PSAH-097"
+],
 "id": "M2-S3",
-"mod": "M2",
-"nombre": "Lista de documentos que aplica",
-"hace": "Ver solo los documentos que le corresponden a la solicitud según su programa y tipo de persona.",
-"nec": "NEC-04",
-"hu": "HU-06"
+"hu": "HU-06",
+"t": "Consultar la solicitud"
 },
 {
-"id": "M2-S4",
-"mod": "M2",
-"nombre": "Marcar documentos y calcular la fecha límite",
-"hace": "Marcar los documentos entregados y que el sistema calcule hasta qué día se pueden entregar los faltantes.",
-"nec": "NEC-10",
-"hu": "HU-07"
-},
-{
-"id": "M2-S5",
-"mod": "M2",
-"nombre": "Asignar el folio",
-"hace": "Asignar a cada solicitud un folio con el año, la Delegación y un consecutivo.",
-"nec": "NEC-11",
-"hu": "HU-08"
-},
-{
-"id": "M2-S6",
-"mod": "M2",
-"nombre": "Emitir el acuse o el comprobante",
-"hace": "Imprimir el acuse con los documentos faltantes y su fecha límite, o el comprobante de recepción si la solicitud está completa.",
-"nec": "NEC-10",
-"hu": "HU-09"
-},
-{
-"id": "M2-S7",
-"mod": "M2",
-"nombre": "Bandeja de pendientes",
-"hace": "Mostrar a cada Delegación sus solicitudes pendientes, ordenadas por fecha límite.",
-"nec": "NEC-10",
-"hu": "HU-12"
-},
-{
-"id": "M2-S8",
-"mod": "M2",
-"nombre": "Desechar al vencer el plazo",
-"hace": "Pasar a desechada la solicitud que no se completó en el plazo.",
-"nec": "NEC-10",
-"hu": "HU-13"
-},
-{
-"id": "M2-S9",
-"mod": "M2",
-"nombre": "Avisar faltantes con constancia",
-"hace": "Registrar cada aviso que le doy a la persona sobre documentos faltantes o complementarios, con fecha y medio.",
-"nec": "NEC-12",
-"hu": "HU-14"
-},
-{
-"id": "M2-S10",
-"mod": "M2",
-"nombre": "Consulta pública por folio",
-"hace": "Mostrar con el folio el estado de la solicitud, sin datos personales.",
-"nec": "NEC-12",
-"hu": "HU-15"
-},
-{
-"id": "M2-S11",
-"mod": "M2",
-"nombre": "Digitalizar y validar el expediente",
-"hace": "Adjuntar los documentos escaneados de cada solicitud y marcar el expediente como validado.",
-"nec": "NEC-11",
-"hu": "HU-16"
-},
-{
-"id": "M2-S12",
-"mod": "M2",
-"nombre": "Turnar expedientes al área central",
-"hace": "Turnar los expedientes completos al área responsable del programa.",
-"nec": "NEC-10",
-"hu": "HU-17"
-},
-{
-"id": "M2-S13",
-"mod": "M2",
-"nombre": "Ligar persona y predio ya registrados",
-"hace": "Encontrar por CURP o nombre a una persona o un predio que ya está en el sistema.",
-"nec": "NEC-11",
-"hu": "HU-18"
-},
-{
-"id": "M2-S14",
-"mod": "M2",
-"nombre": "Refrendo con el folio anterior",
-"hace": "Registrar un refrendo citando el folio anterior y reutilizando la documentación legal que ya está en archivo.",
-"nec": "NEC-05",
-"hu": "HU-21"
-},
-{
-"id": "M2-S15",
-"mod": "M2",
-"nombre": "Solicitud del núcleo agrario en Guardabosques",
-"hace": "Registrar la solicitud del núcleo agrario con la persona que designó su asamblea.",
-"nec": "NEC-06",
-"hu": "HU-22"
-},
-{
-"id": "M2-S16",
-"mod": "M2",
-"nombre": "Ratificación anual del guardabosque",
-"hace": "Registrar el escrito de ratificación del guardabosque para el año siguiente.",
-"nec": "NEC-07",
-"hu": "HU-23"
-},
-{
-"id": "M2-S17",
-"mod": "M2",
-"nombre": "Adjuntar el proyecto técnico",
-"hace": "Agregar el proyecto técnico y su shapefile al expediente abierto de la solicitud.",
-"nec": "NEC-08",
-"hu": "HU-24"
-},
-{
-"id": "M2-S18",
-"mod": "M2",
-"nombre": "Solicitud de Manejo Forestal Sustentable",
-"hace": "Capturar las solicitudes de Manejo Forestal Sustentable con su formato FO-PB-501B.",
-"nec": "NEC-04",
-"hu": "HU-27"
-},
-{
-"id": "M2-S19",
-"mod": "M2",
-"nombre": "Sustituir el proyecto técnico",
-"hace": "Sustituir el proyecto técnico de una solicitud aprobada cuando se asigna otra superficie.",
-"nec": "NEC-09",
-"hu": "HU-38"
-},
-{
-"id": "M2-S20",
-"mod": "M2",
-"nombre": "Llenar la solicitud en línea antes de ir a la Delegación",
-"hace": "Recibir en línea la Solicitud Única e indicar al momento la Delegación que corresponde, si la superficie entra en el concepto y qué documentos faltan.",
-"nec": "NEC-04",
-"hu": "HU-58"
-},
-{
-"id": "M2-S21",
-"mod": "M2",
-"nombre": "Recibir una solicitud pre-registrada",
-"hace": "Traer con la clave de pre-registro lo que la persona ya capturó en línea.",
-"nec": "NEC-10",
-"hu": "HU-59"
-},
-{
+"mod": "M3",
+"nombre": "Registrar la visita en campo",
+"obtiene": "Las medidas reales del predio, ligadas a su expediente.",
+"funciones": [
+"Registrar fecha y personal técnico",
+"Calcular la superficie con los vértices del polígono",
+"Registrar cobertura o número de árboles",
+"Dibujar el croquis del polígono"
+],
+"nec": [
+"NEC-13"
+],
+"rol": "personal técnico de la Delegación",
+"quiero": "registrar la visita en campo al predio",
+"considerando": [
+"La fecha de la visita y quién la hizo.",
+"Las coordenadas del polígono y su superficie.",
+"La cobertura arbolada o el número de árboles.",
+"Las observaciones del terreno."
+],
+"fin": "que el dictamen técnico use lo que se midió en el predio",
+"pri": "Alta",
+"pts": 5,
+"it": 2,
+"ent": 2,
+"pa": [
+"La visita queda en el expediente con su fecha, su polígono y su superficie."
+],
+"pant": [
+"m11_visita"
+],
+"ev": [
+"PSAH-143",
+"PSAH-100",
+"CC-146",
+"CC-088",
+"PLAN-076"
+],
 "id": "M3-S1",
-"mod": "M3",
-"nombre": "Levantamiento del polígono en campo",
-"hace": "Registrar el polígono y los datos técnicos que levanto en la visita.",
-"nec": "NEC-13",
-"hu": "HU-29"
+"hu": "HU-07",
+"t": "Registrar la visita en campo"
 },
 {
+"mod": "M3",
+"nombre": "Emitir el dictamen técnico",
+"obtiene": "Si el predio es factible, en qué superficie, con qué monto y con cuántos puntos.",
+"funciones": [
+"Calculadora de masa forestal y de apoyo",
+"Tabla de puntos del programa",
+"Comparar lo solicitado con lo medido en campo"
+],
+"nec": [
+"NEC-14"
+],
+"rol": "área responsable del programa",
+"quiero": "emitir el dictamen técnico de la solicitud",
+"considerando": [
+"Los datos que se midieron en la visita en campo.",
+"El resultado de la calculadora de masa forestal.",
+"Los criterios y puntos del programa.",
+"La superficie factible y el monto que le corresponde."
+],
+"fin": "que se sepa si el predio puede recibir el apoyo",
+"pri": "Alta",
+"pts": 5,
+"it": 2,
+"ent": 2,
+"pa": [
+"Un predio de 10 hectáreas con 7,000 árboles en Capturando Carbono da 70% de densidad y un apoyo de $20,000.",
+"El dictamen queda en el expediente con su resultado, su superficie factible y su puntaje."
+],
+"pant": [
+"m13_dictamen_tecnico"
+],
+"ev": [
+"PSAH-009",
+"PSAH-028",
+"CC-008",
+"PLAN-004",
+"PSAH-032"
+],
 "id": "M3-S2",
-"mod": "M3",
-"nombre": "Dictamen técnico con puntaje",
-"hace": "Emitir el dictamen técnico de una solicitud con su calificación.",
-"nec": "NEC-14",
-"hu": "HU-30"
+"hu": "HU-08",
+"t": "Emitir el dictamen técnico"
 },
 {
+"mod": "M3",
+"nombre": "Emitir el dictamen jurídico",
+"obtiene": "Si la documentación legal acredita a la persona y al predio.",
+"funciones": [
+"Revisar cada punto legal del expediente",
+"Avisar si la persona aparece en el listado de incumplidos"
+],
+"nec": [
+"NEC-15"
+],
+"rol": "Unidad Jurídica",
+"quiero": "emitir el dictamen jurídico de la solicitud",
+"considerando": [
+"La propiedad o posesión del predio.",
+"La representación de la persona o del núcleo agrario.",
+"La situación legal del predio.",
+"El listado de personas beneficiarias incumplidas."
+],
+"fin": "que se sepa si la solicitud procede legalmente",
+"pri": "Alta",
+"pts": 3,
+"it": 2,
+"ent": 2,
+"pa": [
+"El dictamen queda en el expediente con el resultado de cada punto revisado."
+],
+"pant": [
+"m14_dictamen_juridico"
+],
+"ev": [
+"PSAH-169",
+"PSAH-170",
+"CC-142",
+"PLAN-118",
+"PEGR-088"
+],
 "id": "M3-S3",
-"mod": "M3",
-"nombre": "Dictamen jurídico",
-"hace": "Emitir el dictamen jurídico de una solicitud por separado del técnico.",
-"nec": "NEC-15",
-"hu": "HU-31"
+"hu": "HU-09",
+"t": "Emitir el dictamen jurídico"
 },
 {
+"mod": "M3",
+"nombre": "Emitir el listado preliminar",
+"obtiene": "La lista de solicitudes factibles y no factibles que revisa el comité.",
+"funciones": [
+"Reunir los dos dictámenes de cada solicitud",
+"Ordenar las factibles por puntos o por recepción",
+"Mostrar el motivo de las no factibles"
+],
+"nec": [
+"NEC-16"
+],
+"rol": "instancia ejecutora",
+"quiero": "emitir el listado preliminar de un programa",
+"considerando": [
+"El dictamen técnico de cada solicitud.",
+"El dictamen jurídico de cada solicitud.",
+"El motivo de las que no son factibles."
+],
+"fin": "que el comité sesione con la información completa",
+"pri": "Alta",
+"pts": 3,
+"it": 2,
+"ent": 2,
+"pa": [
+"El listado separa las solicitudes factibles y las no factibles, con su puntaje o su motivo."
+],
+"pant": [
+"m15_listado_preliminar"
+],
+"ev": [
+"PSAH-146",
+"PSAH-149",
+"CC-149",
+"PEGR-109"
+],
 "id": "M3-S4",
-"mod": "M3",
-"nombre": "Listado preliminar con motivos",
-"hace": "Generar el listado preliminar de solicitudes factibles y no factibles con el motivo de cada rechazo.",
-"nec": "NEC-16",
-"hu": "HU-32"
+"hu": "HU-10",
+"t": "Emitir el listado preliminar"
 },
 {
+"mod": "M4",
+"nombre": "Sesionar con el comité",
+"obtiene": "La sesión celebrada, con sus acuerdos y su acta.",
+"funciones": [
+"Convocar a sesión ordinaria o extraordinaria",
+"Registrar asistencia y quórum",
+"Registrar votos y acuerdo",
+"Generar el acta"
+],
+"nec": [
+"NEC-17"
+],
+"rol": "secretaría técnica del comité",
+"quiero": "llevar la sesión del comité del programa",
+"considerando": [
+"La convocatoria a la sesión, con fecha, lugar y orden del día.",
+"Las personas integrantes que asisten.",
+"El listado preliminar del programa.",
+"Los votos y el acuerdo."
+],
+"fin": "que las decisiones del comité queden asentadas y ligadas a sus solicitudes",
+"pri": "Alta",
+"pts": 5,
+"it": 2,
+"ent": 2,
+"pa": [
+"La sesión queda registrada con asistentes, votos, acuerdo y acta para imprimir."
+],
+"pant": [
+"m16_sesion_comite"
+],
+"ev": [
+"PLAN-109",
+"PLAN-110",
+"PEGR-096",
+"PEGR-097",
+"PSAH-135",
+"CC-134"
+],
 "id": "M4-S1",
-"mod": "M4",
-"nombre": "Sesiones y acuerdos del comité",
-"hace": "Registrar cada sesión con su quórum, votos, acuerdos y acta.",
-"nec": "NEC-17",
-"hu": "HU-33"
+"hu": "HU-11",
+"t": "Sesionar con el comité"
 },
 {
+"mod": "M4",
+"nombre": "Generar las listas según el presupuesto",
+"obtiene": "Las listas de personas beneficiarias, en espera y rechazadas.",
+"funciones": [
+"Repartir el presupuesto en orden de puntos o de recepción",
+"Armar la lista de espera",
+"Reasignar lo que se libera"
+],
+"nec": [
+"NEC-18"
+],
+"rol": "comité del programa",
+"quiero": "generar las listas de resultados del programa",
+"considerando": [
+"El presupuesto disponible.",
+"Las solicitudes factibles, en su orden.",
+"El monto que corresponde a cada una.",
+"Las solicitudes no factibles, con su motivo."
+],
+"fin": "que los apoyos se asignen hasta donde alcanza el presupuesto",
+"pri": "Alta",
+"pts": 8,
+"it": 2,
+"ent": 2,
+"pa": [
+"Con un presupuesto dado, el sistema arma las tres listas y la suma de lo asignado cabe en el presupuesto.",
+"El presupuesto que se libera se asigna a la siguiente solicitud de la lista de espera."
+],
+"pant": [
+"m17_listas"
+],
+"ev": [
+"PSAH-031",
+"PSAH-036",
+"CC-039",
+"CC-081",
+"PLAN-063",
+"CONV-126"
+],
 "id": "M4-S2",
-"mod": "M4",
-"nombre": "Asignación según presupuesto",
-"hace": "Asignar apoyos a las solicitudes factibles hasta donde alcance el presupuesto.",
-"nec": "NEC-18",
-"hu": "HU-34"
+"hu": "HU-12",
+"t": "Generar las listas según el presupuesto"
 },
 {
+"mod": "M4",
+"nombre": "Publicar los resultados y el padrón",
+"obtiene": "Los resultados a la vista de todos y el padrón del ejercicio al día.",
+"funciones": [
+"Publicar las listas por folio, sin nombres",
+"Calcular totales por programa",
+"Consultar el padrón de personas beneficiarias"
+],
+"nec": [
+"NEC-19",
+"NEC-20"
+],
+"rol": "instancia ejecutora",
+"quiero": "publicar los resultados del programa",
+"considerando": [
+"La lista de personas beneficiarias.",
+"La lista de espera.",
+"Las solicitudes no factibles.",
+"El padrón de personas beneficiarias del ejercicio."
+],
+"fin": "que cada persona conozca su resultado",
+"pri": "Alta",
+"pts": 3,
+"it": 2,
+"ent": 2,
+"pa": [
+"Las listas publicadas muestran folio, concepto, superficie y monto, con sus totales.",
+"El padrón muestra a las personas beneficiarias del ejercicio con la situación de su apoyo."
+],
+"pant": [
+"m18_resultados",
+"m19_padron"
+],
+"ev": [
+"CONV-124",
+"CC-151",
+"PLAN-113",
+"PEGR-111",
+"PSAH-096",
+"PEGR-045"
+],
 "id": "M4-S3",
-"mod": "M4",
-"nombre": "Lista de espera y reasignaciones",
-"hace": "Administrar la lista de espera y reasignar lo que se libera.",
-"nec": "NEC-18",
-"hu": "HU-35"
+"hu": "HU-13",
+"t": "Publicar los resultados y el padrón"
 },
 {
-"id": "M4-S4",
-"mod": "M4",
-"nombre": "Publicar resultados con totales",
-"hace": "Publicar las listas de resultados con totales calculados.",
-"nec": "NEC-19",
-"hu": "HU-36"
-},
-{
-"id": "M4-S5",
-"mod": "M4",
-"nombre": "Padrón de beneficiarios",
-"hace": "Consultar el padrón actualizado de cada programa.",
-"nec": "NEC-20",
-"hu": "HU-37"
-},
-{
+"mod": "M5",
+"nombre": "Formalizar el contrato",
+"obtiene": "El Contrato de Adhesión firmado y registrado.",
+"funciones": [
+"Generar el número de contrato",
+"Registrar la notificación y su fecha",
+"Calcular la fecha límite de firma",
+"Registrar la firma y calcular las ministraciones"
+],
+"nec": [
+"NEC-21",
+"NEC-22"
+],
+"rol": "oficina receptora de la Delegación",
+"quiero": "formalizar el contrato de la persona beneficiaria",
+"considerando": [
+"El apoyo aprobado, con su concepto, superficie y monto.",
+"El contrato que prepara el área responsable.",
+"El aviso a la persona para que acuda a firmar.",
+"Los documentos que entrega al firmar."
+],
+"fin": "que el apoyo quede comprometido y se pueda pagar",
+"pri": "Alta",
+"pts": 5,
+"it": 3,
+"ent": 3,
+"pa": [
+"El contrato queda con su número, la fecha de aviso y la fecha de firma.",
+"Al firmar, el apoyo muestra sus ministraciones con el monto de cada una."
+],
+"pant": [
+"m21_contrato"
+],
+"ev": [
+"CONV-097",
+"CC-105",
+"PSAH-152",
+"CC-152",
+"CC-066",
+"PEGR-112"
+],
 "id": "M5-S1",
-"mod": "M5",
-"nombre": "Notificar aprobación y citar a firma",
-"hace": "Registrar el aviso de aprobación y la cita a firma.",
-"nec": "NEC-21",
-"hu": "HU-39"
+"hu": "HU-14",
+"t": "Formalizar el contrato"
 },
 {
+"mod": "M5",
+"nombre": "Solicitar la ministración",
+"obtiene": "La solicitud de pago en la Dirección de Administración y Finanzas, con su soporte.",
+"funciones": [
+"Revisar que esté el soporte de la ministración",
+"Pasar la solicitud a Administración y Finanzas"
+],
+"nec": [
+"NEC-23"
+],
+"rol": "área responsable del programa",
+"quiero": "solicitar la ministración de un apoyo",
+"considerando": [
+"El contrato firmado.",
+"El número de ministración y su monto.",
+"El informe y la verificación, cuando es el segundo pago."
+],
+"fin": "que Administración y Finanzas haga el pago",
+"pri": "Alta",
+"pts": 2,
+"it": 3,
+"ent": 3,
+"pa": [
+"La ministración solicitada aparece en los pendientes de Administración y Finanzas con su monto."
+],
+"pant": [
+"m21_contrato"
+],
+"ev": [
+"CC-154",
+"PLAN-121",
+"PEGR-113",
+"CC-156"
+],
 "id": "M5-S2",
-"mod": "M5",
-"nombre": "Generar el contrato con sus adjuntos",
-"hace": "Generar el contrato de adhesión desde el modelo validado, con el programa de actividades y los datos bancarios.",
-"nec": "NEC-22",
-"hu": "HU-40"
+"hu": "HU-15",
+"t": "Solicitar la ministración"
 },
 {
+"mod": "M5",
+"nombre": "Dispersar el pago",
+"obtiene": "El pago hecho y confirmado por la persona beneficiaria.",
+"funciones": [
+"Registrar fecha y medio de pago",
+"Mostrar el pago en la consulta por folio",
+"Confirmar que la persona lo recibió"
+],
+"nec": [
+"NEC-24",
+"NEC-25"
+],
+"rol": "Dirección de Administración y Finanzas",
+"quiero": "dispersar las ministraciones solicitadas",
+"considerando": [
+"La ministración que pidió el área responsable.",
+"El monto por pagar.",
+"La fecha y el medio de pago.",
+"La confirmación de la persona beneficiaria."
+],
+"fin": "que la persona beneficiaria reciba su apoyo",
+"pri": "Alta",
+"pts": 3,
+"it": 3,
+"ent": 3,
+"pa": [
+"El pago queda con su fecha, monto y medio, y la persona lo ve en la consulta por folio.",
+"La Delegación registra la confirmación de que la persona recibió el pago."
+],
+"pant": [
+"m22_dispersion"
+],
+"ev": [
+"CONV-099",
+"CC-155",
+"PLAN-122",
+"PEGR-114",
+"PEGR-115",
+"PSAH-110"
+],
 "id": "M5-S3",
-"mod": "M5",
-"nombre": "Controlar la firma en plazo",
-"hace": "Ver qué contratos no se han firmado y cuánto les queda.",
-"nec": "NEC-22",
-"hu": "HU-41"
+"hu": "HU-16",
+"t": "Dispersar el pago"
 },
 {
-"id": "M5-S4",
-"mod": "M5",
-"nombre": "Solicitar una ministración",
-"hace": "Generar la solicitud de cada ministración con el soporte que la libera.",
-"nec": "NEC-23",
-"hu": "HU-42"
-},
-{
-"id": "M5-S5",
-"mod": "M5",
-"nombre": "Dispersión y notificación del pago",
-"hace": "Registrar la dispersión de cada ministración y notificarla.",
-"nec": "NEC-24",
-"hu": "HU-43"
-},
-{
-"id": "M5-S6",
-"mod": "M5",
-"nombre": "Confirmar que se recibió el pago",
-"hace": "Registrar el acuse de la persona de que recibió el pago.",
-"nec": "NEC-25",
-"hu": "HU-44"
-},
-{
+"mod": "M6",
+"nombre": "Comprobar y verificar las actividades",
+"obtiene": "La constancia de que las actividades se hicieron y en qué porcentaje.",
+"funciones": [
+"Recibir el informe final",
+"Registrar la visita de verificación y su minuta",
+"Calcular el pago que sigue según lo verificado",
+"Cerrar el apoyo"
+],
+"nec": [
+"NEC-26",
+"NEC-27",
+"NEC-29",
+"NEC-30",
+"NEC-31",
+"NEC-32",
+"NEC-33"
+],
+"rol": "oficina receptora de la Delegación",
+"quiero": "comprobar y verificar las actividades del apoyo",
+"considerando": [
+"El informe final de la persona beneficiaria.",
+"La superficie en la que se hicieron las actividades.",
+"La minuta firmada de la visita de verificación.",
+"El pago que sigue."
+],
+"fin": "que se libere el siguiente pago o se cierre el apoyo",
+"pri": "Alta",
+"pts": 8,
+"it": 3,
+"ent": 3,
+"pa": [
+"La verificación queda con su fecha, el porcentaje de superficie y la minuta.",
+"Con 100% de la superficie verificada, el apoyo muestra completo el segundo pago."
+],
+"pant": [
+"m23_comprobar_verificar"
+],
+"ev": [
+"CONV-101",
+"PSAH-111",
+"CC-036",
+"PSAH-092",
+"CC-037",
+"PLAN-123",
+"PEGR-011",
+"PEGR-113"
+],
 "id": "M6-S1",
-"mod": "M6",
-"nombre": "Comprobación de actividades",
-"hace": "Recibir la comprobación de actividades de la persona beneficiaria y su aviso de término.",
-"nec": "NEC-26",
-"hu": "HU-45"
+"hu": "HU-17",
+"t": "Comprobar y verificar las actividades"
 },
 {
+"mod": "M6",
+"nombre": "Entregar la planta (Plantaciones Sustentables)",
+"obtiene": "La planta en manos de la persona beneficiaria, con su vale de salida.",
+"funciones": [
+"Emitir el vale de salida con su número",
+"Calcular la fecha límite de recolección",
+"Registrar la entrega"
+],
+"nec": [
+"NEC-28"
+],
+"rol": "área responsable del programa",
+"quiero": "entregar la planta a la persona beneficiaria",
+"considerando": [
+"La especie y el número de piezas.",
+"El vivero del que sale.",
+"El vale de salida y la fecha para recogerla."
+],
+"fin": "que la persona establezca su plantación",
+"pri": "Media",
+"pts": 3,
+"it": 3,
+"ent": 3,
+"pa": [
+"El vale se imprime con especie, piezas, vivero y fecha, y la entrega queda registrada en el apoyo."
+],
+"pant": [
+"m20_vale_planta"
+],
+"ev": [
+"PLAN-007",
+"PLAN-077",
+"PLAN-078",
+"PLAN-079"
+],
 "id": "M6-S2",
-"mod": "M6",
-"nombre": "Registro de la verificación en campo",
-"hace": "Registrar cada visita de verificación con minuta, superficie, sobrevivencia, fotos y ubicación.",
-"nec": "NEC-27",
-"hu": "HU-46"
+"hu": "HU-18",
+"t": "Entregar la planta (Plantaciones Sustentables)"
 },
 {
-"id": "M6-S3",
-"mod": "M6",
-"nombre": "Entrega de planta",
-"hace": "Registrar la planta entregada con su vale.",
-"nec": "NEC-28",
-"hu": "HU-47"
-},
-{
-"id": "M6-S4",
-"mod": "M6",
-"nombre": "Reporte mensual del guardabosque",
-"hace": "Recibir el reporte mensual de actividades del guardabosque.",
-"nec": "NEC-29",
-"hu": "HU-48"
-},
-{
-"id": "M6-S5",
-"mod": "M6",
-"nombre": "Evaluar los reportes del guardabosque",
-"hace": "Evaluar cada reporte antes de que se pida el pago.",
-"nec": "NEC-30",
-"hu": "HU-49"
-},
-{
-"id": "M6-S6",
-"mod": "M6",
-"nombre": "Capacitación y credencial",
-"hace": "Registrar la capacitación de cada guardabosque y la entrega de su credencial.",
-"nec": "NEC-31",
-"hu": "HU-50"
-},
-{
-"id": "M6-S7",
-"mod": "M6",
-"nombre": "Rendición de cuentas al núcleo agrario",
-"hace": "Recibir la evidencia de que el guardabosque informó a su núcleo agrario.",
-"nec": "NEC-32",
-"hu": "HU-51"
-},
-{
-"id": "M6-S8",
-"mod": "M6",
-"nombre": "Registro de prestadores",
-"hace": "Registrar a los prestadores de servicios técnicos y certificadoras con su acreditación.",
-"nec": "NEC-33",
-"hu": "HU-52"
-},
-{
+"mod": "M7",
+"nombre": "Resolver las bajas y los reintegros",
+"obtiene": "El apoyo dado de baja, con lo pagado de regreso y el presupuesto liberado.",
+"funciones": [
+"Registrar la causa y el acuerdo del comité",
+"Calcular el monto por reintegrar",
+"Registrar el depósito",
+"Mantener el listado de personas incumplidas"
+],
+"nec": [
+"NEC-34"
+],
+"rol": "instancia ejecutora",
+"quiero": "resolver la baja de un apoyo",
+"considerando": [
+"La causa de la baja.",
+"El acuerdo del comité.",
+"Lo que ya se pagó y se debe reintegrar.",
+"El depósito de la persona beneficiaria."
+],
+"fin": "que el caso se cierre y el recurso liberado llegue a otra persona",
+"pri": "Alta",
+"pts": 5,
+"it": 3,
+"ent": 3,
+"pa": [
+"La baja queda con su causa y su acuerdo, y muestra el monto por reintegrar.",
+"Al registrar el depósito, el caso se cierra."
+],
+"pant": [
+"m24_bajas"
+],
+"ev": [
+"PSAH-116",
+"PSAH-117",
+"PSAH-124",
+"PLAN-087",
+"PLAN-090",
+"PEGR-075"
+],
 "id": "M7-S1",
-"mod": "M7",
-"nombre": "Incumplimientos y reintegros",
-"hace": "Llevar cada suspensión, cancelación, baja y reintegro hasta su cierre.",
-"nec": "NEC-34",
-"hu": "HU-53"
+"hu": "HU-19",
+"t": "Resolver las bajas y los reintegros"
 },
 {
+"mod": "M7",
+"nombre": "Emitir el informe anual",
+"obtiene": "El informe del ejercicio y sus estadísticas, listos para el comité y los órganos de control.",
+"funciones": [
+"Reunir solicitudes, apoyos, pagos y cierres por programa",
+"Mostrar el tablero de avance",
+"Guardar cada informe emitido"
+],
+"nec": [
+"NEC-35",
+"NEC-36"
+],
+"rol": "instancia ejecutora",
+"quiero": "emitir el informe anual de los programas",
+"considerando": [
+"Las solicitudes recibidas y su resultado.",
+"Los apoyos asignados y lo que se pagó.",
+"Las superficies apoyadas y verificadas.",
+"Las bajas y los reintegros."
+],
+"fin": "que el comité y los órganos de control conozcan los resultados del ejercicio",
+"pri": "Media",
+"pts": 5,
+"it": 3,
+"ent": 3,
+"pa": [
+"El informe muestra los totales de cada programa y se puede imprimir."
+],
+"pant": [
+"m25_informe",
+"m26_tablero"
+],
+"ev": [
+"PSAH-167",
+"PSAH-180",
+"CC-157",
+"PLAN-127",
+"PEGR-127",
+"PSAH-181"
+],
 "id": "M7-S2",
-"mod": "M7",
-"nombre": "Listado único de incumplidos",
-"hace": "Mantener un solo listado de incumplidos con un formato de folio.",
-"nec": "NEC-34",
-"hu": "HU-54"
-},
-{
-"id": "M7-S3",
-"mod": "M7",
-"nombre": "Resultados finales e informe anual",
-"hace": "Emitir los resultados finales y el informe anual de cada programa.",
-"nec": "NEC-35",
-"hu": "HU-55"
-},
-{
-"id": "M7-S4",
-"mod": "M7",
-"nombre": "Estadísticas y evidencia de auditoría",
-"hace": "Obtener estadísticas por programa y el expediente completo de un apoyo.",
-"nec": "NEC-36",
-"hu": "HU-56"
-},
-{
-"id": "M7-S5",
-"mod": "M7",
-"nombre": "Acuse con sello digital en cada paso",
-"hace": "Emitir en cada paso del trámite un acuse con sello digital, guardarlo en el expediente y comprobarlo con su código.",
-"nec": "NEC-36",
-"hu": "HU-60"
-},
-{
-"id": "BC-S1",
-"mod": "BC",
-"nombre": "Usuarios por área y Delegación",
-"hace": "Dar de alta usuarios con su perfil, su área y su Delegación.",
-"nec": "NEC-38",
-"hu": "HU-10"
-},
-{
-"id": "BC-S2",
-"mod": "BC",
-"nombre": "Bitácora de cambios",
-"hace": "Consultar quién creó o cambió cada solicitud y cuándo.",
-"nec": "NEC-38",
-"hu": "HU-11"
-},
-{
-"id": "BC-S3",
-"mod": "BC",
-"nombre": "Quejas y denuncias",
-"hace": "Registrar las quejas de cualquier canal y turnarlas al Órgano Interno de Control.",
-"nec": "NEC-37",
-"hu": "HU-57"
+"hu": "HU-20",
+"t": "Emitir el informe anual"
 }
 ]
