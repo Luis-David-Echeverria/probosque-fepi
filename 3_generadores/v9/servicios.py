@@ -56,9 +56,9 @@ LISTA = [
  s('M2', 'Consultar la solicitud', 'La etapa en la que va la solicitud y lo que sigue.',
    ['Consultar con el folio o con la clave', 'Mostrar los documentos pendientes y su fecha límite', 'Mostrar el resultado y el avance de los pagos', 'Comprobar un acuse con su código'],
    ['NEC-12'], SOL, 'consultar mi solicitud con su folio',
-   ['El folio o la clave de mi solicitud.', 'Los documentos que tengo pendientes.', 'La etapa en la que va y su resultado.'],
+   ['El folio o la clave de mi solicitud.', 'Los documentos que tengo pendientes.', 'La etapa en la que va y su resultado.', 'El código del acuse, si quiero comprobarlo.'],
    'que pueda saber cómo va mi trámite sin ir a la Delegación', 'Alta', 2, 1,
-   ['Con el folio se muestran la etapa de la solicitud, los documentos pendientes y, si ya hay, el resultado.'],
+   ['Con el folio se muestran la etapa de la solicitud, los documentos pendientes y, si ya hay, el resultado.', 'Con el código de un acuse se muestra si es auténtico.'],
    ['m12_consulta', 'm27_verificar_acuse'], ['FORM-013', 'PSAH-097']),
  # ---------------------------------------------------------------- M3
  s('M3', 'Registrar la visita en campo', 'Las medidas reales del predio, ligadas a su expediente.',

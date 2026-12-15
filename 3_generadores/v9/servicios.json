@@ -253,7 +253,8 @@
 "considerando": [
 "El folio o la clave de mi solicitud.",
 "Los documentos que tengo pendientes.",
-"La etapa en la que va y su resultado."
+"La etapa en la que va y su resultado.",
+"El código del acuse, si quiero comprobarlo."
 ],
 "fin": "que pueda saber cómo va mi trámite sin ir a la Delegación",
 "pri": "Alta",
@@ -261,7 +262,8 @@
 "it": 1,
 "ent": 1,
 "pa": [
-"Con el folio se muestran la etapa de la solicitud, los documentos pendientes y, si ya hay, el resultado."
+"Con el folio se muestran la etapa de la solicitud, los documentos pendientes y, si ya hay, el resultado.",
+"Con el código de un acuse se muestra si es auténtico."
 ],
 "pant": [
 "m12_consulta",
