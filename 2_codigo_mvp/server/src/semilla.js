@@ -75,15 +75,16 @@ export const REQUISITOS_2026 = [
   { numero: 9, descripcion: 'Proyecto Técnico de Restauración Forestal Integral', regla: { conceptos: ['RFI-1', 'RFI-2'] } },
   { numero: 10, descripcion: 'Registro o bitácora de la plantación, o su trámite', regla: { conceptos: ['CC', 'NAV-MANT'] } },
   { numero: 11, descripcion: 'Certificado del manejo forestal', regla: { programa: 'PSAHEM', certificado: true } },
-  // Guardabosques pide su propia lista (PEGR-015 a PEGR-028). Se numeran desde 101 para no mezclarlos con los del formato FO-PB-501A.
+  // Guardabosques tiene su propio formato, versión 1 de noviembre de 2025 (FORM-021), y pide los documentos de PEGR-015 a PEGR-028. Van del 101 al 115: el número
+  // del formato más 100, para no mezclarlos con los del FO-PB-501A. Falta el 108, el Contrato de Adhesión, porque se firma hasta que el comité aprueba.
   ...[
-    'Carpeta básica, ADDATE o ADDATBC que acredita la propiedad del terreno forestal', 'Acta de asamblea que designa a la persona propuesta, inscrita o en trámite ante el RAN',
-    'Carta del Comisariado: sin sanciones administrativas ni adeudos con PROBOSQUE', 'Escrito de que no existe conflicto en el núcleo agrario', 'Carta Compromiso de Protección de Afluentes',
-    'Certificado parcelario o constancia de pertenencia al núcleo agrario', 'Informe de no antecedentes penales, de 90 días o menos', 'Certificado médico, de 90 días o menos',
-    'Copia certificada del acta de nacimiento', 'Comprobante de domicilio, de 90 días o menos', 'CURP actualizada de la persona propuesta',
-    'Identificación oficial vigente con fotografía de la persona propuesta', 'Fotografía digital reciente, tamaño infantil',
-  ].map((descripcion, i) => ({ numero: 101 + i, descripcion, regla: { programa: 'PEG' } })),
-  { numero: 114, descripcion: 'Escrito de ratificación firmado por el órgano de representación', regla: { programa: 'PEG', refrendo: true } },   // PEGR-041
+    [1, 'Identificación oficial vigente con fotografía de la persona propuesta'], [2, 'CURP actualizada de la persona propuesta'], [3, 'Copia certificada del acta de nacimiento'],
+    [4, 'Credencial del RAN, certificado parcelario o constancia de pertenencia al núcleo agrario'], [5, 'Informe de no antecedentes penales, de 90 días o menos'], [6, 'Certificado médico, de 90 días o menos'],
+    [7, 'Comprobante de domicilio, de 90 días o menos'], [9, 'Fotografía digital reciente, tamaño infantil'], [10, 'Documento que acredita la propiedad o posesión del terreno forestal'],
+    [11, 'Acta de asamblea de elección de los órganos de representación, inscrita ante el RAN'], [12, 'Acta de asamblea que designa a la persona propuesta, inscrita o en trámite ante el RAN'],
+    [13, 'Escrito de que no existe conflicto en el núcleo agrario'], [14, 'Carta del Comisariado: sin sanciones administrativas ni adeudos con PROBOSQUE'], [15, 'Carta Compromiso de Protección de Afluentes'],
+  ].map(([n, descripcion]) => ({ numero: 100 + n, descripcion, regla: { programa: 'PEG' } })),
+  { numero: 116, descripcion: 'Escrito de ratificación firmado por el órgano de representación', regla: { programa: 'PEG', refrendo: true } },   // PEGR-041
 ];
 export const CONVOCATORIA_2026 = {
   ejercicio: 2026, nombre: 'Convocatoria 2026 de los programas de apoyo forestal',

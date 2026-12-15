@@ -12,7 +12,7 @@ const recibir = async (b, quien = 'toluca') => (await post('/solicitudes', quien
 const turnada = async (b) => { const s = (await recibir(b)).datos; await post(`/solicitudes/${s.id}/turnar`, 'toluca'); return s; };
 const apoyoDe = async (s) => (await get('/apoyos', 'ejecutora')).datos.find((a) => a.folio === s.folio);
 const paso = (a, quien, body = {}) => post(`/apoyos/${a.id}/avanzar`, quien, body);
-const ejido = (nombre, propuesta) => base(nombre, 'PEG', 1, { tipo: 'nucleo_agrario', formato: { propuesta, presidente: 'Presidencia de prueba' }, entregados: Array.from({ length: 13 }, (_, i) => 101 + i), fecha_recepcion: '2026-03-24' });
+const ejido = (nombre, propuesta) => base(nombre, 'PEG', 1, { tipo: 'nucleo_agrario', formato: { propuesta, presidente: 'Presidencia de prueba' }, entregados: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15].map((n) => 100 + n), fecha_recepcion: '2026-03-24' });
 
 test('RN-13: nadie aplica en borrador, fuera de fechas, con la recepción cerrada ni después de la sesión del comité', () => {
   const k = { programa: 'CC', programa_nombre: 'Carbono', params: {} }, c = { estado: 'publicada', inicio: '2026-01-28', cierre: '2026-03-27' }, peg = { programa: 'PEG', params: { permanente: true, inicio: '2026-03-24', cierre: '2026-12-31' } };
@@ -36,7 +36,7 @@ test('Crear la convocatoria: nace en borrador con los programas elegidos, se pub
   assert.equal((await post('/convocatorias', 'toluca', nueva)).estado, 403);
   assert.equal((await post('/convocatorias', 'ejecutora', { ...nueva, programas: [] })).estado, 400);
   const c = (await post('/convocatorias', 'ejecutora', nueva)).datos;
-  assert.equal(c.estado, 'borrador'); assert.deepEqual(c.conceptos.map((k) => k.clave), ['CC', 'PEG']); assert.equal(c.requisitos.length, 25); assert.equal(c.conceptos[1].params.cierre, '2027-12-31');
+  assert.equal(c.estado, 'borrador'); assert.deepEqual(c.conceptos.map((k) => k.clave), ['CC', 'PEG']); assert.equal(c.requisitos.length, 26); assert.equal(c.conceptos[1].params.cierre, '2027-12-31');
   assert.equal((await post('/convocatorias', 'ejecutora', nueva)).estado, 409);
   assert.equal((await get('/publico/convocatoria')).datos.ejercicio, 2026);   // el borrador no desplaza a la vigente
   await hoy('2027-02-01');
@@ -143,10 +143,12 @@ test('Entrega de planta: el área emite el vale, la Delegación registra la entr
 test('Guardabosques: lo pide un núcleo agrario, se prioriza por puntos y se paga según los reportes mensuales', async () => {
   await hoy('2026-03-24');
   assert.match((await recibir({ ...ejido('Ejido sin persona', ''), })).datos.error, /persona propuesta/);
+  const docs = (await post('/publico/requisitos', null, { conceptos: [con('PEG')], tipo: 'nucleo_agrario' })).datos.map((d) => d.numero - 100);
+  assert.deepEqual(docs, [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15]);   // los del formato oficial, sin el contrato, que se firma después (FORM-021)
   assert.match((await recibir({ ...ejido('Ejido mixto', 'Persona A'), conceptos: [{ id: con('PEG'), superficie: 1 }, { id: con('CC'), superficie: 5 }] })).datos.error, /propio formato/);
   assert.match((await recibir({ ...ejido('Persona física', 'Persona A'), tipo: 'propietario' })).datos.error, /núcleo agrario/);
   const s = await turnada(ejido('Ejido Uno', 'Guardabosque Uno')), dos = await turnada(ejido('Ejido Dos', 'Guardabosque Dos'));
-  assert.equal(s.documentos.length, 13);
+  assert.equal(s.documentos.length, 14);
   const puntos = (si) => Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 1, i < si ? 0 : 1]));
   assert.equal((await put(`/dictamen/${s.id}/tecnico/${con('PEG')}`, 'area', { factible: true, respuestas: puntos(9) })).datos.puntos, 42);   // PEGR-031 a PEGR-039, sin visita
   await put(`/dictamen/${dos.id}/tecnico/${con('PEG')}`, 'area', { factible: true, respuestas: puntos(2) });

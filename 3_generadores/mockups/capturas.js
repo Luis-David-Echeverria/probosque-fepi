@@ -95,8 +95,8 @@ const AYUDA = `window.R = {
   // Guardabosques usa su propio formato
   await ir('/solicitud-en-linea'); await haz(`R.boton('Programa Estatal de Guardabosques');`, 600);
   await haz(`R.campo('Nombre o denominación', 'Ejido de ejemplo en línea');`, 100); await haz(`R.campo('Presidente(a)', 'Presidencia de ejemplo');`, 100); await haz(`R.campo('Nombre del predio', 'Monte de ejemplo');`, 100);
-  await haz(`R.campo('Municipio', 'Temoaya');`, 100); await haz(`R.campo('Persona propuesta', 'Guardabosque de ejemplo en línea');`, 100);
-  await haz(`R.boton('Guardar mi solicitud');`, 1200); await haz(`R.boton('Ver mi Solicitud Única');`, 700); await hay('Persona propuesta como Guardabosque'); await foto('m07_formato_guardabosques');
+  await haz(`R.campo('Municipio', 'Temoaya');`, 100); await haz(`R.campo('Nombre de la persona', 'Guadalupe'); R.campo('Primer apellido', 'Ejemplo'); R.campo('Segundo apellido', 'Línea');`, 100); await haz(`R.campo('CURP de la persona', 'EELG920715MMCJNX05'); R.campo('Identificación', 'Credencial');`, 100); await haz(`R.campo('Nacionalidad', 'Mexicana'); R.campo('Superficie forestal', '350');`, 100);
+  await haz(`R.boton('Guardar mi solicitud');`, 1200); await haz(`R.boton('Ver mi Solicitud Única');`, 700); await hay('Superficie forestal a vigilar'); await foto('m07_formato_guardabosques');
 
   // ---------- 3. Ventanilla: recibe, completa, modifica, turna y registra la visita
   await entrar('ventanilla.texcoco'); await ir('/solicitudes/nueva');

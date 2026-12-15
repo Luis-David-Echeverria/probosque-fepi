@@ -7,6 +7,7 @@ export const SOLICITUD_VACIA = { tipo: 'propietario', nombre: '', curp: '', repr
   refrendo: false, refrendo_folio: '', doc_legal_vigente: false, formato: {} };
 const GRUPOS = ['Mujeres o pueblos indígenas', 'Personas afromexicanas', 'Personas con enfermedades crónico degenerativas', 'Víctimas u ofendidas en delitos con perspectiva de género', 'Repatriadas',
   'Mujeres cuidadoras de hijas e hijos de mujeres privadas de su libertad'];
+const GRUPOS_PEG = ['Mujeres o grupo de mujeres', 'Pueblos indígenas', 'Comunidad afromexicana', 'Jóvenes o grupo de jóvenes'];
 const ZONAS = [['templada', 'Bosque templado'], ['tropical', 'Bosque tropical caducifolio'], ['semiarida', 'Zona semiárida']];
 
 // Documentos que aplican según el programa y el tipo de persona.
@@ -43,7 +44,7 @@ export default function CamposSolicitud({ c, f, setF, sel, setSel, datos, setDat
         <Campo etiqueta="Nombre o denominación" ancho="doble"><input value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value, persona_id: null })} required /></Campo>
         {nucleo && <><Campo etiqueta="Presidente(a)"><input {...texto('presidente')} /></Campo><Campo etiqueta="Secretario(a)"><input {...texto('secretario')} /></Campo><Campo etiqueta="Tesorero(a)"><input {...texto('tesorero')} /></Campo></>}
         <Campo etiqueta="Segunda persona beneficiaria"><input {...texto('segunda')} /></Campo>
-        <Campo etiqueta="¿Forma parte de alguno de estos grupos?" ancho="doble"><select {...texto('grupo')}><option value="">Ninguno</option>{GRUPOS.map((g) => <option key={g}>{g}</option>)}</select></Campo>
+        <Campo etiqueta="¿Forma parte de alguno de estos grupos?" ancho="doble"><select {...texto('grupo')}><option value="">Ninguno</option>{(guardabosques ? GRUPOS_PEG : GRUPOS).map((g) => <option key={g}>{g}</option>)}</select></Campo>
       </div>
       {sugerencias}
       <label className="marca-linea"><input type="checkbox" checked={f.representante} onChange={pon('representante')} /> Gestiona un representante legal</label>
@@ -61,16 +62,24 @@ export default function CamposSolicitud({ c, f, setF, sel, setSel, datos, setDat
       <label className="marca-linea"><input type="checkbox" checked={f.certificado} onChange={pon('certificado')} /> Tiene certificado de manejo forestal</label>
       <div className="rejilla">
         {f.certificado && <Campo etiqueta="Tipo de certificado"><input {...texto('certificado_tipo')} /></Campo>}
-        <Campo etiqueta="Otro programa que apoya el predio con el mismo propósito" ancho="doble" ayuda="Déjalo vacío si no hay ninguno."><input {...texto('otro_programa')} /></Campo>
+        <Campo etiqueta={guardabosques ? 'Apoyo de PROBOSQUE con el que ya cuenta' : 'Otro programa que apoya el predio con el mismo propósito'} ancho="doble" ayuda="Déjalo vacío si no hay ninguno."><input {...texto('otro_programa')} /></Campo>
       </div>
     </div>
     <div className="tarjeta">
       <h2><span className="paso">III</span> Programa a solicitar</h2>
       <Programas {...{ conceptos: c.conceptos, fichas: c.fichas, sel, setSel, datos, setDatos }} />
       {guardabosques && <div className="rejilla">
-        <Campo etiqueta="Persona propuesta como Guardabosque" ancho="doble"><input {...texto('propuesta')} required /></Campo>
+        <Campo etiqueta="Nombre de la persona propuesta"><input {...texto('propuesta_nombre')} required /></Campo>
+        <Campo etiqueta="Primer apellido"><input {...texto('propuesta_ap1')} required /></Campo>
+        <Campo etiqueta="Segundo apellido"><input {...texto('propuesta_ap2')} /></Campo>
         <Campo etiqueta="CURP de la persona propuesta"><input maxLength={18} {...texto('propuesta_curp')} onChange={(e) => setF({ ...f, formato: { ...f.formato, propuesta_curp: e.target.value.toUpperCase() } })} /></Campo>
-        <Campo etiqueta="Vigencia de los órganos de representación"><input {...texto('vigencia')} placeholder="Hasta agosto de 2027" /></Campo>
+        <Campo etiqueta="Identificación"><select {...texto('identificacion')}><option value="">Elige una</option>{['Credencial para votar', 'Pasaporte', 'Cédula profesional', 'Otra'].map((x) => <option key={x}>{x}</option>)}</select></Campo>
+        <Campo etiqueta="Número de la identificación"><input {...texto('identificacion_numero')} /></Campo>
+        <Campo etiqueta="Nacionalidad"><input {...texto('nacionalidad')} /></Campo>
+        <Campo etiqueta="Domicilio de la persona propuesta" ancho="doble"><input {...texto('domicilio')} /></Campo>
+        <Campo etiqueta="Vigencia de la asamblea"><input {...texto('vigencia')} placeholder="Hasta agosto de 2027" /></Campo>
+        <Campo etiqueta="Superficie forestal a vigilar (ha)"><input type="number" min="0" step="any" {...texto('superficie_vigilar')} /></Campo>
+        <label className="marca-linea"><input type="checkbox" checked={f.formato.lee !== false} onChange={(e) => setF({ ...f, formato: { ...f.formato, lee: e.target.checked } })} /> Sabe leer y escribir</label>
       </div>}
       {f.refrendo && elegidos.filter((k) => !k.refrendo).map((k) => <p className="error" key={k.id}>«{k.nombre}» no admite refrendo.</p>)}
     </div>

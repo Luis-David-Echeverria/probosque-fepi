@@ -154,9 +154,11 @@ export function crearApp(db) {
     const r = { zona: ['templada', 'tropical', 'semiarida'].includes(d.zona) ? d.zona : undefined, cobertura: n(d.cobertura), arboles: n(d.arboles), fsc: d.fsc ? true : undefined,
       tipo: String(d.tipo || '').trim() || undefined, anio: n(d.anio), conafor_anio: n(d.conafor_anio), conafor_superficie: n(d.conafor_superficie) };
     return Object.values(r).some((v) => v !== undefined) ? JSON.parse(JSON.stringify(r)) : null; };
-  // Datos del formato oficial que no cambian ninguna regla: solo se guardan para llenarlo completo (FORM-003 a FORM-007, PEGR-015).
-  const FORMATO = ['presidente', 'secretario', 'tesorero', 'segunda', 'grupo', 'certificado_tipo', 'otro_programa', 'propuesta', 'propuesta_curp', 'vigencia', 'observaciones'];
-  const formatoDe = (f = {}) => ({ ...Object.fromEntries(FORMATO.map((k) => [k, String(f[k] || '').trim().slice(0, 300)]).filter(([, v]) => v)), ...(f.pmf && { pmf: true }) });
+  // Datos del formato oficial que no cambian ninguna regla: solo se guardan para llenarlo completo (FORM-003 a FORM-007, FORM-021).
+  const FORMATO = ['presidente', 'secretario', 'tesorero', 'segunda', 'grupo', 'certificado_tipo', 'otro_programa', 'propuesta_nombre', 'propuesta_ap1', 'propuesta_ap2', 'propuesta', 'propuesta_curp',
+    'identificacion', 'identificacion_numero', 'nacionalidad', 'domicilio', 'vigencia', 'superficie_vigilar', 'observaciones'];
+  const propuestaDe = (f = {}) => [f.propuesta_nombre, f.propuesta_ap1, f.propuesta_ap2].map((x) => String(x || '').trim()).filter(Boolean).join(' ') || String(f.propuesta || '').trim();
+  const formatoDe = (f = {}) => ({ ...Object.fromEntries(FORMATO.map((k) => [k, String(f[k] || '').trim().slice(0, 300)]).filter(([, v]) => v)), ...(propuestaDe(f) && { propuesta: propuestaDe(f).slice(0, 300) }), ...(f.pmf && { pmf: true }), ...(f.lee === false && { lee: false }) });
   const cierreDe = (pedidos, c) => pedidos[0]?.k.params?.cierre || c.cierre;
   // Revisión que comparten el pre-registro en línea y la recepción en ventanilla. fecha: el día en que se presenta la solicitud.
   async function revisar(b, c, fecha, yaTenia = []) {
@@ -174,7 +176,7 @@ export function crearApp(db) {
     if (pedidos.some((x) => x.k.programa === 'PEG')) {   // PEGR-006, PEGR-014: lo pide un núcleo agrario y designa a una persona
       exigir(pedidos.every((x) => x.k.programa === 'PEG'), 'Guardabosques se solicita en su propio formato, aparte de los demás programas.');
       exigir(b.tipo === 'nucleo_agrario', 'Guardabosques lo solicita un núcleo agrario.');
-      exigir(String(b.formato?.propuesta || '').trim().length > 2, 'Captura el nombre de la persona propuesta como Guardabosque.');
+      exigir(propuestaDe(b.formato).length > 2, 'Captura el nombre de la persona propuesta como Guardabosque.');
     }
     for (const { k, sup, datos } of pedidos) {   // límites de superficie de cada concepto (CONV-033 a CONV-057)
       const tope = (datos?.fsc && k.params?.supMaxFsc) || k.sup_max;
