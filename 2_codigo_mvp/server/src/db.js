@@ -41,7 +41,7 @@ create table if not exists preregistros (id serial primary key, clave text not n
 create table if not exists criterios (id serial primary key, convocatoria_id int not null references convocatorias, programa text not null references programas,
   numero int not null, texto text not null, opciones jsonb not null);
 create table if not exists asignaciones (id serial primary key, convocatoria_id int not null references convocatorias, programa text not null references programas,
-  presupuesto double precision not null, acuerdo text, fecha text not null, publicada boolean not null default false, unique (convocatoria_id, programa));
+  presupuesto double precision not null, acuerdo text, fecha text not null, publicada boolean not null default false);
 alter table solicitudes add column if not exists juridico text, add column if not exists motivo_juridico text;
 alter table solicitud_conceptos add column if not exists tecnico text, add column if not exists sup_factible double precision, add column if not exists respuestas jsonb,
   add column if not exists puntos int, add column if not exists motivo text, add column if not exists lista text, add column if not exists monto double precision, add column if not exists orden int;
@@ -54,6 +54,22 @@ create table if not exists apoyos (id serial primary key, solicitud_id int not n
   reintegro double precision, reintegro_fecha text, cerrada text, unique (solicitud_id, concepto_id));
 create table if not exists pagos (id serial primary key, apoyo_id int not null references apoyos, numero int not null, monto double precision not null, solicitada text,
   dispersada text, medio text, recibida text, cancelada boolean not null default false, unique (apoyo_id, numero));
+alter table convocatorias add column if not exists documentos jsonb not null default '[]';
+alter table solicitudes add column if not exists formato jsonb not null default '{}', add column if not exists juridico_puntos jsonb;
+create table if not exists visitas (id serial primary key, solicitud_id int not null unique references solicitudes, fecha text not null, tecnico text not null, poligono jsonb not null default '[]',
+  superficie_poligono double precision, conceptos jsonb not null, observaciones text, usuario_id int references usuarios);
+create table if not exists listados (id serial primary key, convocatoria_id int not null references convocatorias, programa text not null references programas, fecha text not null,
+  usuario_id int references usuarios, datos jsonb not null);
+create table if not exists sesiones_comite (id serial primary key, convocatoria_id int not null references convocatorias, programa text not null references programas, numero int not null, tipo text not null,
+  convocada_en text not null, fecha text not null, hora text not null, lugar text not null, orden_dia jsonb not null, listado_id int not null references listados, estado text not null default 'convocada',
+  asistentes jsonb, vocales jsonb, votos jsonb, presupuesto double precision, acuerdo text, unique (convocatoria_id, programa, numero));
+alter table asignaciones drop constraint if exists asignaciones_convocatoria_id_programa_key;
+alter table asignaciones add column if not exists sesion_id int references sesiones_comite;
+alter table solicitud_conceptos add column if not exists sesion_id int references sesiones_comite;
+alter table pagos add column if not exists reportes_esperados int, add column if not exists reportes_entregados int;
+create table if not exists plantas (id serial primary key, apoyo_id int not null unique references apoyos, especie text not null, piezas int not null, vivero text not null, vale text not null, emitido text not null,
+  limite text not null, entregada text);
+create table if not exists informes (id serial primary key, convocatoria_id int not null references convocatorias, fecha text not null, usuario_id int references usuarios, datos jsonb not null);
 `;
 
 export function hashClave(clave, sal = randomBytes(16).toString('hex')) {
@@ -90,8 +106,8 @@ async function sembrar(db) {
     for (const [n, d] of S.MUNICIPIOS) await tx.query('insert into municipios (nombre, delegacion) values ($1,$2)', [n, d]);
     for (const p of S.PROGRAMAS) await tx.query('insert into programas values ($1,$2,$3,$4)', p);
     const c = S.CONVOCATORIA_2026;
-    const { rows } = await tx.query(`insert into convocatorias (ejercicio, nombre, inicio, cierre, plazo_dias, estado) values ($1,$2,$3,$4,$5,'publicada') returning id`,
-      [c.ejercicio, c.nombre, c.inicio, c.cierre, c.plazo_dias]);
+    const { rows } = await tx.query(`insert into convocatorias (ejercicio, nombre, inicio, cierre, plazo_dias, estado, documentos) values ($1,$2,$3,$4,$5,'publicada',$6) returning id`,
+      [c.ejercicio, c.nombre, c.inicio, c.cierre, c.plazo_dias, JSON.stringify(c.documentos)]);
     const id = rows[0].id;
     for (const [f, m] of c.inhabiles) await tx.query('insert into dias_inhabiles (convocatoria_id, fecha, motivo) values ($1,$2,$3)', [id, f, m]);
     for (const k of S.CONCEPTOS_2026)

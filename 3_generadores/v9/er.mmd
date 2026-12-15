@@ -1,52 +1,28 @@
-%%{init: {'theme':'base','themeVariables':{'fontFamily':'Arial','fontSize':'16px','primaryColor':'#EEF4F0','primaryBorderColor':'#1F4D3A','primaryTextColor':'#1b2a22','lineColor':'#1F4D3A','clusterBkg':'#ffffff','clusterBorder':'#B9CBBE'}}}%%
+%%{init: {'er':{'fontSize':20,'minEntityWidth':90,'minEntityHeight':56,'entityPadding':14},'theme':'base','themeVariables':{'fontFamily':'Arial','fontSize':'22px','primaryColor':'#EEF4F0','primaryBorderColor':'#1F4D3A','primaryTextColor':'#1b2a22','lineColor':'#1F4D3A','clusterBkg':'#ffffff','clusterBorder':'#B9CBBE'}}}%%
 erDiagram
-  PROGRAMA ||--o{ CONVOCATORIA : "se abre en"
-  CONVOCATORIA ||--o{ CONCEPTO : "ofrece"
+  PROGRAMA ||--o{ CONCEPTO : "agrupa"
+  CONVOCATORIA ||--o{ CONCEPTO : "abre"
   CONVOCATORIA ||--o{ REQUISITO : "pide"
   CONVOCATORIA ||--o{ DIA_INHABIL : "considera"
+  CONVOCATORIA ||--o{ SOLICITUD : "recibe"
+  CONVOCATORIA ||--o{ LISTADO : "produce"
+  CONVOCATORIA ||--o{ INFORME : "cierra con"
   DELEGACION ||--o{ MUNICIPIO : "atiende"
+  DELEGACION ||--o{ USUARIO : "adscribe"
   MUNICIPIO ||--o{ PREDIO : "ubica"
-  PERSONA ||--o{ SOLICITUD : "presenta"
   PREDIO ||--o{ SOLICITUD : "es objeto de"
-  DELEGACION ||--o{ SOLICITUD : "recibe"
+  PERSONA ||--o{ SOLICITUD : "presenta"
+  SOLICITUD |o--o| PREREGISTRO : "nace de"
   SOLICITUD ||--|{ SOLICITUD_CONCEPTO : "pide"
   CONCEPTO ||--o{ SOLICITUD_CONCEPTO : "se pide en"
   SOLICITUD ||--o{ DOCUMENTO : "integra"
   REQUISITO ||--o{ DOCUMENTO : "se cumple con"
   SOLICITUD ||--o{ AVISO : "genera"
-  SOLICITUD |o--o| SOLICITUD : "refrenda a"
-  SOLICITUD ||--o| DESIGNACION : "en Guardabosques"
-  DELEGACION ||--o{ USUARIO : "adscribe"
+  SOLICITUD ||--o| VISITA : "se mide en"
+  SOLICITUD ||--o{ CONSTANCIA : "deja"
+  LISTADO ||--o{ SESION_COMITE : "se revisa en"
+  SESION_COMITE ||--o{ SOLICITUD_CONCEPTO : "resuelve"
+  SOLICITUD_CONCEPTO ||--o| APOYO : "se aprueba como"
+  APOYO ||--o{ PAGO : "se entrega en"
+  APOYO ||--o| PLANTA : "recibe"
   USUARIO ||--o{ BITACORA : "deja"
-  SOLICITUD {
-    string folio
-    date fecha_recepcion
-    date fecha_limite
-    string estado
-  }
-  REQUISITO {
-    int numero
-    string descripcion
-    string aplica_a
-  }
-  CONVOCATORIA {
-    int ejercicio
-    date inicio_recepcion
-    date cierre
-    string estado
-  }
-  PERSONA {
-    string tipo
-    string curp
-    string nombre
-  }
-  PREDIO {
-    string nombre
-    string localidad
-    bool certificado
-  }
-  DOCUMENTO {
-    bool entregado
-    string archivo
-    string observacion
-  }

@@ -49,6 +49,10 @@ def renum(bk, a, bnew):
     elif bk.get('type') == 'h2': bk['t'] = re.sub(r'^' + str(a) + r'\.', str(bnew) + '.', bk['t'], count=1)
     return bk
 for i in range(10, 20): add(renum(B4[i], 2, 2))
+for x in blocks:   # formato de Guardabosques, que no estaba en la matriz de fuentes original
+    if x.get('type') == 'table' and x['header'][:2] == ['Clave', 'Documento'] and any(r[0]['t'] == 'F501B' for r in x['rows']):
+        i = next(i for i, r in enumerate(x['rows']) if r[0]['t'] == 'F501B')
+        x['rows'].insert(i + 1, [b('FPEG'), 'Formato «Solicitud Única (Programa Estatal de Guardabosques)» (versión 1)', 'Registro Estatal de Trámites y Servicios, formato en PDF, revisión de noviembre de 2025', '2 hojas'])
 for i in range(23, 26): add(renum(B4[i], 4, 3))
 for i in range(26, 47): add(renum(B4[i], 5, 4))
 for x in blocks:
@@ -92,11 +96,13 @@ add(P(f"Lo que cambia por programa no se programa aparte. Se configura en el mó
 add(T([700, 2100, 5200, 2600, 3080], ['Clave', 'Módulo', 'Qué hace', 'Necesidades que cubre', 'Quién lo usa'],
       [[b(m[0]), b(m[1]), m[2], ', '.join(n[0] for n in NEC if n[1] == m[0]),
         USA[m[0]]] for m in ETAPAS]))
-add(P(f'Las {NN} necesidades quedan en algún módulo y ninguna en dos. La base común no es una pantalla aparte: son las reglas de acceso y de datos personales que respetan todos los módulos, más el registro de quejas.'))
+add(P(f'Las {NN} necesidades quedan en algún módulo y ninguna en dos. La base común no ofrece un servicio propio: agrupa el control de acceso y de datos personales, que son funciones de todos los módulos, y el registro de quejas.'))
 
 # referencias y anexo
 add(H1('8. Referencias'))
-for i in range(98, 132): add(dict(B4[i]))
+for i in range(98, 132):
+    add(dict(B4[i]))
+    if 'FO-PB-501BSolicitudUnica' in B4[i].get('t', ''): add(dict(B4[i], key='FPEG', t='Protectora de Bosques del Estado de México (PROBOSQUE). Formato «Solicitud Única (Programa Estatal de Guardabosques)» (versión 1). Registro Estatal de Trámites y Servicios del Gobierno del Estado de México, revisión de noviembre de 2025, 2 hojas. Archivo: Formato_Solicitud_Unica_PEG_2026.pdf.'))
 text = json.dumps(blocks, ensure_ascii=False)
 ids = sorted(set(ids_in(text)), key=idkey)
 miss = [i for i in ids if i not in EV]; LECT = json.load(open(S + 'v9/cotejo_lectura.json', encoding='utf-8'))['claves']

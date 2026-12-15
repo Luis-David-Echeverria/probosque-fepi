@@ -4,9 +4,7 @@ flowchart LR
   U2["Áreas centrales"] -- "HTTPS" --> NG
   U3["Público"] -- "HTTPS" --> NG
   subgraph SRV["Servidor Linux (2 vCPU, 4 GB)"]
-    NG["Servidor web<br/>con certificado TLS"] --> AP["Aplicación<br/>Python / Django"]
+    NG["Servidor web<br/>con certificado TLS"] --> AP["Aplicación<br/>Node.js con Express"]
     AP --> PG[("PostgreSQL")]
-    AP --> AR["Archivos<br/>digitalizados"]
   end
   PG -. "respaldo diario" .-> BK["Almacenamiento<br/>de respaldo"]
-  AR -. "respaldo diario" .-> BK

@@ -2,7 +2,7 @@
   "name": "probosque-mvp",
   "version": "0.1.0",
   "private": true,
-  "description": "MVP del sistema de gestión de apoyos forestales de PROBOSQUE: convocatorias (M1) y solicitudes (M2)",
+  "description": "MVP del sistema de gestión de apoyos forestales de PROBOSQUE, de la convocatoria al informe anual",
   "scripts": {
     "instalar": "npm install && npm install --prefix server && npm install --prefix client",
     "dev": "concurrently -n api,web -c green,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",

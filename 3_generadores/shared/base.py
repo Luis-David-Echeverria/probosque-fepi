@@ -19,6 +19,7 @@ SRC = {
  'PTRFI26': ('Guía del Proyecto Técnico (PTRFI)', 'e656128c-ProyTecRestFtalIntegral2026.pdf'),
  'F501A': ('Formato FO-PB-501A', '10d44491-FO-PB-501ASolicitudUnica2026-3.docx'),
  'F501B': ('Formato FO-PB-501B', 'ab098fa4-FO-PB-501BSolicitudUnica2026-3.docx'),
+ 'FPEG': ('Formato de Guardabosques', 'Formato_Solicitud_Unica_PEG_2026.pdf'),
  'GUAR26': ('Convocatoria Guardianes 2026', '10c5e250-convocaGuardianesBosquesMexiqPbq202601.pdf'),
  'GUAR25': ('Convocatoria Guardianes 2025', 'eb99e3fa-convocaGuardianesBosquesMexiqPbq-Cep-CRMUAJ202502-B.pdf'),
 }
@@ -39,6 +40,13 @@ def load_evidence():
     return ev, lst
 
 EV, LSTD = load_evidence()
+# Formato de Solicitud Única de Guardabosques. La matriz de evidencia original no lo tenía.
+for _i, _num, _pdf, _cat, _act, _hecho, _cita in [
+    ('FORM-021', 'Encabezado', 1, 'formato', 'Núcleo agrario', 'El Programa Estatal de Guardabosques tiene su propio formato de Solicitud Única (versión 1, revisión de noviembre de 2025).', 'SOLICITUD ÚNICA (PROGRAMA ESTATAL DE GUARDABOSQUES)'),
+    ('FORM-022', 'Programa a solicitar', 2, 'formato', 'Núcleo agrario', 'El formato pide la superficie forestal que se va a vigilar, en hectáreas.', 'Superficie Forestal a Vigilar'),
+    ('FORM-023', 'Datos de la persona propuesta', 1, 'formato', 'Persona propuesta como Guardabosque', 'El formato pide los datos de la persona que designaron las autoridades del núcleo agrario.', 'Datos generales de la persona propuesta como Guardabosque designada por las autoridades de núcleos agrarios'),
+    ('FORM-024', 'Documentación presentada, número 8', 1, 'requisito', 'Persona propuesta como Guardabosque', 'La lista de quince documentos del formato incluye el Contrato de Adhesión de la función de Guardabosque.', 'Contrato de Adhesión para realizar la función de Guardabosque')]:
+    EV[_i] = dict(id=_i, src='FPEG', cat=_cat, actor=_act, hecho=_hecho, cita=_cita, numeral=_num, gaceta=None, pdf=_pdf, usada='')
 
 def corto(e):
     if e['src'] in SRC: return SRC[e['src']][0]

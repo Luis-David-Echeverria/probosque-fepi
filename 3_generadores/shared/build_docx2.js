@@ -104,14 +104,14 @@ function cover(c) {
     para([tr(c.subtitle || "", { size: 24, color: "DCE8DF" })], { after: 300, line: 300 }),
     para([tr(c.doc || "", { size: 18, bold: true, color: "E8B36A" })], { after: 0 })];
   out.push(new Table({ width: { size: CW, type: WidthType.DXA }, columnWidths: [CW], layout: TableLayoutType.FIXED, rows: [new TableRow({
-    height: { value: land ? 4300 : 5200, rule: HeightRule.ATLEAST }, children: [new TableCell({ width: { size: CW, type: WidthType.DXA }, borders: NOB,
-      shading: { type: ShadingType.CLEAR, color: "auto", fill: GREEN }, margins: { top: 600, bottom: 500, left: 600, right: 600 }, verticalAlign: VerticalAlign.BOTTOM, children: band })] })] }));
+    height: { value: land ? 2900 : 5200, rule: HeightRule.ATLEAST }, children: [new TableCell({ width: { size: CW, type: WidthType.DXA }, borders: NOB,
+      shading: { type: ShadingType.CLEAR, color: "auto", fill: GREEN }, margins: { top: land ? 360 : 600, bottom: land ? 360 : 500, left: 600, right: 600 }, verticalAlign: VerticalAlign.BOTTOM, children: band })] })] }));
   out.push(new Paragraph({ spacing: { after: 240 }, children: [] }));
   if (c.series) {
     const runs = []; c.series.forEach((s, i) => { if (i) runs.push(tr("   ", { size: 17 })); runs.push(tr(` ${i + 1}  ${s} `, { size: 17, bold: true, color: i === c.current ? "FFFFFF" : MUTED, chip: i === c.current ? ACC : "EDEFEC" })); });
     out.push(para(runs, { after: 300 }));
   }
-  if (c.stats) { out.push(stats({ items: c.stats })); out.push(new Paragraph({ spacing: { after: 300 }, children: [] })); }
+  if (c.stats) { out.push(stats({ items: c.stats })); out.push(new Paragraph({ spacing: { after: land ? 100 : 300 }, children: [] })); }
   if (c.meta) {
     const w1 = land ? 2600 : 2400;
     out.push(new Table({ width: { size: CW, type: WidthType.DXA }, columnWidths: [w1, CW - w1], layout: TableLayoutType.FIXED,
@@ -130,13 +130,15 @@ else {
   (M.portada || []).forEach((t, i) => C.push(new Paragraph({ spacing: { after: 120, line: 290 }, children: [tr(t, { size: BODY, color: i === 0 ? MUTED : undefined })] })));
 }
 const gapP = (a = 140) => new Paragraph({ spacing: { after: a }, children: [] });
-M.blocks.forEach(b => {
+// el último espacio va mínimo para que no abra una hoja en blanco
+const finP = () => new Paragraph({ spacing: { after: 0, line: 20, lineRule: "exact" }, children: [tr("", { size: 2 })] });
+M.blocks.forEach((b, n) => {
   if (b.type === "h1") C.push(new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: !!b.brk, keepNext: true, children: [new TextRun({ text: b.t })] }));
   else if (b.type === "h2") C.push(new Paragraph({ heading: HeadingLevel.HEADING_2, keepNext: true, children: [new TextRun({ text: b.t })] }));
   else if (b.type === "h3") C.push(new Paragraph({ heading: HeadingLevel.HEADING_3, keepNext: true, children: [new TextRun({ text: b.t })] }));
   else if (b.type === "p") C.push(new Paragraph({ spacing: { after: 160, line: 300 }, keepNext: !!b.keep, children: [tr(b.t, { size: BODY, italics: b.italics, color: b.color })] }));
   else if (b.type === "bullets") b.items.forEach(t => C.push(new Paragraph({ numbering: { reference: "bul", level: 0 }, spacing: { after: 80, line: 290 }, children: [tr(t, { size: BODY })] })));
-  else if (b.type === "table") { C.push(table(b)); C.push(gapP(120)); }
+  else if (b.type === "table") { C.push(table(b)); C.push(n === M.blocks.length - 1 ? finP() : gapP(120)); }
   else if (b.type === "callout") { C.push(callout(b)); C.push(gapP(200)); }
   else if (b.type === "stats") { C.push(stats(b)); C.push(gapP(220)); }
   else if (b.type === "cards") { C.push(cards(b)); C.push(gapP(200)); }

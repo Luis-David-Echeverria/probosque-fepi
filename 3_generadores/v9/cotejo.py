@@ -13,7 +13,7 @@ from base import EV, LSTD, SRC, A, check_cite, ids_in, idkey, corto, norm
 
 LECT = json.load(open(S + 'v9/cotejo_lectura.json', encoding='utf-8'))
 usadas = set()
-for f in ('datos.json', 'hu.json', 'model_an.json', 'model_prop.json', 'model_mvp.json'):
+for f in ('datos.json', 'servicios.json', 'model_an.json', 'model_prop.json', 'model_mvp.json'):
     usadas |= set(ids_in(open(S + 'v9/' + f, encoding='utf-8').read()))
 
 _pag = {}

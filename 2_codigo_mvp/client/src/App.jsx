@@ -12,15 +12,18 @@ import Solicitud from './pages/Solicitud.jsx';
 import Configuracion from './pages/Configuracion.jsx';
 import Administracion from './pages/Administracion.jsx';
 import Dictamen from './pages/Dictamen.jsx';
-import Asignacion from './pages/Asignacion.jsx';
+import Comite, { Acta } from './pages/Comite.jsx';
+import Padron from './pages/Padron.jsx';
+import Informe from './pages/Informe.jsx';
+import { FormatoSolicitud } from './pages/Formato.jsx';
 import Resultados from './pages/Resultados.jsx';
 import Tablero from './pages/Tablero.jsx';
 import Apoyos from './pages/Apoyos.jsx';
 import Verificar from './pages/Verificar.jsx';
 
 // Título de la pestaña según la pantalla, para quien navega con lector de pantalla o con varias pestañas.
-const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/entrar', 'Entrar'], ['/resultados', 'Resultados'], ['/dictamen', 'Dictaminación'], ['/asignacion', 'Asignación de apoyos'], ['/tablero', 'Tablero'], ['/apoyos', 'Apoyos aprobados'], ['/verificar', 'Verificar un acuse'], ['/solicitudes/nueva', 'Nueva solicitud'],
-  ['/solicitudes', 'Solicitudes'], ['/configuracion', 'Configuración'], ['/administracion', 'Usuarios y bitácora'], ['/', 'Convocatoria']];
+const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/entrar', 'Entrar'], ['/resultados', 'Resultados'], ['/dictamen', 'Dictaminación'], ['/comite', 'Comité'], ['/padron', 'Padrón'], ['/informe', 'Informe anual'], ['/tablero', 'Tablero'], ['/apoyos', 'Apoyos aprobados'], ['/verificar', 'Verificar un acuse'], ['/solicitudes/nueva', 'Nueva solicitud'],
+  ['/solicitudes', 'Solicitudes'], ['/configuracion', 'Convocatorias'], ['/administracion', 'Usuarios y bitácora'], ['/', 'Convocatoria']];
 const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', admin: 'Sistemas', area: 'Área responsable', juridica: 'Unidad Jurídica', finanzas: 'Administración y Finanzas' };
 const INICIO = { ventanilla: '/solicitudes', ejecutora: '/tablero', admin: '/administracion', area: '/dictamen', juridica: '/dictamen', finanzas: '/apoyos' };
 
@@ -29,7 +32,7 @@ export default function App() {
   const ir = useNavigate();
   const { pathname } = useLocation();
   useEffect(() => { document.title = `${TITULOS.find(([r]) => pathname.startsWith(r))[1]} · Apoyos forestales PROBOSQUE`; }, [pathname]);
-  const u = s?.usuario;
+  const u = s?.usuario, es = (...perfiles) => !!u && perfiles.includes(u.perfil);
   const entrar = (datos) => { sesion.guardar(datos); setS(datos); ir(INICIO[datos.usuario.perfil]); };
   const salir = async () => { await api('/logout', { metodo: 'POST' }).catch(() => {}); sesion.borrar(); setS(null); ir('/'); };
   const Privada = ({ perfiles, children }) => !u ? <Navigate to="/entrar" replace /> : perfiles && !perfiles.includes(u.perfil) ? <Navigate to={INICIO[u.perfil]} replace /> : children;
@@ -43,18 +46,20 @@ export default function App() {
           <nav>
             <NavLink to="/" end>Convocatoria</NavLink>
             {!u && <NavLink to="/solicitud-en-linea">Solicitud en línea</NavLink>}
-            <NavLink to="/consulta">Consultar folio</NavLink>
+            {!u && <NavLink to="/consulta">Consultar folio</NavLink>}
             <NavLink to="/resultados">Resultados</NavLink>
             {!u && <NavLink to="/verificar">Verificar acuse</NavLink>}
-            <NavLink to="/calculadora">Calculadora</NavLink>
             {u && <span className="sep" aria-hidden="true" />}
-            {u?.perfil === 'ejecutora' && <NavLink to="/tablero">Tablero</NavLink>}
-            {u && ['ventanilla', 'ejecutora'].includes(u.perfil) && <NavLink to="/solicitudes" end>Solicitudes</NavLink>}
-            {u && ['area', 'juridica', 'ejecutora'].includes(u.perfil) && <NavLink to="/dictamen">Dictaminación</NavLink>}
-            {u?.perfil === 'ejecutora' && <NavLink to="/asignacion">Asignación</NavLink>}
-            {u && ['ventanilla', 'area', 'finanzas', 'ejecutora'].includes(u.perfil) && <NavLink to="/apoyos">Apoyos</NavLink>}
-            {u && ['ejecutora', 'admin'].includes(u.perfil) && <NavLink to="/configuracion">Configuración</NavLink>}
-            {u && ['ejecutora', 'admin'].includes(u.perfil) && <NavLink to="/administracion">{u.perfil === 'admin' ? 'Usuarios y bitácora' : 'Bitácora'}</NavLink>}
+            {es('ejecutora') && <NavLink to="/tablero">Tablero</NavLink>}
+            {es('ejecutora', 'admin') && <NavLink to="/configuracion">Convocatorias</NavLink>}
+            {es('ventanilla', 'ejecutora') && <NavLink to="/solicitudes" end>Solicitudes</NavLink>}
+            {es('area', 'juridica', 'ejecutora') && <NavLink to="/dictamen">Dictaminación</NavLink>}
+            {es('area') && <NavLink to="/calculadora">Calculadora</NavLink>}
+            {es('area', 'ejecutora') && <NavLink to="/comite">Comité</NavLink>}
+            {es('ventanilla', 'area', 'finanzas', 'ejecutora') && <NavLink to="/apoyos">Apoyos</NavLink>}
+            {es('area', 'juridica', 'ejecutora') && <NavLink to="/padron">Padrón</NavLink>}
+            {es('ejecutora') && <NavLink to="/informe">Informe</NavLink>}
+            {es('ejecutora', 'admin') && <NavLink to="/administracion">{u.perfil === 'admin' ? 'Usuarios y bitácora' : 'Bitácora'}</NavLink>}
           </nav>
           <div className="quien">
             {u ? <><span className="avatar" aria-hidden="true">{u.nombre[0]}</span><span className="nombre"><b>{u.nombre}</b><small>{PERFILES[u.perfil]}</small></span><button className="btn fantasma chico" onClick={salir}>Salir</button></>
@@ -67,17 +72,22 @@ export default function App() {
           <Route path="/" element={<Inicio />} />
           <Route path="/solicitud-en-linea" element={<Preregistro />} />
           <Route path="/consulta" element={<Consulta />} />
-          <Route path="/calculadora" element={<Calculadora />} />
+          <Route path="/calculadora" element={<Privada perfiles={['area']}><Calculadora /></Privada>} />
           <Route path="/resultados" element={<Resultados />} />
           <Route path="/verificar" element={<Verificar />} />
           <Route path="/verificar/:codigo" element={<Verificar />} />
           <Route path="/apoyos" element={<Privada perfiles={['ventanilla', 'area', 'finanzas', 'ejecutora']}><Apoyos usuario={u} /></Privada>} />
           <Route path="/dictamen" element={<Privada perfiles={['area', 'juridica', 'ejecutora']}><Dictamen usuario={u} /></Privada>} />
-          <Route path="/asignacion" element={<Privada perfiles={['ejecutora']}><Asignacion /></Privada>} />
+          <Route path="/comite" element={<Privada perfiles={['area', 'ejecutora']}><Comite usuario={u} /></Privada>} />
+          <Route path="/comite/sesiones/:id" element={<Privada perfiles={['area', 'ejecutora']}><Acta /></Privada>} />
+          <Route path="/padron" element={<Privada perfiles={['area', 'juridica', 'ejecutora']}><Padron /></Privada>} />
+          <Route path="/informe" element={<Privada perfiles={['ejecutora']}><Informe /></Privada>} />
           <Route path="/tablero" element={<Privada perfiles={['ejecutora', 'admin']}><Tablero /></Privada>} />
           <Route path="/entrar" element={<Entrar alEntrar={entrar} />} />
           <Route path="/solicitudes" element={<Privada perfiles={['ventanilla', 'ejecutora']}><Bandeja usuario={u} /></Privada>} />
           <Route path="/solicitudes/nueva" element={<Privada perfiles={['ventanilla']}><Nueva usuario={u} /></Privada>} />
+          <Route path="/solicitudes/:id/editar" element={<Privada perfiles={['ventanilla']}><Nueva usuario={u} /></Privada>} />
+          <Route path="/solicitudes/:id/formato" element={<Privada perfiles={['ventanilla', 'ejecutora']}><FormatoSolicitud /></Privada>} />
           <Route path="/solicitudes/:id" element={<Privada perfiles={['ventanilla', 'ejecutora']}><Solicitud usuario={u} /></Privada>} />
           <Route path="/configuracion" element={<Privada perfiles={['ejecutora', 'admin']}><Configuracion /></Privada>} />
           <Route path="/administracion" element={<Privada perfiles={['ejecutora', 'admin']}><Administracion usuario={u} /></Privada>} />

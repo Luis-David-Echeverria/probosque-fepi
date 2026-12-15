@@ -1,20 +1,20 @@
 // M5 a M7: lo que pasa con un apoyo después de que el comité lo aprueba. Contrato, firma, ministraciones, informe final, verificación en campo,
-// bajas, reintegros, reasignación de lo liberado y cierre (HU-35, HU-39 a HU-46, HU-53, HU-55). Cada paso deja su acuse en el expediente.
+// bajas, reintegros, reasignación de lo liberado y cierre (HU-12, HU-14, HU-15, HU-16, HU-17, HU-19 y HU-20). Cada paso deja su acuse en el expediente.
 import * as R from './reglas.js';
 import * as C from './constancias.js';
 
 const QUIEN = { area: 'el área responsable del programa', ventanilla: 'la Delegación', finanzas: 'la Dirección de Administración y Finanzas', ejecutora: 'la instancia ejecutora' };
 
-export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, hoy, anotar, convocatoriaVigente, sello }) {
+export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, hoy, anotar, convocatoriaVigente, convocatoriaPorId, sello }) {
   const APOYOS = `select a.*, s.folio, s.delegacion, d.nombre as delegacion_nombre, p.nombre as persona, m.nombre as municipio, k.nombre as concepto, k.programa,
-      sc.sup_factible, c.ejercicio
+      sc.sup_factible, c.ejercicio, s.convocatoria_id, k.params, s.formato->>'propuesta' as propuesta
     from apoyos a join solicitudes s on s.id=a.solicitud_id join solicitud_conceptos sc on sc.solicitud_id=a.solicitud_id and sc.concepto_id=a.concepto_id
     join conceptos k on k.id=a.concepto_id join personas p on p.id=s.persona_id join predios pr on pr.id=s.predio_id join municipios m on m.id=pr.municipio_id
     join delegaciones d on d.clave=s.delegacion join convocatorias c on c.id=s.convocatoria_id`;
   const pagado = (a) => a.pagos.filter((x) => x.dispersada).reduce((t, x) => t + x.monto, 0);
   async function cargar(donde = '', params = [], h) {
-    const filas = await q(`${APOYOS} ${donde} order by s.folio, a.id`, params), pagos = await q('select * from pagos order by numero');
-    return filas.map((a) => { const ps = pagos.filter((x) => x.apoyo_id === a.id); return { ...a, pagos: ps, etapa: R.etapa(a, ps, h) }; });
+    const filas = await q(`${APOYOS} ${donde} order by s.folio, a.id`, params), pagos = await q('select * from pagos order by numero'), plantas = await q('select * from plantas');
+    return filas.map((a) => { const ps = pagos.filter((x) => x.apoyo_id === a.id); return { ...a, pagos: ps, planta: plantas.find((x) => x.apoyo_id === a.id) || null, etapa: R.etapa(a, ps, h) }; });
   }
   const abrirApoyo = (tx, f) => tx.query('insert into apoyos (solicitud_id, concepto_id, monto) values ($1,$2,$3)', [f.solicitud_id, f.concepto_id, f.monto]);
 
@@ -25,19 +25,21 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
     exigir(a, 'Ese apoyo no existe.', 404);
     const e = a.etapa, pago = a.pagos.find((x) => x.numero === e.pago);
     exigir(e.toca, 'Este apoyo ya no tiene pasos pendientes.');
-    exigir(e.clave !== 'firma_vencida', `El plazo para firmar venció el ${a.limite_firma}. Es causa de baja (CC-105, PLAN-089, PSAH-120).`);
+    exigir(e.clave !== 'firma_vencida', `El plazo para firmar venció el ${a.limite_firma}. Es causa de baja.`);
     exigir(!['incumplimiento', 'reintegro'].includes(e.clave), 'Este apoyo tiene un incumplimiento: lo resuelve la instancia ejecutora con la baja y el reintegro.');
     exigir(u.perfil === e.toca, `Este paso le toca a ${QUIEN[e.toca]}.`, 403);
     exigir(u.perfil !== 'ventanilla' || u.delegacion === a.delegacion, 'Ese apoyo es de otra Delegación.', 403);
     const pct = Number(b.pct);
     if (e.clave === 'notificar') exigir(String(b.medio || '').trim(), 'Captura el medio por el que se notificó a la persona.');
-    if (e.clave === 'firmar' && a.programa !== 'PSAHEM') exigir(b.documento_bancario, 'Para firmar hay que recibir la copia del documento bancario (CC-066, PLAN-055).');
+    if (e.clave === 'firmar' && a.programa !== 'PSAHEM') exigir(b.documento_bancario, 'Para firmar hay que recibir la copia del documento bancario.');
     if (e.clave === 'dispersar') exigir(['transferencia', 'cheque'].includes(b.medio), 'Elige si el pago fue por transferencia o con cheque.');
+    const esperados = Number(b.esperados), entregados = Number(b.entregados);
+    if (e.clave === 'reportes') exigir(Number.isInteger(esperados) && Number.isInteger(entregados) && esperados >= 1 && esperados <= 6 && entregados >= 0 && entregados <= esperados, 'Captura cuántos reportes tocaban en el periodo y cuántos se entregaron.');
     if (e.clave === 'verificar') {
       exigir(b.pct !== '' && b.pct != null && pct >= 0 && pct <= 100, 'Captura el porcentaje de la superficie en el que se realizaron las actividades, de 0 a 100.');
-      exigir(b.minuta, 'Sin la minuta de verificación firmada no se puede liberar el pago (PSAH-024).');
+      exigir(b.minuta, 'Sin la minuta de verificación firmada no se puede liberar el pago.');
     }
-    const consecutivo = e.clave === 'contrato' ? (await uno(`select count(*)::int as n from apoyos a join conceptos k on k.id=a.concepto_id where k.programa=$1 and a.contrato is not null`, [a.programa])).n + 1 : 0;
+    const consecutivo = e.clave === 'contrato' ? (await uno(`select count(*)::int as n from apoyos a join conceptos k on k.id=a.concepto_id where k.programa=$1 and k.convocatoria_id=$2 and a.contrato is not null`, [a.programa, a.convocatoria_id])).n + 1 : 0;
     await db.transaction(async (tx) => {
       const acuse = (tipo, datos) => C.sellar(tx, llave, { solicitud_id: a.solicitud_id, folio: a.folio, tipo, fecha: h, usuario: u, datos: { concepto: a.concepto, ...datos } });
       let detalle = '';
@@ -53,6 +55,12 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
         const ms = R.ministraciones(a.programa, a.sup_factible, a.monto); detalle = `${a.contrato}, ${ms.length} ministración${ms.length > 1 ? 'es' : ''}`;
         for (const m of ms) await tx.query('insert into pagos (apoyo_id, numero, monto) values ($1,$2,$3)', [a.id, m.numero, m.monto]);
         await acuse('contrato', { contrato: a.contrato, monto: a.monto, superficie: a.sup_factible, ministraciones: ms.map((m) => m.monto) });
+      } else if (e.clave === 'reportes') {   // el monto de la ministración baja con los reportes que no se entregaron (PEGR-065, PEGR-068)
+        const monto = R.montoPorReportes(pago.monto, esperados, entregados); detalle = `ministración ${pago.numero}: ${entregados} de ${esperados} reportes`;
+        await tx.query('update pagos set reportes_esperados=$1, reportes_entregados=$2, monto=$3, cancelada=$4 where id=$5', [esperados, entregados, monto, monto === 0, pago.id]);
+        await acuse('reportes', { ministracion: pago.numero, reportes: `${entregados} de ${esperados}`, monto });
+      } else if (e.clave === 'informar') {
+        await tx.query('update apoyos set comprobada=$1 where id=$2', [h, a.id]); await acuse('informe_nucleo', { contrato: a.contrato });
       } else if (e.clave === 'solicitar') {
         detalle = `ministración ${pago.numero}`; await tx.query('update pagos set solicitada=$1 where id=$2', [h, pago.id]);
       } else if (e.clave === 'dispersar') {
@@ -74,7 +82,7 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
       const ahora = (await tx.query('select * from apoyos where id=$1', [a.id])).rows[0], ps = (await tx.query('select * from pagos where apoyo_id=$1', [a.id])).rows;
       if (R.etapa(ahora, ps, h).clave === 'cerrado' && !ahora.cerrada) {
         await tx.query('update apoyos set cerrada=$1 where id=$2', [h, a.id]);
-        await acuse('cierre', { contrato: a.contrato, pagado: ps.filter((x) => x.dispersada).reduce((t, x) => t + x.monto, 0), realizado_pct: ahora.pct });
+        await acuse('cierre', { contrato: a.contrato, pagado: ps.filter((x) => x.dispersada).reduce((t, x) => t + x.monto, 0), ...(ahora.pct != null && { realizado_pct: ahora.pct }) });
       }
     });
     return (await cargar('where a.id=$1', [id], h))[0];
@@ -96,7 +104,7 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
     });
     return (await cargar('where a.id=$1', [id], h))[0];
   }
-  // Un reintegro solo se cierra con el depósito registrado (HU-53).
+  // Un reintegro solo se cierra con el depósito registrado (HU-19).
   async function reintegro(id, u) {
     const h = await hoy(), llave = await sello(), a = (await cargar('where a.id=$1', [id], h))[0];
     exigir(a, 'Ese apoyo no existe.', 404); exigir(a.etapa.clave === 'reintegro', 'Este apoyo no tiene un reintegro pendiente.');
@@ -110,18 +118,20 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
 
   // Lo que queda libre del presupuesto de un programa por bajas, reintegros y pagos proporcionales, y la siguiente solicitud de la lista de espera
   // (PSAH-127, CC-117, PLAN-096).
-  async function liberado(programa) {
-    const h = await hoy(), c = await convocatoriaVigente();
-    const asig = await uno('select * from asignaciones where convocatoria_id=$1 and programa=$2 and publicada', [c.id, programa]);
-    if (!asig) return null;
-    const comprometido = (await cargar('where k.programa=$1', [programa], h))
+  async function liberado(programa, convocatoria) {
+    const h = await hoy(), c = convocatoria || await convocatoriaVigente();
+    const { presupuesto } = await uno('select sum(presupuesto) as presupuesto from asignaciones where convocatoria_id=$1 and programa=$2 and publicada', [c.id, programa]);
+    if (presupuesto == null) return null;
+    const comprometido = (await cargar('where k.programa=$1 and s.convocatoria_id=$2', [programa, c.id], h))
       .reduce((t, a) => t + (a.baja_fecha ? (a.reintegro_fecha ? 0 : a.reintegro || 0) : a.cerrada ? pagado(a) : a.monto), 0);
     const siguiente = await uno(`select sc.solicitud_id, sc.concepto_id, sc.monto, sc.orden, s.folio, k.nombre as concepto from solicitud_conceptos sc join solicitudes s on s.id=sc.solicitud_id
-      join conceptos k on k.id=sc.concepto_id where k.programa=$1 and sc.lista='espera' order by sc.orden limit 1`, [programa]);
-    return { disponible: Math.round((asig.presupuesto - comprometido) * 100) / 100, siguiente: siguiente || null };
+      join conceptos k on k.id=sc.concepto_id join asignaciones x on x.sesion_id=sc.sesion_id and x.publicada
+      where k.programa=$1 and s.convocatoria_id=$2 and sc.lista='espera' order by sc.sesion_id, sc.orden limit 1`, [programa, c.id]);
+    return { disponible: Math.round((presupuesto - comprometido) * 100) / 100, siguiente: siguiente || null };
   }
   async function reasignar(programa, u, b = {}) {
-    const acuerdo = String(b.acuerdo || '').trim(), h = await hoy(), llave = await sello(), l = await liberado(programa);
+    const c = b.convocatoria ? await convocatoriaPorId(b.convocatoria) : await convocatoriaVigente();
+    const acuerdo = String(b.acuerdo || '').trim(), h = await hoy(), llave = await sello(), l = await liberado(programa, c);
     exigir(l, 'Los resultados de este programa no se han publicado.'); exigir(acuerdo, 'Captura el acuerdo del comité que autoriza la reasignación.');
     exigir(l.siguiente, 'No hay solicitudes en la lista de espera de este programa.');
     exigir(l.siguiente.monto <= l.disponible, `Lo disponible (${l.disponible}) no alcanza para la siguiente solicitud de la lista de espera, que necesita ${l.siguiente.monto}.`);
@@ -135,9 +145,9 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
     return { folio: f.folio };
   }
 
-  // Avance de los apoyos por programa: sale de los mismos registros, sin captura adicional (HU-55).
-  async function resumen() {
-    const todos = await cargar('', [], await hoy()), salida = [];
+  // Avance de los apoyos por programa: sale de los mismos registros, sin captura adicional (HU-20).
+  async function resumen(convocatoria) {
+    const todos = await cargar('where ($1::int is null or s.convocatoria_id=$1)', [convocatoria ?? null], await hoy()), salida = [];
     for (const p of await q('select clave, nombre from programas where en_mvp order by clave')) {
       const m = todos.filter((a) => a.programa === p.clave); if (!m.length) continue;
       const suma = (l, fn) => Math.round(l.reduce((t, a) => t + fn(a), 0) * 100) / 100, bajas = m.filter((a) => a.baja_fecha);
@@ -148,14 +158,44 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
     return salida;
   }
 
+  // Entrega de planta de Plantaciones: el área emite el vale y la Delegación registra cuando se recoge en el vivero (PLAN-007, PLAN-074, PLAN-077, PLAN-079).
+  async function emitirVale(id, u, b = {}) {
+    const h = await hoy(), llave = await sello(), a = (await cargar('where a.id=$1', [id], h))[0];
+    exigir(a, 'Ese apoyo no existe.', 404); exigir(a.programa === 'PLAN', 'Solo Plantaciones Sustentables entrega planta.');
+    exigir(!a.baja_fecha && !a.cerrada, 'Este apoyo ya está cerrado o dado de baja.'); exigir(!a.planta, 'Este apoyo ya tiene su vale de salida de planta.');
+    const especie = String(b.especie || '').trim(), vivero = String(b.vivero || '').trim(), piezas = Number(b.piezas), tope = Math.floor(a.sup_factible * (a.params?.plantaMax || 2500));
+    exigir(especie.length > 2, 'Captura la especie.'); exigir(vivero.length > 2, 'Captura el vivero donde se recoge.');
+    exigir(Number.isInteger(piezas) && piezas > 0 && piezas <= tope, `Para ${a.sup_factible} hectáreas se pueden entregar hasta ${tope} piezas.`);
+    const { n } = await uno('select count(*)::int as n from plantas p join apoyos x on x.id=p.apoyo_id join solicitudes s on s.id=x.solicitud_id where s.convocatoria_id=$1', [a.convocatoria_id]), vale = `VP-${a.ejercicio}-${String(n + 1).padStart(3, '0')}`, limite = R.limitePlanta(h);
+    await db.transaction(async (tx) => {
+      await tx.query('insert into plantas (apoyo_id, especie, piezas, vivero, vale, emitido, limite) values ($1,$2,$3,$4,$5,$6,$7)', [a.id, especie, piezas, vivero, vale, h, limite]);
+      await C.sellar(tx, llave, { solicitud_id: a.solicitud_id, folio: a.folio, tipo: 'vale_planta', fecha: h, usuario: u, datos: { vale, especie, piezas, vivero, limite_planta: limite } });
+      await anotar(tx, u, 'emitir vale de planta', 'apoyo', a.folio, `${vale}: ${piezas} piezas de ${especie}`);
+    });
+    return (await cargar('where a.id=$1', [id], h))[0];
+  }
+  async function entregarPlanta(id, u) {
+    const h = await hoy(), llave = await sello(), a = (await cargar('where a.id=$1', [id], h))[0];
+    exigir(a, 'Ese apoyo no existe.', 404); exigir(u.delegacion === a.delegacion, 'Ese apoyo es de otra Delegación.', 403);
+    exigir(a.planta && !a.planta.entregada, 'Este apoyo no tiene planta pendiente de entregar.');
+    await db.transaction(async (tx) => {
+      await tx.query('update plantas set entregada=$1 where id=$2', [h, a.planta.id]);
+      await C.sellar(tx, llave, { solicitud_id: a.solicitud_id, folio: a.folio, tipo: 'entrega_planta', fecha: h, usuario: u, datos: { vale: a.planta.vale, especie: a.planta.especie, piezas: a.planta.piezas, vivero: a.planta.vivero } });
+      await anotar(tx, u, 'entregar planta', 'apoyo', a.folio, `${a.planta.vale}: ${a.planta.piezas} piezas`);
+    });
+    return (await cargar('where a.id=$1', [id], h))[0];
+  }
+
   app.get('/api/apoyos', conSesion('ventanilla', 'area', 'finanzas', 'ejecutora'), ruta(async (req, res) => {
     const u = req.usuario;
     res.json(await cargar('where ($1::text is null or s.delegacion=$1)', [u.perfil === 'ventanilla' ? u.delegacion : null], await hoy()));
   }));
   app.post('/api/apoyos/:id/avanzar', conSesion('ventanilla', 'area', 'finanzas'), ruta(async (req, res) => res.json(await avanzar(req.params.id, req.usuario, req.body))));
   app.post('/api/apoyos/:id/baja', conSesion('ejecutora'), ruta(async (req, res) => res.json(await baja(req.params.id, req.usuario, req.body))));
+  app.post('/api/apoyos/:id/planta', conSesion('area'), ruta(async (req, res) => res.status(201).json(await emitirVale(req.params.id, req.usuario, req.body))));
+  app.post('/api/apoyos/:id/planta/entregar', conSesion('ventanilla'), ruta(async (req, res) => res.json(await entregarPlanta(req.params.id, req.usuario))));
   app.post('/api/apoyos/:id/reintegro', conSesion('ejecutora'), ruta(async (req, res) => res.json(await reintegro(req.params.id, req.usuario))));
-  app.post('/api/asignacion/:programa/reasignar', conSesion('ejecutora'), ruta(async (req, res) => res.status(201).json(await reasignar(req.params.programa, req.usuario, req.body))));
+  app.post('/api/comite/:programa/reasignar', conSesion('ejecutora'), ruta(async (req, res) => res.status(201).json(await reasignar(req.params.programa, req.usuario, req.body))));
 
-  return { cargar, abrirApoyo, avanzar, baja, reintegro, liberado, reasignar, resumen };
+  return { cargar, abrirApoyo, avanzar, baja, reintegro, liberado, reasignar, resumen, emitirVale, entregarPlanta };
 }

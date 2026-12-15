@@ -1,51 +1,44 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, fecha } from '../api.js';
-import { Campo, Documentos, Error, FichaPreregistro, ProgramasSolicitud, conceptosDe } from './comunes.jsx';
+import { Documentos, Error, FichaPreregistro } from './comunes.jsx';
+import CamposSolicitud, { SOLICITUD_VACIA, conceptosDe, useDocumentos } from './CamposSolicitud.jsx';
+import Formato from './Formato.jsx';
 
-// Pre-registro en línea: la persona llena su Solicitud Única antes de ir a la Delegación (HU-58).
-// Sigue el orden del formato FO-PB-501A: I persona solicitante, II predio, III programas, IV documentos.
+// Solicitud en línea: la persona llena su Solicitud Única antes de ir a la Delegación y la imprime en el formato oficial.
 export default function Preregistro() {
   const [c, setC] = useState(null);
-  const [f, setF] = useState({ tipo: 'propietario', nombre: '', curp: '', representante: false, predio: '', municipio_id: '', localidad: '', certificado: false,
-    refrendo: false, refrendo_folio: '', doc_legal_vigente: false });
-  const [sel, setSel] = useState({});            // concepto id → superficie
-  const [datos, setDatos] = useState({});        // concepto id → datos propios del concepto
-  const [docs, setDocs] = useState([]); const [listos, setListos] = useState(new Set());
-  const [error, setError] = useState(''); const [enviando, setEnviando] = useState(false); const [hecho, setHecho] = useState(null);
+  const [f, setF] = useState(SOLICITUD_VACIA);
+  const [sel, setSel] = useState({}); const [datos, setDatos] = useState({}); const [listos, setListos] = useState(new Set());
+  const [error, setError] = useState(''); const [enviando, setEnviando] = useState(false); const [hecho, setHecho] = useState(null); const [ver, setVer] = useState(false);
+  const docs = useDocumentos(f, sel);
   useEffect(() => { api('/publico/convocatoria').then(setC).catch((x) => setError(x.message)); }, []);
-  const pon = (campo) => (e) => setF({ ...f, [campo]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
-  const ids = useMemo(() => Object.keys(sel).map(Number), [sel]);
-  const elegidos = c?.conceptos ? c.conceptos.filter((k) => ids.includes(k.id)) : [];
-  const admiteRefrendo = elegidos.length > 0 && elegidos.every((k) => k.refrendo);
-  useEffect(() => {
-    if (!ids.length) return setDocs([]);
-    api('/publico/requisitos', { metodo: 'POST', cuerpo: { conceptos: ids, tipo: f.tipo, representante: f.representante, certificado: f.certificado,
-      refrendo: f.refrendo && admiteRefrendo, docLegalVigente: f.doc_legal_vigente } }).then(setDocs).catch(() => {});
-  }, [ids, f.tipo, f.representante, f.certificado, f.refrendo, f.doc_legal_vigente, admiteRefrendo]);
 
   if (!c) return error ? <Error texto={error} /> : <p className="nota">Cargando…</p>;
+  const municipio = c.municipios?.find((m) => String(m.id) === String(f.municipio_id)), elegidos = c.conceptos?.filter((k) => k.id in sel) || [];
+  // El formato se llena con lo que se acaba de capturar en esta pantalla: la consulta pública nunca regresa datos personales.
+  if (hecho && ver) return (<>
+    <div className="fila entre no-imprimir"><button className="btn fantasma" onClick={() => setVer(false)}>Volver</button><button className="btn" onClick={() => window.print()}>Imprimir</button></div>
+    <Formato s={{ ejercicio: c.ejercicio, folio: hecho.clave, refrendo: f.refrendo ? f.refrendo_folio : '', tipo: f.tipo, nombre: f.nombre, formato: f.formato, predio: f.predio, municipio: municipio?.nombre, localidad: f.localidad, certificado: f.certificado,
+      conceptos: elegidos.map((k) => ({ clave: k.clave, programa: k.programa, superficie: sel[k.id], datos: datos[k.id] })), documentos: docs, entregados: new Set() }} />
+  </>);
   if (hecho) return (
     <section className="angosto">
-      <h1>Tu pre-registro quedó guardado</h1>
+      <h1>Tu solicitud quedó guardada</h1>
       <FichaPreregistro r={hecho} />
-      <div className="fila fin no-imprimir"><button className="btn fantasma" onClick={() => window.print()}>Imprimir</button><Link className="btn" to="/">Volver a la convocatoria</Link></div>
+      <div className="fila fin no-imprimir"><button className="btn fantasma" onClick={() => window.print()}>Imprimir esta hoja</button><button className="btn" onClick={() => { setVer(true); window.scrollTo({ top: 0 }); }}>Ver mi Solicitud Única</button></div>
     </section>
   );
-  const abierta = c.publicada && c.hoy >= c.inicio && c.hoy <= c.cierre;
-  if (!abierta) return <section className="angosto"><h1>Solicitud en línea</h1><p className="tarjeta">Por ahora no hay una convocatoria con recepción abierta.</p></section>;
+  if (!c.publicada || !c.recibe) return <section className="angosto"><h1>Solicitud en línea</h1><p className="tarjeta">Por ahora no hay una convocatoria con recepción abierta.</p></section>;
 
-  const municipio = c.municipios.find((m) => String(m.id) === String(f.municipio_id));
   const delegacion = municipio && c.delegaciones.find((d) => d.clave === municipio.delegacion);
-  const fuera = (k) => sel[k.id] !== '' && ((k.sup_min != null && Number(sel[k.id]) < k.sup_min) || (k.sup_max != null && Number(sel[k.id]) > k.sup_max));
   const marcar = (n, v) => { const s = new Set(listos); v ? s.add(n) : s.delete(n); setListos(s); };
-  const faltan = docs.filter((d) => !listos.has(d.numero)).length;
-
+  const faltan = docs.filter((d) => !listos.has(d.numero)).length, cierre = elegidos[0]?.recepcion.cierre || c.cierre;
   const guardar = async (e) => {
     e.preventDefault(); setError(''); setEnviando(true);
     try {
-      setHecho(await api('/publico/preregistros', { metodo: 'POST', cuerpo: { ...f, municipio_id: Number(f.municipio_id), refrendo_folio: f.refrendo && admiteRefrendo ? f.refrendo_folio : '',
-        conceptos: conceptosDe(sel, datos), listos: docs.filter((d) => listos.has(d.numero)).map((d) => d.numero) } }));
+      setHecho(await api('/publico/preregistros', { metodo: 'POST', cuerpo: { ...f, municipio_id: Number(f.municipio_id), refrendo_folio: f.refrendo ? f.refrendo_folio : '', conceptos: conceptosDe(sel, datos),
+        listos: docs.filter((d) => listos.has(d.numero)).map((d) => d.numero) } }));
       window.scrollTo({ top: 0 });
     } catch (x) { setError(x.message); window.scrollTo({ top: 0, behavior: 'smooth' }); } finally { setEnviando(false); }
   };
@@ -55,46 +48,16 @@ export default function Preregistro() {
       <h1>Solicitud en línea</h1>
       <p className="entrada">Llena aquí tu Solicitud Única antes de ir a la Delegación.</p>
       <Error texto={error} />
-      <div className="tarjeta">
-        <h2><span className="paso">I</span> Persona solicitante</h2>
-        <div className="rejilla">
-          <Campo etiqueta="Soy"><select value={f.tipo} onChange={pon('tipo')}>{c.tipos.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Campo>
-          <Campo etiqueta="CURP" ayuda="De la persona física o de quien representa."><input value={f.curp} maxLength={18} onChange={(e) => setF({ ...f, curp: e.target.value.toUpperCase() })} /></Campo>
-          <Campo etiqueta="Nombre o denominación" ancho="doble"><input value={f.nombre} onChange={pon('nombre')} required /></Campo>
-        </div>
-        <label className="marca-linea"><input type="checkbox" checked={f.representante} onChange={pon('representante')} /> Gestiona un representante legal</label>
-      </div>
-      <div className="tarjeta">
-        <h2><span className="paso">II</span> Predio</h2>
-        <div className="rejilla">
-          <Campo etiqueta="Nombre del predio" ancho="doble"><input value={f.predio} onChange={pon('predio')} required /></Campo>
-          <Campo etiqueta="Municipio"><select value={f.municipio_id} onChange={pon('municipio_id')} required><option value="">Elige un municipio</option>{c.municipios.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></Campo>
-          <Campo etiqueta="Localidad"><input value={f.localidad} onChange={pon('localidad')} /></Campo>
-        </div>
-        {delegacion && <p className="aviso ok">Te corresponde la Delegación Regional Forestal <b>{delegacion.nombre}</b>: {delegacion.direccion}.</p>}
-        <label className="marca-linea"><input type="checkbox" checked={f.certificado} onChange={pon('certificado')} /> El predio tiene certificado de manejo forestal</label>
-      </div>
-      <div className="tarjeta">
-        <h2><span className="paso">III</span> Programas y conceptos</h2>
-        <ProgramasSolicitud conceptos={c.conceptos} fichas={c.fichas} sel={sel} setSel={setSel} datos={datos} setDatos={setDatos} />
-        {admiteRefrendo && <div className="refrendo">
-          <label className="marca-linea"><input type="checkbox" checked={f.refrendo} onChange={pon('refrendo')} /> Es refrendo o mantenimiento de un ejercicio anterior</label>
-          {f.refrendo && <div className="rejilla">
-            <Campo etiqueta="Folio anterior"><input value={f.refrendo_folio} onChange={(e) => setF({ ...f, refrendo_folio: e.target.value.toUpperCase() })} placeholder="PB2501007" required /></Campo>
-            <label className="marca-linea"><input type="checkbox" checked={f.doc_legal_vigente} onChange={pon('doc_legal_vigente')} /> Mi documentación legal ya está en PROBOSQUE y tiene tres años o menos</label>
-          </div>}
-        </div>}
-      </div>
+      <CamposSolicitud enLinea c={c} {...{ f, setF, sel, setSel, datos, setDatos }}
+        avisoMunicipio={delegacion && <p className="aviso ok">Te corresponde la Delegación Regional Forestal <b>{delegacion.nombre}</b>: {delegacion.direccion}.</p>} />
       <div className="tarjeta">
         <h2><span className="paso">IV</span> Documentos que ya tengo</h2>
-        {docs.length === 0 ? <p className="nota">Elige al menos un concepto para ver los documentos que te corresponden.</p> : <>
+        {docs.length === 0 ? <p className="nota">Elige un programa para ver los documentos que te corresponden.</p> : <>
           <Documentos docs={docs} marcados={listos} alCambiar={marcar} verbo="listos" />
-          <p className={faltan ? 'aviso' : 'aviso ok'}>{faltan
-            ? `Te falta reunir ${faltan} documento${faltan > 1 ? 's' : ''}. Puedes guardar tu pre-registro y llevarlos a la Delegación antes del ${fecha(c.cierre)}.`
-            : 'Tienes todos los documentos. Llévalos en original a la Delegación.'}</p></>}
+          {faltan > 0 && <p className="aviso">Te falta reunir {faltan} documento{faltan > 1 ? 's' : ''} antes del {fecha(cierre)}.</p>}</>}
       </div>
       <div className="fila fin"><Link className="btn fantasma" to="/">Cancelar</Link>
-        <button className="btn" disabled={enviando || !ids.length || elegidos.some(fuera)}>{enviando ? 'Guardando…' : 'Guardar pre-registro'}</button></div>
+        <button className="btn" disabled={enviando || !Object.keys(sel).length}>{enviando ? 'Guardando…' : 'Guardar mi solicitud'}</button></div>
     </form>
   );
 }

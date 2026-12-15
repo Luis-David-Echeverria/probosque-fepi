@@ -1,29 +1,22 @@
-// Pruebas de dictaminación, asignación y resultados (HU-30, HU-31, HU-34, HU-35, HU-36), con una base en memoria.
+// Pruebas de dictaminación, asignación y resultados (HU-08, HU-09, HU-12 y HU-13), con una base en memoria.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { abrir } from '../src/db.js';
 import { crearApp } from '../src/app.js';
+import { levantar } from '../utiles/pruebas.js';
 import { puntaje, asignar } from '../src/reglas.js';
-import { CLAVE_DEMO, CRITERIOS_2026 } from '../src/semilla.js';
+import { CRITERIOS_2026 } from '../src/semilla.js';
 
 const criterios = CRITERIOS_2026.PSAHEM.map(([numero, texto, opciones]) => ({ numero, texto, opciones }));
 const todas = (indice) => Object.fromEntries(criterios.map((c) => [c.numero, indice]));
-const db = await abrir(null);
-const srv = crearApp(db).listen(0);
-const base = `http://localhost:${srv.address().port}/api`;
-test.after(() => { srv.close(); return db.close(); });
-async function api(ruta, { token, ...o } = {}) {
-  const r = await fetch(base + ruta, { ...o, headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) }, body: o.body && JSON.stringify(o.body) });
-  return { estado: r.status, datos: await r.json() };
-}
-const entrar = async (usuario) => (await api('/login', { method: 'POST', body: { usuario, clave: CLAVE_DEMO } })).datos.token;
-const toluca = await entrar('ventanilla.toluca'), area = await entrar('area.tecnica'), juridica = await entrar('juridica'), ejecutora = await entrar('ejecutora');
+const { api, T, estado, visitar, juridico, aprobar } = await levantar(test), { toluca, area, ejecutora } = T;
 const cat = (await api('/catalogos', { token: toluca })).datos;
 const alta = cat.conceptos.find((k) => k.clave === 'PSA-ALTA').id;
 async function turnada(nombre, superficie, fecha) {   // una solicitud completa y turnada
   const s = (await api('/solicitudes', { method: 'POST', token: toluca, body: { tipo: 'propietario', nombre, predio: 'Predio de prueba', municipio_id: cat.municipios.find((m) => m.nombre === 'Toluca').id,
     conceptos: [{ id: alta, superficie }], entregados: [1, 2, 3, 4], fecha_recepcion: fecha } })).datos;
   await api(`/solicitudes/${s.id}/turnar`, { method: 'POST', token: toluca });
+  await visitar(s, { cobertura: 80 });
   return s;
 }
 const uno = await turnada('Persona de prueba Uno', 100, '2026-03-03'), dos = await turnada('Persona de prueba Dos', 100, '2026-03-04'), tres = await turnada('Persona de prueba Tres', 50, '2026-03-05');
@@ -45,7 +38,7 @@ test('RN-9: sin tabla de puntos publicada cuenta el orden de recepción (CC-039,
 });
 
 
-test('HU-30: el dictamen técnico pide calificar toda la tabla y guarda el puntaje; solo lo emite el área responsable', async () => {
+test('HU-08: el dictamen técnico pide calificar toda la tabla y guarda el puntaje; solo lo emite el área responsable', async () => {
   const ruta = `/dictamen/${uno.id}/tecnico/${alta}`;
   assert.equal((await api(ruta, { method: 'PUT', token: toluca, body: {} })).estado, 403);
   const incompleto = await api(ruta, { method: 'PUT', token: area, body: { factible: true, sup_factible: 100, respuestas: { 1: 0 } } });
@@ -55,16 +48,21 @@ test('HU-30: el dictamen técnico pide calificar toda la tabla y guarda el punta
   assert.equal((await api(`/dictamen/${dos.id}/tecnico/${alta}`, { method: 'PUT', token: area, body: { factible: true, sup_factible: 100, respuestas: todas(0) } })).datos.puntos, 100);
   assert.equal((await api(`/dictamen/${tres.id}/tecnico/${alta}`, { method: 'PUT', token: area, body: { factible: false, motivo: 'Cobertura menor al mínimo' } })).estado, 200);
 });
-test('HU-31 y HU-34: el dictamen jurídico va por separado, y no se asigna mientras falte un dictamen', async () => {
-  assert.equal((await api(`/dictamen/${uno.id}/juridico`, { method: 'PUT', token: area, body: { procedente: true } })).estado, 403);
-  for (const s of [uno, dos]) assert.equal((await api(`/dictamen/${s.id}/juridico`, { method: 'PUT', token: juridica, body: { procedente: true } })).estado, 200);
-  const falta = await api('/asignacion/PSAHEM', { method: 'POST', token: ejecutora, body: { presupuesto: 400000, acuerdo: 'CT-01/2026' } });
-  assert.equal(falta.estado, 400); assert.match(falta.datos.error, /Faltan dictámenes/);
-  assert.equal((await api(`/dictamen/${tres.id}/juridico`, { method: 'PUT', token: juridica, body: { procedente: true } })).estado, 200);
+test('El dictamen jurídico revisa cada punto del expediente y no se puede ir al comité mientras falte un dictamen', async () => {
+  assert.equal((await api(`/dictamen/${uno.id}/juridico`, { method: 'PUT', token: area, body: {} })).estado, 403);
+  const incompleto = await api(`/dictamen/${uno.id}/juridico`, { method: 'PUT', token: T.juridica, body: { puntos: { propiedad: true } } });
+  assert.equal(incompleto.estado, 400); assert.match(incompleto.datos.error, /Falta revisar 3 puntos/);
+  assert.equal((await juridico(uno, ['litigio'])).datos.resultado, 'no_procedente');
+  assert.match((await api('/dictamen', { token: area })).datos.filas.find((f) => f.id === uno.id).motivo_juridico, /No cumple: sin conflictos ni litigios/);
+  for (const s of [uno, dos]) assert.equal((await juridico(s)).datos.resultado, 'procedente');
+  await assert.rejects(aprobar('PSAHEM', 400000, 'CT-01/2026'), /primero cierra la recepción/);   // CONV-092
+  await estado('cerrada');
+  await assert.rejects(aprobar('PSAHEM', 400000, 'CT-01/2026'), /Faltan dictámenes en 1/);
+  assert.equal((await juridico(tres)).estado, 200);
 });
-test('HU-34, HU-35 y HU-36: con presupuesto para una sola, gana el puntaje más alto, la otra queda en espera y los totales publicados salen de los registros', async () => {
+test('HU-12 y HU-13: con presupuesto para una sola, gana el puntaje más alto, la otra queda en espera y los totales publicados salen de los registros', async () => {
   assert.equal((await api('/publico/resultados')).datos.length, 0);
-  assert.equal((await api('/asignacion/PSAHEM', { method: 'POST', token: ejecutora, body: { presupuesto: 400000, acuerdo: 'CT-01/2026' } })).estado, 201);
+  await aprobar('PSAHEM', 400000, 'CT-01/2026');
   const [r] = (await api('/publico/resultados')).datos;
   assert.deepEqual(r.beneficiarias.map((f) => [f.folio, f.monto]), [[dos.folio, 350000]]);
   assert.deepEqual(r.espera.map((f) => f.folio), [uno.folio]); assert.deepEqual(r.no_factibles.map((f) => f.folio), [tres.folio]);
@@ -72,7 +70,7 @@ test('HU-34, HU-35 y HU-36: con presupuesto para una sola, gana el puntaje más 
   assert.ok(!JSON.stringify(r).includes('Persona de prueba'));
   assert.equal((await api(`/publico/folio/${dos.folio}`)).datos.resultado[0].lista, 'beneficiaria');
   assert.equal((await api(`/dictamen/${uno.id}/tecnico/${alta}`, { method: 'PUT', token: area, body: { factible: false, motivo: 'Cambio tardío' } })).estado, 400);
-  assert.equal((await api('/asignacion/PSAHEM', { method: 'POST', token: ejecutora, body: { presupuesto: 900000, acuerdo: 'CT-02/2026' } })).estado, 400);
+  await assert.rejects(aprobar('PSAHEM', 900000, 'CT-02/2026'), /No hay expedientes/);
 });
 test('El tablero cuenta las solicitudes por Delegación y por programa', async () => {
   const t = (await api('/tablero', { token: ejecutora })).datos;
@@ -80,13 +78,14 @@ test('El tablero cuenta las solicitudes por Delegación y por programa', async (
   assert.equal(t.porPrograma[0].superficie, 250);
 });
 test('Los datos de ejemplo se cargan completos y con las mismas reglas', async () => {
-  const otra = await abrir(null); await (await import('../src/ejemplo.js')).cargarEjemplo(otra);
-  const n = async (sql) => (await otra.query(sql)).rows[0].n;
-  assert.equal(await n('select count(*)::int as n from solicitudes'), 15);
-  assert.equal(await n(`select count(*)::int as n from solicitud_conceptos where tecnico='factible' and puntos between 40 and 100`), 8);
-  // la segunda parte deja Capturando Carbono publicado, con un apoyo cerrado, uno en pago y uno por notificar, y sus acuses
-  const s = crearApp(otra).locals.servicios; await (await import('../src/ejemplo.js')).avanzarEjemplo(otra, s);
-  assert.deepEqual((await s.cargar('', [], '2026-03-10')).map((a) => [a.municipio, a.etapa.clave]), [['Lerma', 'notificar'], ['Texcoco', 'cerrado'], ['Atlacomulco', 'recibido']]);
-  assert.equal(await n(`select count(*)::int as n from constancias c join solicitudes s on s.id=c.solicitud_id join predios p on p.id=s.predio_id join municipios m on m.id=p.municipio_id where m.nombre='Texcoco'`), 14);
+  const { cargarEjemplo, avanzarEjemplo } = await import('../src/ejemplo.js'), otra = await abrir(null); await cargarEjemplo(otra);
+  const q = async (sql) => (await otra.query(sql)).rows, s = crearApp(otra).locals.servicios; await avanzarEjemplo(otra, s);
+  // al menos cinco solicitudes dictaminadas de cada programa, para que el comité tenga qué repartir
+  const listas = await q(`select k.programa, count(*)::int as n from solicitud_conceptos sc join solicitudes s on s.id=sc.solicitud_id join conceptos k on k.id=sc.concepto_id join convocatorias c on c.id=s.convocatoria_id
+    where c.ejercicio=2026 and sc.tecnico is not null and s.juridico is not null group by 1 order by 1`);
+  assert.deepEqual(listas.map((x) => [x.programa, x.n]), [['CC', 6], ['PEG', 5], ['PLAN', 6], ['PSAHEM', 8]]);
+  assert.deepEqual((await s.cargar('', [], '2026-03-26')).map((a) => [a.municipio, a.etapa.clave]), [['Toluca', 'cerrado'], ['Lerma', 'cerrado'], ['Metepec', 'verificar'], ['Texcoco', 'cerrado'], ['Atlacomulco', 'reintegro'],
+    ['Zacualpan', 'cerrado'], ['Amanalco', 'comprobar'], ['Villa del Carbón', 'dispersar']]);
+  assert.deepEqual((await q('select programa, fecha, estado from sesiones_comite where convocatoria_id=(select id from convocatorias where ejercicio=2026)')), [{ programa: 'PLAN', fecha: '2026-03-26', estado: 'convocada' }]);
   await otra.close();
 });

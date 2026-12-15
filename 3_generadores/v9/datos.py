@@ -134,6 +134,7 @@ assert {p for p in probs} == {x.strip() for n in NEC for x in n[6].split(',')}, 
 fnec = [f[3] for v in MOD.values() for f in v[2]]
 assert sorted(fnec) == sorted(n[0] for n in NEC) and len(set(fnec)) == len(fnec), 'funciones y necesidades no cuadran'
 OLD = {v: k for k, v in MAPN.items()}
+next(n for n in NEC if 'PEGR-006' in n[7])[7].extend(['FORM-021', 'FORM-022', 'FORM-023'])   # la designación usa el formato propio de Guardabosques
 json.dump(dict(PROB=PROB, PEV=PEV, NEC=NEC, PART=PART, ETAPAS=ETAPAS, USA=USA, MOD=MOD, MAPN=MAPN, MAPP=MAPP),
           open(S + 'v9/datos.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 print('problemas', len(PROB), '| necesidades', len(NEC), '| particularidades', sum(len(v) for v in PART.values()), '| funciones', len(fnec))

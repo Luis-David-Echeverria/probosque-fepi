@@ -5,10 +5,10 @@ sys.path.insert(0,S+'shared')
 from base import EV, LSTD, ids_in, idkey, corto, ubic, origen
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
-D=json.load(open(S+'v9/datos.json',encoding='utf-8')); HU=json.load(open(S+'v9/hu.json',encoding='utf-8'))
+D=json.load(open(S+'v9/datos.json',encoding='utf-8'))
 sys.path.insert(0,S+'v9')
-from servicios import servicios, origen_historia
-SERV=servicios(D,HU); SDE={s['hu']:s for s in SERV}
+from servicios import servicios, como, origen_historia, COMUNES
+SERV=HU=servicios(D)
 COT=json.load(open(S+'v9/cotejo.json',encoding='utf-8'))
 ETN={e[0]:e[1] for e in D['ETAPAS']}; ETD={e[0]:e[2] for e in D['ETAPAS']}
 wb=Workbook()
@@ -24,23 +24,23 @@ def sheet(ws,head,rows,widths):
     ws.freeze_panes='A2'; ws.auto_filter.ref=ws.dimensions
 ws=wb.active; ws.title='Resumen'
 ws['A1']='Matriz de trazabilidad · PROBOSQUE'; ws['A1'].font=Font(name='Arial',size=14,bold=True,color='1F4D3A')
-ws['A2']='Cadena: fuente oficial → evidencia cotejada → problema → necesidad → servicio del módulo → historia de usuario → entrega e iteración.'; ws['A2'].font=F
+ws['A2']='Cadena: fuente oficial → evidencia cotejada → problema → necesidad → servicio → historia de usuario → entrega.'; ws['A2'].font=F
 rows=[('Problemas',"=COUNTA(Problemas!A:A)-1"),('Necesidades',"=COUNTA(Necesidades!A:A)-1"),('Particularidades por programa',"=COUNTA(Particularidades!A:A)-1"),
       ('Módulos',"=COUNTA(Módulos!A:A)-1"),('Servicios de la propuesta',"=COUNTA(Servicios!A:A)-1"),('Historias de usuario',"=COUNTA(Historias!A:A)-1"),('Puntos totales',"=SUM(Historias!H:H)"),
-      ('Puntos del MVP (entrega 1)',"=SUMIF(Historias!I:I,1,Historias!H:H)"),('Necesidades sin historia',"=COUNTIF(Necesidades!J:J,0)"),('Evidencias citadas',"=COUNTA(Cotejo!A:A)-1"),('Cotejadas: cita textual en la fuente','=COUNTIF(Cotejo!I:I,"Textual")'),('Cotejadas: por lectura de la fuente','=COUNTIF(Cotejo!I:I,"Por lectura")'),('Datos contados en listados','=COUNTIF(Cotejo!I:I,"Dato contado")'),('Pendientes de cotejar','=COUNTIF(Cotejo!I:I,"Pendiente")')]
+      ('Necesidades cubiertas por un servicio','=COUNTIF(Necesidades!J:J,">0")'),('Necesidades sin servicio (función común o fuera)','=COUNTIF(Necesidades!J:J,0)'),('Evidencias citadas',"=COUNTA(Cotejo!A:A)-1"),('Cotejadas: cita textual en la fuente','=COUNTIF(Cotejo!I:I,"Textual")'),('Cotejadas: por lectura de la fuente','=COUNTIF(Cotejo!I:I,"Por lectura")'),('Datos contados en listados','=COUNTIF(Cotejo!I:I,"Dato contado")'),('Pendientes de cotejar','=COUNTIF(Cotejo!I:I,"Pendiente")')]
 for i,(a,f) in enumerate(rows,4):
     ws.cell(row=i,column=1,value=a).font=F; c=ws.cell(row=i,column=2,value=f); c.font=FB
 ws.column_dimensions['A'].width=34; ws.column_dimensions['B'].width=14
 sheet(wb.create_sheet('Problemas'),['ID','Problema','Actor al que afecta','Solución','Origen'],[[p[0],p[2],p[3],p[4],origen(D['PEV'][p[0]])] for p in D['PROB']],[8,70,40,55,70])
 nec_rows=[]
 for i,n in enumerate(D['NEC'],2):
-    nec_rows.append([n[0],n[1],ETN[n[1]],n[2],n[3],n[4],n[5],n[6],origen(n[7]),f'=COUNTIF(Historias!D:D,A{i})'])
-sheet(wb.create_sheet('Necesidades'),['ID','Módulo','Nombre del módulo','Actor','Necesidad','Descripción procedimental','Programas','Problema','Origen / documento que lo justifica','Historias'],nec_rows,[9,8,22,28,50,70,25,11,55,10])
+    nec_rows.append([n[0],n[1],ETN[n[1]],n[2],n[3],n[4],n[5],n[6],origen(n[7]),f'=COUNTIF(Servicios!F:F,"*"&A{i}&"*")',COMUNES.get(n[0],'')])
+sheet(wb.create_sheet('Necesidades'),['ID','Módulo','Nombre del módulo','Actor','Necesidad','Descripción procedimental','Programas','Problema','Origen / documento que lo justifica','Servicios que la cubren','Nota'],nec_rows,[9,8,22,28,50,70,25,11,55,12,45])
 sheet(wb.create_sheet('Particularidades'),['Programa','Necesidad','Particularidad','Origen'],[[k,r[0],r[1],origen(r[2])] for k,v in D['PART'].items() for r in v],[35,11,80,55])
-sheet(wb.create_sheet('Módulos'),['ID','Módulo','Descripción','Servicios','Necesidades','Meta'],[[k,v[0],ETD[k],'\n'.join(f"{s['id']} {s['nombre']}" for s in SERV if s['mod']==k),', '.join(dict.fromkeys(s['nec'] for s in SERV if s['mod']==k)),v[1]] for k,v in D['MOD'].items()],[7,24,60,60,30,50])
-sheet(wb.create_sheet('Servicios'),['ID','Módulo','Servicio','Qué ofrece','Necesidad','Historia'],[[s['id'],ETN[s['mod']],s['nombre'],s['hace'],s['nec'],s['hu']] for s in SERV],[9,26,45,80,11,9])
-sheet(wb.create_sheet('Historias'),['ID','Título','Descripción','Necesidad','Servicio','Pruebas de aceptación','Prioridad','Puntos','Entrega','Iteración','Origen'],
-      [[h['id'],h['t'],f"Como {h['rol']}, quiero {h['quiero']}, para {h['para']}.",h['nec'],SDE[h['id']]['id'],'\n'.join('• '+p for p in h['pa']),h['pri'],h['pts'],h['ent'],h['it'],origen_historia(h,SDE,D)] for h in HU],[8,32,60,11,9,70,10,8,8,9,70])
+sheet(wb.create_sheet('Módulos'),['ID','Módulo','Descripción','Servicios','Necesidades','Meta'],[[k,v[0],ETD[k],'\n'.join(f"{s['id']} {s['nombre']}" for s in SERV if s['mod']==k),', '.join(n[0] for n in D['NEC'] if n[1]==k),v[1]] for k,v in D['MOD'].items() if k!='BC'],[7,24,60,50,30,50])
+sheet(wb.create_sheet('Servicios'),['ID','Módulo','Servicio','Qué se obtiene','Funciones que incluye','Necesidades','Historia'],[[s['id'],ETN[s['mod']],s['nombre'],s['obtiene'],'\n'.join('• '+x for x in s['funciones']),', '.join(s['nec']),s['hu']] for s in SERV],[9,26,40,55,60,24,9])
+sheet(wb.create_sheet('Historias'),['ID','Título','Descripción','Servicio','Necesidades','Pruebas de aceptación','Prioridad','Puntos','Entrega','Iteración','Origen'],
+      [[h['hu'],h['nombre'],como(h),h['id'],', '.join(h['nec']),'\n'.join('• '+p for p in h['pa']),h['pri'],h['pts'],h['ent'],h['it'],origen_historia(h)] for h in HU],[8,32,70,9,24,60,10,8,8,9,70])
 ws=wb.create_sheet('Plan de entregas')
 sheet(ws,['Iteración','Entrega','Historias','Puntos','Velocidad supuesta','Holgura'],[],[10,10,12,10,18,10])
 its=sorted({h['it'] for h in HU})
