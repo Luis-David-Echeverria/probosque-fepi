@@ -22,6 +22,8 @@ export function fecha(s, conDia = false) {
   const dia = conDia ? DIAS[new Date(Date.UTC(a, m - 1, d)).getUTCDay()] + ' ' : '';
   return `${dia}${d} de ${MESES[m - 1]} de ${a}`;
 }
-export const pesos = (n) => n == null ? 'Sin monto' : n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+export const pesos = (n) => n == null ? 'Sin monto' : n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: Number.isInteger(n) ? 0 : 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
+// Guardabosques apoya a una persona, no una superficie
+export const cantidad = (n, programa) => (programa === 'PEG' ? '1 persona' : n == null ? '—' : `${n.toLocaleString('es-MX')} ha`);
 export const ESTADOS = { pendiente: 'Pendiente', completa: 'Completa', turnada: 'Turnada', desechada: 'Desechada', factible: 'Factible', no_factible: 'No factible',
-  procedente: 'Procedente', no_procedente: 'No procedente', beneficiaria: 'Beneficiaria', espera: 'Lista de espera', publicada: 'Publicada', cerrado: 'Cerrado', baja: 'Baja' };
+  procedente: 'Procedente', no_procedente: 'No procedente', beneficiaria: 'Beneficiaria', espera: 'Lista de espera', publicada: 'Publicada', borrador: 'Borrador', cerrada: 'Recepción cerrada', cerrado: 'Cerrado', baja: 'Baja' };

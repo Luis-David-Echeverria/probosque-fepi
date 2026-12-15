@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, pesos, ESTADOS } from '../api.js';
+import { api, cantidad, pesos, ESTADOS } from '../api.js';
 import { Error } from './comunes.jsx';
 
 // Tablero de la instancia ejecutora: cómo va la recepción en todas las Delegaciones (HU-56).
@@ -35,12 +35,12 @@ export default function Tablero() {
           <div className="tarjeta">
             <h2>Por programa</h2>
             <table className="tabla"><thead><tr><th>Programa</th><th className="der">Solicitudes</th><th className="der">Superficie</th><th className="der">Monto solicitado</th></tr></thead>
-              <tbody>{t.porPrograma.map((p) => <tr key={p.nombre}><td>{p.nombre}</td><td className="der">{p.solicitudes}</td><td className="der">{p.superficie.toLocaleString('es-MX')} ha</td><td className="der">{pesos(p.monto)}</td></tr>)}</tbody></table>
+              <tbody>{t.porPrograma.map((p) => <tr key={p.nombre}><td>{p.nombre}</td><td className="der">{p.solicitudes}</td><td className="der">{p.clave === 'PEG' ? '—' : cantidad(p.superficie)}</td><td className="der">{pesos(p.monto)}</td></tr>)}</tbody></table>
           </div>
           <div className="tarjeta">
             <h2>Documentos que más faltan</h2>
             {t.faltantes.length === 0 ? <p className="nota">Ninguna solicitud tiene documentos faltantes.</p>
-              : <ol className="lista-docs">{t.faltantes.map((f) => <li key={f.numero} value={f.numero}>{f.descripcion} <small>· falta en {f.veces}</small></li>)}</ol>}
+              : <ol className="lista-docs">{t.faltantes.map((f) => <li key={f.numero} value={f.numero % 100}>{f.descripcion} <small>· falta en {f.veces}</small></li>)}</ol>}
           </div>
         </div>
       </div>

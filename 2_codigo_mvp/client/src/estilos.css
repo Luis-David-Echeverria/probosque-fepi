@@ -165,3 +165,24 @@ h2.con-relleno { padding: 1.2rem 1.5rem 0; }
 @media (max-width: 720px) { .nombre { display: none; } .barra nav { order: 3; flex-basis: 100%; overflow-x: auto; flex-wrap: nowrap; } .barra nav a { white-space: nowrap; } .quien { margin-left: auto; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { .no-imprimir { display: none !important; } body { background: #fff; } main { padding: 0; } .tarjeta { box-shadow: none; } .docs li:not(.si) .num::after { content: ' (falta)'; } }
+/* visita, comité, formato oficial */
+.tarjeta .entre > h2, .tarjeta .entre > h3 { margin: 0; } .tarjeta .entre { margin-bottom: .6rem; }
+textarea { font: inherit; padding: .6rem .75rem; border: 1.5px solid var(--borde); border-radius: 10px; background: #fff; color: var(--tinta); width: 100%; resize: vertical; } textarea:focus { outline: 3px solid var(--hoja); outline-offset: 1px; border-color: var(--hoja); }
+.al-campo { margin-bottom: .8rem; } .en-linea { flex-direction: row; align-items: center; margin: 0; gap: .6rem; } .en-linea select { width: auto; }
+.programas button:disabled { color: var(--gris); border-style: dashed; cursor: not-allowed; }
+.estado.borrador { background: var(--ambar-f); color: var(--ambar); } .estado.cerrada { background: var(--azul-f); color: var(--azul); }
+.tramos-apoyo.cuatro { grid-template-columns: repeat(4, 1fr); } .tramos-apoyo.siete { grid-template-columns: repeat(7, 1fr); } @media (max-width: 560px) { .tramos-apoyo.cuatro, .tramos-apoyo.siete { grid-template-columns: repeat(2, 1fr); } }
+.asistentes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 0 1.5rem; } .asistentes .marca-linea { align-items: flex-start; }
+.visita { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: start; } @media (max-width: 560px) { .visita { grid-template-columns: 1fr; } }
+.croquis { width: 200px; height: 200px; background: var(--niebla); border-radius: 10px; } .croquis polygon { fill: var(--liquen); stroke: var(--pino); stroke-width: 2; stroke-linejoin: round; } .croquis circle { fill: var(--pino); } .croquis text { font-size: 11px; font-weight: 650; fill: var(--tinta); }
+.calculo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1rem 1.5rem; background: var(--papel); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: .6rem; } .cumple { color: var(--pino); } .no-cumple { color: var(--rojo); }
+.puntos-j td { padding: .55rem .5rem; } .puntos-j label { display: inline-flex; gap: .4rem; align-items: center; cursor: pointer; }
+.informe td:first-child { color: var(--gris); } .informe th.der { white-space: normal; max-width: 12rem; }
+.formato { background: #fff; color: #000; max-width: 900px; margin: 1rem auto; padding: 1.6rem 1.8rem; box-shadow: var(--sombra); font-size: .82rem; line-height: 1.4; overflow-x: auto; }
+.formato .cabeza { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 2px solid #000; padding-bottom: .5rem; margin-bottom: .7rem; } .formato h1 { font-size: 1.35rem; margin: 0; text-align: right; } .formato h1 small { display: block; font-size: .78rem; font-weight: 550; }
+.formato h2 { font-size: .9rem; background: #e7e7e7; padding: .25rem .5rem; margin: .9rem 0 0; display: block; letter-spacing: 0; } .formato h2.corte { border-top: 2px dashed #000; margin-top: 1.2rem; }
+.formato td, .formato th { border: 1px solid #777; padding: .3rem .5rem; } .formato tr:last-child td { border-bottom: 1px solid #777; } .formato th { font-weight: 600; width: 22%; } .formato td:first-child { padding-left: .5rem; }
+.formato p { margin: .5rem 0; } .formato .chica { font-size: .74rem; } .formato .equis { width: 3rem; text-align: center; font-weight: 700; } .programas-f td { line-height: 1.75; }
+.renglon { display: inline-block; min-width: 3.2rem; border-bottom: 1px solid #000; text-align: center; font-weight: 650; padding: 0 .3rem; } .renglon.largo { min-width: 60%; text-align: left; } .marca-x { white-space: pre; }
+.firmas-f { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin: 2.4rem 0 .6rem; text-align: center; } .firmas-f div { border-top: 1px solid #000; padding-top: .25rem; } .formato footer { border-top: 1px solid #777; padding-top: .5rem; margin-top: 1rem; font-size: .74rem; }
+@media print { .formato { box-shadow: none; padding: 0; margin: 0; max-width: none; font-size: 8.4pt; } .formato .salto { break-before: page; } .formato table, .firmas-f, .firmas div { break-inside: avoid; } .formato h2, .formato .equis { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

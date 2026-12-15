@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { api, fecha, pesos } from '../api.js';
 import { Estado, Error, Expediente, FichaPreregistro } from './comunes.jsx';
 const TEXTO = {
-  pendiente: 'Faltan documentos. Entrégalos en tu Delegación a más tardar en la fecha límite; después de ese día la solicitud se desecha.',
-  completa: 'Tu solicitud tiene todos sus documentos. Sigue la visita técnica y la dictaminación.',
-  turnada: 'Tu expediente ya se envió al área que lo va a dictaminar.',
+  pendiente: 'Entrega los documentos que faltan en tu Delegación a más tardar en la fecha límite.',
+  completa: 'Tu solicitud tiene todos sus documentos.',
+  turnada: 'Tu expediente está en dictaminación.',
   desechada: 'La solicitud se desechó porque no se completaron los documentos dentro del plazo.',
 };
 export default function Consulta() {
@@ -21,13 +21,13 @@ export default function Consulta() {
       {r && r.clave && <FichaPreregistro r={r} />}
       {r && !r.clave && (
         <div className="tarjeta">
-          <div className="fila entre"><h2 className="folio">{r.folio}</h2><Estado valor={r.estado} /></div>
-          <p>{TEXTO[r.estado]}</p>
+          <div className="fila entre"><h2 className="folio">{r.folio}</h2>{!r.resultado?.length && <Estado valor={r.estado} />}</div>
+          {!r.resultado?.length && <p>{TEXTO[r.estado]}</p>}
           <dl className="datos"><div><dt>Recibida</dt><dd>{fecha(r.fecha_recepcion, true)}</dd></div>
             {r.estado === 'pendiente' && <div><dt>Fecha límite</dt><dd><b>{fecha(r.fecha_limite, true)}</b></dd></div>}</dl>
           {r.resultado?.length > 0 && <><h3>Resultado publicado</h3><ul className="avisos">{r.resultado.map((x) => <li key={x.concepto}>{x.concepto}: <Estado valor={x.lista} />{x.lista === 'beneficiaria' && <> · apoyo de <b>{pesos(x.monto)}</b></>}</li>)}</ul></>}
           {r.apoyos?.length > 0 && <><h3>Seguimiento del apoyo</h3><ul className="avisos">{r.apoyos.map((x) => <li key={x.concepto}>{x.concepto}: <b>{x.etapa}</b></li>)}</ul></>}
-          {r.faltantes.length > 0 && <><h3>Documentos que faltan</h3><ol className="lista-docs">{r.faltantes.map((d) => <li key={d.numero} value={d.numero}>{d.descripcion}</li>)}</ol></>}
+          {r.faltantes.length > 0 && <><h3>Documentos que faltan</h3><ol className="lista-docs">{r.faltantes.map((d) => <li key={d.numero} value={d.numero % 100}>{d.descripcion}</li>)}</ol></>}
           <h3>Acuses de tu trámite</h3><Expediente acuses={r.acuses} />
         </div>
       )}

@@ -1,121 +1,79 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { api, fecha } from '../api.js';
-import { Campo, Documentos, Error, ProgramasSolicitud, conceptosDe } from './comunes.jsx';
+import { Campo, Documentos, Error } from './comunes.jsx';
+import CamposSolicitud, { SOLICITUD_VACIA, cargarEn, conceptosDe, useDocumentos } from './CamposSolicitud.jsx';
 
-// Captura en el orden del formato FO-PB-501A: I persona solicitante, II predio, III programas, IV documentos.
+// Captura en ventanilla y modificación antes de turnar, en el orden del formato FO-PB-501A: I persona solicitante, II predio, III programas, IV documentos.
 export default function Nueva({ usuario }) {
-  const ir = useNavigate();
+  const ir = useNavigate(), { id } = useParams(); const [folio, setFolio] = useState('');
   const [cat, setCat] = useState(null);
-  const [f, setF] = useState({ fecha_recepcion: '', tipo: 'propietario', nombre: '', curp: '', representante: false, persona_id: null,
-    predio: '', municipio_id: '', localidad: '', certificado: false, refrendo: false, refrendo_folio: '', doc_legal_vigente: false });
-  const [sel, setSel] = useState({});            // concepto id → superficie
-  const [datos, setDatos] = useState({});        // concepto id → datos propios del concepto
-  const [docs, setDocs] = useState([]); const [marcados, setMarcados] = useState(new Set());
+  const [f, setF] = useState({ ...SOLICITUD_VACIA, fecha_recepcion: '' });
+  const [sel, setSel] = useState({}); const [datos, setDatos] = useState({}); const [marcados, setMarcados] = useState(new Set());
   const [clavePre, setClavePre] = useState(''); const [pre, setPre] = useState(null);
   const [sugeridas, setSugeridas] = useState([]); const [predios, setPredios] = useState([]); const [error, setError] = useState(''); const [enviando, setEnviando] = useState(false);
-  useEffect(() => { api('/catalogos').then((c) => { setCat(c); setF((x) => ({ ...x, fecha_recepcion: c.hoy })); }).catch((x) => setError(x.message)); }, []);
-  const pon = (campo) => (e) => setF({ ...f, [campo]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
-  const ids = useMemo(() => Object.keys(sel).map(Number), [sel]);
-  const elegidos = cat ? cat.conceptos.filter((k) => ids.includes(k.id)) : [];
-  const admiteRefrendo = elegidos.length > 0 && elegidos.every((k) => k.refrendo);
-
-  useEffect(() => {
-    if (!ids.length) return setDocs([]);
-    api('/publico/requisitos', { metodo: 'POST', cuerpo: { conceptos: ids, tipo: f.tipo, representante: f.representante, certificado: f.certificado,
-      refrendo: f.refrendo && admiteRefrendo, docLegalVigente: f.doc_legal_vigente } }).then(setDocs).catch(() => {});
-  }, [ids, f.tipo, f.representante, f.certificado, f.refrendo, f.doc_legal_vigente, admiteRefrendo]);
-  useEffect(() => {   // HU-18: proponer personas ya registradas
+  const docs = useDocumentos(f, sel);
+  useEffect(() => { api('/catalogos').then((c) => { setCat(c); setF((x) => ({ ...x, fecha_recepcion: c.hoy })); }).catch((x) => setError(x.message));
+    if (id) api(`/solicitudes/${id}`).then((s) => { cargarEn({ ...s, nombre: s.persona }, { setF, setSel, setDatos }); setF((x) => ({ ...x, persona_id: s.persona_id })); setMarcados(new Set(s.documentos.filter((d) => d.entregado).map((d) => d.numero))); setFolio(s.folio); }).catch((x) => setError(x.message));
+  }, [id]);
+  useEffect(() => {   // proponer personas ya registradas
     const q = f.curp.length >= 5 ? f.curp : f.nombre;
     if (f.persona_id || q.trim().length < 5) return setSugeridas([]);
     const t = setTimeout(() => api('/personas?q=' + encodeURIComponent(q)).then(setSugeridas).catch(() => {}), 250);
     return () => clearTimeout(t);
   }, [f.curp, f.nombre, f.persona_id]);
 
-  if (!cat) return error ? <Error texto={error} /> : <p className="nota">Cargando…</p>;
+  if (!cat || (id && !folio)) return error ? <Error texto={error} /> : <p className="nota">Cargando…</p>;
   const municipio = cat.municipios.find((m) => String(m.id) === String(f.municipio_id));
   const ajeno = municipio && municipio.delegacion !== usuario.delegacion;
-  const faltan = docs.filter((d) => !marcados.has(d.numero));
+  const faltan = docs.filter((d) => !marcados.has(d.numero)).length;
   const marcar = (n, v) => { const s = new Set(marcados); v ? s.add(n) : s.delete(n); setMarcados(s); };
+  const fallo = (x) => { setError(x.message); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
-  const cargarPre = async () => {   // HU-59: trae lo que la persona ya capturó en línea
+  const cargarPre = async () => {   // trae lo que la persona ya capturó en línea
     setError('');
-    try {
-      const p = await api('/preregistros/' + encodeURIComponent(clavePre.trim()));
-      setF((x) => ({ ...x, tipo: p.tipo, nombre: p.nombre, curp: p.curp || '', representante: p.representante, persona_id: null, predio: p.predio, municipio_id: String(p.municipio_id),
-        localidad: p.localidad || '', certificado: p.certificado, refrendo: !!p.refrendo_folio, refrendo_folio: p.refrendo_folio || '', doc_legal_vigente: p.doc_legal_vigente }));
-      setSel(Object.fromEntries(p.conceptos.map((k) => [k.id, String(k.superficie)]))); setDatos(Object.fromEntries(p.conceptos.filter((k) => k.datos).map((k) => [k.id, k.datos])));
-      setMarcados(new Set()); setPre(p);
-    } catch (x) { setPre(null); setError(x.message); }
+    try { const p = await api('/preregistros/' + encodeURIComponent(clavePre.trim())); cargarEn(p, { setF, setSel, setDatos }); setMarcados(new Set()); setPre(p); } catch (x) { setPre(null); fallo(x); }
   };
   const guardar = async (e) => {
     e.preventDefault(); setError(''); setEnviando(true);
     try {
-      const s = await api('/solicitudes', { metodo: 'POST', cuerpo: { ...f, preregistro: pre?.clave, municipio_id: Number(f.municipio_id), refrendo_folio: f.refrendo && admiteRefrendo ? f.refrendo_folio : '',
+      const s = await api(id ? `/solicitudes/${id}` : '/solicitudes', { metodo: id ? 'PUT' : 'POST', cuerpo: { ...f, preregistro: pre?.clave, municipio_id: Number(f.municipio_id), refrendo_folio: f.refrendo ? f.refrendo_folio : '',
         conceptos: conceptosDe(sel, datos), entregados: docs.filter((d) => marcados.has(d.numero)).map((d) => d.numero) } });
-      ir(`/solicitudes/${s.id}?nuevo=1`);
-    } catch (x) { setError(x.message); window.scrollTo({ top: 0, behavior: 'smooth' }); } finally { setEnviando(false); }
+      ir(`/solicitudes/${s.id}${id ? '' : '?nuevo=1'}`);
+    } catch (x) { fallo(x); } finally { setEnviando(false); }
   };
 
   return (
     <form onSubmit={guardar}>
-      <h1>Nueva solicitud</h1>
+      <h1>{id ? `Modificar ${folio}` : 'Nueva solicitud'}</h1>
       <Error texto={error} />
-      <div className="tarjeta">
+      {!id && <div className="tarjeta">
         <div className="fila">
-          <label className="campo crece"><span>Clave de pre-registro en línea</span><input value={clavePre} onChange={(e) => setClavePre(e.target.value.toUpperCase())} placeholder="PRE-7K4M2Q" /></label>
-          <button type="button" className="btn fantasma" disabled={!clavePre.trim()} onClick={cargarPre}>Traer datos</button>
+          <Campo etiqueta="Clave de pre-registro en línea" ancho="crece"><input value={clavePre} onChange={(e) => setClavePre(e.target.value.toUpperCase())} placeholder="PRE-7K4M2Q" /></Campo>
+          <button type="button" className="btn fantasma al-campo" disabled={!clavePre.trim()} onClick={cargarPre}>Traer datos</button>
         </div>
-        {pre ? <p className="aviso ok">Se cargó el pre-registro {pre.clave}, hecho el {fecha(pre.creado)}. Revisa los datos contra los originales y marca los documentos que entrega.</p>
-          : null}
-      </div>
-      <div className="tarjeta">
-        <h2><span className="paso">I</span> Persona solicitante</h2>
-        <div className="rejilla">
-          <Campo etiqueta="Tipo de persona"><select value={f.tipo} onChange={pon('tipo')}>{cat.tipos.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Campo>
-          <Campo etiqueta="CURP" ayuda="De la persona física o de quien representa."><input value={f.curp} maxLength={18} onChange={(e) => setF({ ...f, curp: e.target.value.toUpperCase(), persona_id: null })} /></Campo>
-          <Campo etiqueta="Nombre o denominación" ancho="doble"><input value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value, persona_id: null })} required /></Campo>
-        </div>
-        {sugeridas.length > 0 && <div className="sugeridas"><span>Ya registrada:</span>{sugeridas.map((p) => (
-          <button type="button" key={p.id} onClick={() => { setF({ ...f, persona_id: p.id, nombre: p.nombre, curp: p.curp || '', tipo: p.tipo }); setPredios(p.predios || []); setSugeridas([]); }}>{p.nombre}{p.curp ? ` · ${p.curp}` : ''}</button>))}</div>}
-        {f.persona_id && <p className="nota">Se usará la persona ya registrada.</p>}
-        <label className="marca-linea"><input type="checkbox" checked={f.representante} onChange={pon('representante')} /> Gestiona un representante legal</label>
-      </div>
-      <div className="tarjeta">
-        <h2><span className="paso">II</span> Predio</h2>
-        {f.persona_id && predios.length > 0 && <div className="sugeridas"><span>Predios que ya tiene registrados:</span>{predios.map((p) => (
+        {pre && <p className="aviso ok">Se cargó el pre-registro {pre.clave}, hecho el {fecha(pre.creado)}.</p>}
+      </div>}
+      <CamposSolicitud c={cat} {...{ f, setF, sel, setSel, datos, setDatos }}
+        sugerencias={sugeridas.length > 0 ? <div className="sugeridas"><span>Ya registrada:</span>{sugeridas.map((p) => (
+          <button type="button" key={p.id} onClick={() => { setF({ ...f, persona_id: p.id, nombre: p.nombre, curp: p.curp || '', tipo: p.tipo }); setPredios(p.predios || []); setSugeridas([]); }}>{p.nombre}{p.curp ? ` · ${p.curp}` : ''}</button>))}</div>
+          : f.persona_id && !id && <p className="nota">Se usará la persona ya registrada.</p>}
+        predios={f.persona_id && predios.length > 0 && <div className="sugeridas"><span>Predios que ya tiene registrados:</span>{predios.map((p) => (
           <button type="button" key={p.id} onClick={() => setF({ ...f, predio: p.nombre, municipio_id: String(p.municipio_id), localidad: p.localidad || '', certificado: p.certificado })}>{p.nombre} · {p.municipio}</button>))}</div>}
-        <div className="rejilla">
-          <Campo etiqueta="Nombre del predio" ancho="doble"><input value={f.predio} onChange={pon('predio')} required /></Campo>
-          <Campo etiqueta="Municipio"><select value={f.municipio_id} onChange={pon('municipio_id')} required><option value="">Elige un municipio</option>{cat.municipios.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></Campo>
-          <Campo etiqueta="Localidad"><input value={f.localidad} onChange={pon('localidad')} /></Campo>
-        </div>
-        {ajeno && <p className="error">Ese municipio corresponde a la Delegación {cat.delegaciones.find((d) => d.clave === municipio.delegacion)?.nombre}. La solicitud solo se recibe en esa Delegación.</p>}
-        <label className="marca-linea"><input type="checkbox" checked={f.certificado} onChange={pon('certificado')} /> El predio tiene certificado de manejo forestal</label>
-      </div>
-      <div className="tarjeta">
-        <h2><span className="paso">III</span> Programas y conceptos</h2>
-        <ProgramasSolicitud conceptos={cat.conceptos} fichas={cat.fichas} sel={sel} setSel={setSel} datos={datos} setDatos={setDatos} />
-        {admiteRefrendo && <div className="refrendo">
-          <label className="marca-linea"><input type="checkbox" checked={f.refrendo} onChange={pon('refrendo')} /> Es refrendo o mantenimiento de un ejercicio anterior</label>
-          {f.refrendo && <div className="rejilla">
-            <Campo etiqueta="Folio anterior"><input value={f.refrendo_folio} onChange={(e) => setF({ ...f, refrendo_folio: e.target.value.toUpperCase() })} placeholder="PB2501007" required /></Campo>
-            <label className="marca-linea"><input type="checkbox" checked={f.doc_legal_vigente} onChange={pon('doc_legal_vigente')} /> La documentación legal está en archivo y tiene tres años o menos</label>
-          </div>}
-        </div>}
-      </div>
-      <div className="tarjeta">
+        avisoMunicipio={ajeno && <p className="error">Ese municipio corresponde a la Delegación {cat.delegaciones.find((d) => d.clave === municipio.delegacion)?.nombre}.</p>} />
+      {!id && <div className="tarjeta">
         <h2><span className="paso">IV</span> Documentos entregados</h2>
-        {docs.length === 0 ? <p className="nota">Elige al menos un concepto para ver los documentos que aplican.</p> : <>
-          {pre && pre.listos.length > 0 && <p className="nota">En su pre-registro la persona indicó que ya tenía los documentos {pre.listos.join(', ')}.</p>}
+        {docs.length === 0 ? <p className="nota">Elige un programa para ver los documentos que aplican.</p> : <>
+          {pre?.listos?.length > 0 && <div className="fila"><button type="button" className="btn fantasma chico" onClick={() => setMarcados(new Set(pre.listos))}>Marcar los {pre.listos.length} que indicó en su pre-registro</button></div>}
           <Documentos docs={docs} marcados={marcados} alCambiar={marcar} />
-          <p className={faltan.length ? 'aviso' : 'aviso ok'}>{faltan.length
-            ? `Faltan ${faltan.length} documento${faltan.length > 1 ? 's' : ''}. Al guardar se calcula la fecha límite de ${cat.convocatoria.plazo_dias} días hábiles, sin pasar del ${fecha(cat.convocatoria.cierre)}.`
-            : 'La solicitud está completa. Al guardar se emite el comprobante de recepción.'}</p></>}
-        <Campo etiqueta="Fecha de recepción"><input type="date" value={f.fecha_recepcion} max={cat.hoy} onChange={pon('fecha_recepcion')} required /></Campo>
-      </div>
-      <div className="fila fin"><button type="button" className="btn fantasma" onClick={() => ir('/solicitudes')}>Cancelar</button>
-        <button className="btn" disabled={enviando || !ids.length || ajeno}>{enviando ? 'Guardando…' : 'Recibir solicitud'}</button></div>
+          {faltan > 0 && <p className="aviso">Faltan {faltan} documento{faltan > 1 ? 's' : ''}: tendrá {cat.convocatoria.plazo_dias} días hábiles para entregarlos.</p>}</>}
+        <div className="rejilla">
+          <Campo etiqueta="Fecha de recepción"><input type="date" value={f.fecha_recepcion} max={cat.hoy} onChange={(e) => setF({ ...f, fecha_recepcion: e.target.value })} required /></Campo>
+          <Campo etiqueta="Observaciones a los documentos" ancho="doble"><input value={f.formato.observaciones || ''} onChange={(e) => setF({ ...f, formato: { ...f.formato, observaciones: e.target.value } })} /></Campo>
+        </div>
+      </div>}
+      <div className="fila fin"><button type="button" className="btn fantasma" onClick={() => ir(id ? `/solicitudes/${id}` : '/solicitudes')}>Cancelar</button>
+        <button className="btn" disabled={enviando || !Object.keys(sel).length || ajeno}>{enviando ? 'Guardando…' : id ? 'Guardar cambios' : 'Recibir solicitud'}</button></div>
     </form>
   );
 }

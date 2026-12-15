@@ -15,33 +15,33 @@ export default function Inicio() {
   if (!c) return <p className="nota">Cargando…</p>;
   if (!c.publicada) return <section className="angosto"><h1>Convocatoria</h1><p className="tarjeta">Por ahora no hay una convocatoria publicada.</p></section>;
   const dias = (x) => Date.parse(x) / 86400000;
-  const abierta = c.hoy >= c.inicio && c.hoy <= c.cierre;
+  const abierta = c.estado === 'publicada' && c.hoy >= c.inicio && c.hoy <= c.cierre;
   const avance = Math.max(0, Math.min(100, ((dias(c.hoy) - dias(c.inicio)) / (dias(c.cierre) - dias(c.inicio))) * 100));
   const porPrograma = c.conceptos.reduce((a, k) => ({ ...a, [k.programa_nombre]: [...(a[k.programa_nombre] || []), k] }), {});
   return (
     <>
       <section className="portada">
         <Bosque />
-        <h1>{abierta ? <>Recibimos solicitudes hasta el {fecha(c.cierre)}</> : c.hoy < c.inicio ? <>La recepción abre el {fecha(c.inicio)}</> : <>La convocatoria {c.ejercicio} cerró el {fecha(c.cierre)}</>}</h1>
-        <p>Llena tu Solicitud Única en línea y preséntala con tus documentos en la Delegación Regional Forestal del municipio donde está tu predio, de lunes a viernes de 9:00 a 17:00. Si te falta un documento tienes {c.plazo_dias} días hábiles para llevarlo.</p>
+        <h1>{abierta ? <>Recibimos solicitudes hasta el {fecha(c.cierre)}</> : c.hoy < c.inicio ? <>La recepción abre el {fecha(c.inicio)}</> : c.estado === 'cerrada' ? <>La recepción {c.ejercicio} está cerrada</> : <>La recepción {c.ejercicio} cerró el {fecha(c.cierre)}</>}</h1>
+        <p>Llena tu Solicitud Única en línea y preséntala con tus documentos en la Delegación Regional Forestal del municipio de tu predio.</p>
         <div className="ventana" role="img" aria-label={`Recepción del ${fecha(c.inicio)} al ${fecha(c.cierre)}`}>
           <div className="riel"><i style={{ width: `${avance}%` }} />{abierta && <em style={{ left: `${avance}%` }}><span>Hoy</span></em>}</div>
           <div className="extremos"><span>Abre<b>{fecha(c.inicio)}</b></span><span>Cierra<b>{fecha(c.cierre)}</b></span></div>
         </div>
-        {abierta && <div className="fila llamada"><Link className="btn" to="/solicitud-en-linea">Llenar mi solicitud en línea</Link></div>}
+        {c.recibe && <div className="fila llamada"><Link className="btn" to="/solicitud-en-linea">Llenar mi solicitud en línea</Link></div>}
       </section>
       <div className="dos">
         <section>
-          <h2>Programas y conceptos abiertos</h2>
+          <h2>Programas y conceptos</h2>
           {Object.entries(porPrograma).map(([prog, ks]) => (
             <div className="tarjeta" key={prog}>
-              <h3>{prog}</h3>
+              <div className="fila entre"><h3>{prog}</h3><span className={`estado ${ks[0].recepcion.abierta ? 'completa' : 'desechada'}`}>{ks[0].recepcion.abierta ? `Recibe hasta el ${fecha(ks[0].recepcion.cierre)}` : 'No recibe solicitudes'}</span></div>
               <table><tbody>{ks.map((k) => (
-                <tr key={k.id}><td>{k.nombre}</td><td className="der">{k.monto == null ? 'Sin monto' : `${pesos(k.monto)} por ha`}</td>
-                  <td className="der gris">{k.sup_min ?? '—'} a {k.sup_max ?? '—'} ha</td></tr>))}</tbody></table>
+                <tr key={k.id}><td>{k.nombre}</td><td className="der">{k.monto == null ? 'Sin monto' : `${pesos(k.monto)} ${k.params?.unidad ? 'al año' : 'por ha'}`}</td>
+                  <td className="der gris">{k.params?.unidad ? 'Por persona' : k.sup_max == null ? `Desde ${k.sup_min} ha` : `${k.sup_min ?? 0} a ${k.sup_max} ha`}</td></tr>))}</tbody></table>
             </div>
           ))}
-          <p className="nota">¿Quieres saber si tu predio cumple y cuánto sería el apoyo? Usa la <Link to="/calculadora">calculadora</Link>.</p>
+          {c.documentos?.length > 0 && <div className="tarjeta"><h3>Documentos de la convocatoria</h3><ul className="avisos">{c.documentos.map((d) => <li key={d}>{d}</li>)}</ul></div>}
         </section>
         <section>
           <h2>¿Qué documentos necesito?</h2>
@@ -53,8 +53,7 @@ export default function Inicio() {
               <select value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })}>{c.tipos.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
             <label className="marca-linea"><input type="checkbox" checked={f.representante} onChange={(e) => setF({ ...f, representante: e.target.checked })} /> Gestiona un representante legal</label>
             <label className="marca-linea"><input type="checkbox" checked={f.certificado} onChange={(e) => setF({ ...f, certificado: e.target.checked })} /> El predio tiene certificado de manejo forestal</label>
-            {docs.length > 0 && <ol className="lista-docs">{docs.map((d) => <li key={d.numero} value={d.numero}>{d.descripcion}</li>)}</ol>}
-            {docs.length > 0 && <p className="nota">Además de la Solicitud Única (formato FO-PB-501A). Los números son los del formato.</p>}
+            {docs.length > 0 && <ol className="lista-docs">{docs.map((d) => <li key={d.numero} value={d.numero % 100}>{d.descripcion}</li>)}</ol>}
           </div>
         </section>
       </div>
