@@ -331,11 +331,11 @@ add(T([1000, 4900, 1100, 2880, 1300, 1000, 1500], ['ID', 'Historia', 'Servicio',
 # 6 iteraciones
 add(H1('6. Iteraciones'))
 TAREAS = {1: ['Preparar el repositorio, el servidor de pruebas y el modelo de datos.', 'Cargar el catálogo de Delegaciones, municipios y documentos.', 'Escribir primero las pruebas de plazos, folio, lista de documentos y Delegación receptora.',
-              'Pantallas para crear, publicar y consultar la convocatoria.', 'Solicitud en línea, refrendo con el folio anterior y formatos oficiales llenos.', 'Recepción en ventanilla, comprobante, avisos, modificación y turno.', 'Consulta por folio sin datos personales.', 'Usuarios, permisos por Delegación y bitácora.'],
-          2: ['Registro de la visita y cálculo de la superficie del polígono.', 'Calculadora de masa forestal y tabla de puntos.', 'Dictamen técnico y dictamen jurídico, cada uno con su perfil.', 'Listado preliminar.', 'Sesión del comité con asistencia, votación, acuerdo y acta.',
-              'Listas según el presupuesto y lista de espera.', 'Resultados públicos y padrón.'],
-          3: ['Contrato, notificación, firma y cálculo de ministraciones.', 'Solicitud, dispersión y confirmación de cada pago.', 'Vale de salida y entrega de planta.', 'Informe final, verificación y reportes mensuales de Guardabosques.', 'Bajas, reintegros y reasignación del presupuesto.',
-              'Informe anual y tablero.', 'Acuses con sello digital en cada paso y su comprobación.', 'Recorrido completo con los cuatro programas y revisión con el cliente.']}
+              'Programar las pantallas para crear, publicar y consultar la convocatoria.', 'Programar la solicitud en línea, el refrendo con el folio anterior y los formatos oficiales.', 'Programar la recepción en ventanilla, el comprobante, los avisos, la modificación y el turno.', 'Programar la consulta por folio, sin datos personales.', 'Configurar los usuarios, los permisos por Delegación y la bitácora.'],
+          2: ['Programar el registro de la visita y el cálculo de la superficie del polígono.', 'Programar la calculadora de masa forestal y la tabla de puntos.', 'Programar el dictamen técnico y el jurídico, cada uno con su perfil.', 'Programar el listado preliminar.', 'Programar la sesión del comité, con asistencia, votación, acuerdo y acta.',
+              'Programar las listas según el presupuesto y la lista de espera.', 'Programar los resultados públicos y el padrón.'],
+          3: ['Programar el contrato, la notificación, la firma y el cálculo de ministraciones.', 'Programar la solicitud, la dispersión y la confirmación de cada pago.', 'Programar el vale de salida y la entrega de planta.', 'Programar el informe final, la verificación y los reportes mensuales de Guardabosques.', 'Programar las bajas, los reintegros y la reasignación del presupuesto.',
+              'Programar el informe anual y el tablero.', 'Agregar los acuses con sello digital a cada paso y su comprobación.', 'Recorrer el trámite completo con los cuatro programas y revisarlo con el cliente.']}
 for i in ITS:
     add(H2(f'6.{i} Iteración {i}'))
     add(P(f'Objetivo: {OBJ[i]} Son {PTS[i]} puntos de {VEL} posibles.'))
