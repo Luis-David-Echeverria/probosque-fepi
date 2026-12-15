@@ -139,7 +139,7 @@ const AYUDA = `window.R = {
   const sesionar = async (presupuesto, acuerdo, vocales) => {
     await haz(`document.querySelectorAll('.asistentes input').forEach((c) => c.click());`, 200);
     if (vocales) { await haz(`R.campo('Vocales del comité', '5');`, 100); await haz(`R.campo('Vocales presentes', '4');`, 100); }
-    await haz(`R.campo('Presupuesto disponible', '${presupuesto}');`, 1100); await haz(`R.campo('Votos a favor', '5');`, 100); await haz(`R.campo('Número de acuerdo', '${acuerdo}');`, 200);
+    await haz(`R.campo('Presupuesto disponible', '${presupuesto}');`, 200); await haz(`R.boton('Generar las listas');`, 1100); await haz(`R.campo('Votos a favor', '5');`, 100); await haz(`R.campo('Número de acuerdo', '${acuerdo}');`, 200);
   };
   await entrar('ejecutora'); await ir('/comite'); await haz(`R.boton('Plantaciones');`); await hay('Asistentes'); await sesionar(230000, 'PS-01/2026'); await haz(`R.boton('Registrar la sesión');`, 1300); await hay('Listas aprobadas'); await haz(`R.boton('Publicar resultados');`, 1300); await hay('Sesiones anteriores');
   await haz(`R.boton('Pago por Servicios');`); await hay('El listado se emite cuando cierre la recepción');

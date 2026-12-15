@@ -238,7 +238,7 @@
 {
 "mod": "M2",
 "nombre": "Consultar la solicitud",
-"obtiene": "En qué etapa va la solicitud y qué sigue.",
+"obtiene": "La etapa en la que va la solicitud y lo que sigue.",
 "funciones": [
 "Consultar con el folio o con la clave",
 "Mostrar los documentos pendientes y su fecha límite",
@@ -253,7 +253,8 @@
 "considerando": [
 "El folio o la clave de mi solicitud.",
 "Los documentos que tengo pendientes.",
-"La etapa en la que va y su resultado."
+"La etapa en la que va y su resultado.",
+"El código del acuse, si quiero comprobarlo."
 ],
 "fin": "que pueda saber cómo va mi trámite sin ir a la Delegación",
 "pri": "Alta",
@@ -261,7 +262,8 @@
 "it": 1,
 "ent": 1,
 "pa": [
-"Con el folio se muestran la etapa de la solicitud, los documentos pendientes y, si ya hay, el resultado."
+"Con el folio se muestran la etapa de la solicitud, los documentos pendientes y, si ya hay, el resultado.",
+"Con el código de un acuse se muestra si es auténtico."
 ],
 "pant": [
 "m12_consulta",
@@ -321,10 +323,10 @@
 {
 "mod": "M3",
 "nombre": "Emitir el dictamen técnico",
-"obtiene": "Si el predio es factible, en qué superficie, con qué monto y con cuántos puntos.",
+"obtiene": "El dictamen técnico, con la superficie factible, el monto y los puntos.",
 "funciones": [
-"Calculadora de masa forestal y de apoyo",
-"Tabla de puntos del programa",
+"Calcular la masa forestal y el apoyo que corresponde",
+"Calificar con la tabla de puntos del programa",
 "Comparar lo solicitado con lo medido en campo"
 ],
 "nec": [
@@ -364,7 +366,7 @@
 {
 "mod": "M3",
 "nombre": "Emitir el dictamen jurídico",
-"obtiene": "Si la documentación legal acredita a la persona y al predio.",
+"obtiene": "El dictamen jurídico, con el resultado de cada punto legal.",
 "funciones": [
 "Revisar cada punto legal del expediente",
 "Avisar si la persona aparece en el listado de incumplidos"

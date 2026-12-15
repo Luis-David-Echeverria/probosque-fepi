@@ -7,9 +7,8 @@ import { Campo, Error, Estado } from './comunes.jsx';
 export default function Comite({ usuario }) {
   const [d, setD] = useState(null), [clave, setClave] = useState(''), [pres, setPres] = useState(''), [error, setError] = useState('');
   const cargar = (c, p, monto) => api('/comite?' + new URLSearchParams({ ...(c && { convocatoria: c }), ...(p && monto && { [p]: monto }) }))
-    .then((r) => { setD(r); if (!p) setClave((r.programas.find((x) => x.sesiones.some((s) => s.estado === 'convocada')) || r.programas.find((x) => x.recibidas) || r.programas[0]).clave); }).catch((x) => setError(x.message));
+    .then((r) => { setD(r); if (!p) setClave((r.programas.find((x) => x.sesiones.some((s) => s.estado === 'convocada')) || r.programas.find((x) => x.recibidas) || r.programas[0]).clave); return true; }).catch((x) => setError(x.message));
   useEffect(() => { cargar(); }, []);
-  useEffect(() => { if (!d) return undefined; const t = setTimeout(() => cargar(d.convocatoria.id, clave, pres), 300); return () => clearTimeout(t); }, [pres]);
   if (!d || !clave) return error ? <Error texto={error} /> : <p className="nota">Cargando…</p>;
   const p = d.programas.find((x) => x.clave === clave), ejecutora = usuario.perfil === 'ejecutora', cid = d.convocatoria.id;
   const hacer = async (ruta, cuerpo = {}) => {
@@ -39,7 +38,7 @@ export default function Comite({ usuario }) {
             : <div className="fila fin"><button className="btn" onClick={() => hacer(`/comite/${p.clave}/listado`)}>Emitir el listado preliminar</button></div>}
           {listo && ejecutora && <Convocar key={p.clave} p={p} orden={d.orden_dia} hacer={hacer} />}
         </>)}
-        {abierta?.estado === 'convocada' && <Sesion key={abierta.id} {...{ s: abierta, p, hoy: d.hoy, pres, setPres, hacer, ejecutora }} />}
+        {abierta?.estado === 'convocada' && <Sesion key={abierta.id} {...{ s: abierta, p, hoy: d.hoy, pres, setPres, generar: () => cargar(cid, clave, pres), hacer, ejecutora }} />}
         {abierta?.estado === 'celebrada' && <>
           <h2>Listas aprobadas en la sesión {abierta.numero}</h2>
           <Listas s={abierta} programa={p.clave} />
@@ -83,11 +82,11 @@ function Convocar({ p, orden, hacer }) {
     </form>);
 }
 
-function Sesion({ s, p, hoy, pres, setPres, hacer, ejecutora }) {
-  const c = s.comite, [asisten, setAsisten] = useState(new Set()), [f, setF] = useState({ total: '', presentes: '', favor: '', contra: '0', calidad: false, acuerdo: '' });
+function Sesion({ s, p, hoy, pres, setPres, generar, hacer, ejecutora }) {
+  const c = s.comite, [asisten, setAsisten] = useState(new Set()), [f, setF] = useState({ total: '', presentes: '', favor: '', contra: '0', calidad: false, acuerdo: '' }), [generado, setGenerado] = useState('');
   const pon = (campo) => (e) => setF({ ...f, [campo]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const marcar = (k) => { const n = new Set(asisten); if (n.has(k)) n.delete(k); else n.add(k); setAsisten(n); };
-  const empate = Number(f.favor) > 0 && Number(f.favor) === Number(f.contra), sim = p.simulada;
+  const empate = Number(f.favor) > 0 && Number(f.favor) === Number(f.contra), sim = pres && generado === pres && p.simulada;   // si cambia el monto, hay que generar de nuevo
   return (<>
     <h2>Sesión {s.tipo} {s.numero}: {fecha(s.fecha, true)}, {s.hora}</h2>
     <p className="sub">{s.lugar}</p>
@@ -97,7 +96,8 @@ function Sesion({ s, p, hoy, pres, setPres, hacer, ejecutora }) {
       <div className="asistentes">{[...c.integrantes, ...c.invitados].map(([k, n]) => <label className="marca-linea" key={k}><input type="checkbox" checked={asisten.has(k)} onChange={() => marcar(k)} /> {n}</label>)}</div>
       {c.vocalesPorNumero && <div className="rejilla"><Campo etiqueta="Vocales del comité"><input type="number" min="0" value={f.total} onChange={pon('total')} /></Campo><Campo etiqueta="Vocales presentes"><input type="number" min="0" value={f.presentes} onChange={pon('presentes')} /></Campo></div>}
       <h3>Asignación según el presupuesto</h3>
-      <div className="rejilla"><Campo etiqueta="Presupuesto disponible (pesos)"><input type="number" min="0" step="1000" value={pres} onChange={(e) => setPres(e.target.value)} /></Campo></div>
+      <div className="fila"><Campo etiqueta="Presupuesto disponible (pesos)"><input type="number" min="0" step="1000" value={pres} onChange={(e) => setPres(e.target.value)} /></Campo>
+        <button type="button" className="btn fantasma al-campo" disabled={!(pres > 0)} onClick={async () => { if (await generar()) setGenerado(pres); }}>Generar las listas</button></div>
       {sim ? <><table className="tabla">
         <thead><tr><th>Orden</th><th>Folio</th><th>Municipio</th><th className="der">Puntos</th><th>Recibida</th><th className="der">Factible</th><th className="der">Apoyo</th><th>Lista</th></tr></thead>
         <tbody>{sim.lista.map((x) => <tr key={x.clave}><td>{x.orden}</td><td className="mono">{x.folio}</td><td>{x.municipio}</td><td className="der">{x.puntos ?? '—'}</td><td>{fecha(x.fecha_recepcion)}</td><td className="der">{cantidad(x.superficie, p.clave)}</td><td className="der">{pesos(x.monto)}</td><td><Estado valor={x.lista} /></td></tr>)}</tbody>
@@ -108,7 +108,7 @@ function Sesion({ s, p, hoy, pres, setPres, hacer, ejecutora }) {
       <div className="rejilla"><Campo etiqueta="Votos a favor"><input type="number" min="0" value={f.favor} onChange={pon('favor')} /></Campo><Campo etiqueta="Votos en contra"><input type="number" min="0" value={f.contra} onChange={pon('contra')} /></Campo>
         <Campo etiqueta="Número de acuerdo"><input value={f.acuerdo} onChange={pon('acuerdo')} placeholder={`${p.comite.sigla}-01/${s.ejercicio}`} /></Campo></div>
       {empate && <label className="marca-linea"><input type="checkbox" checked={f.calidad} onChange={pon('calidad')} /> El voto de calidad de la Presidencia es a favor</label>}
-      <div className="fila fin"><button className="btn" disabled={!asisten.size || f.favor === ''} onClick={() => hacer(`/comite/sesiones/${s.id}/celebrar`, { asistentes: [...asisten], vocales: { total: f.total, presentes: f.presentes }, votos: { favor: f.favor, contra: f.contra, calidad: f.calidad }, presupuesto: pres, acuerdo: f.acuerdo })}>Registrar la sesión</button></div>
+      <div className="fila fin"><button className="btn" disabled={!asisten.size || f.favor === '' || (pres && !sim)} onClick={() => hacer(`/comite/sesiones/${s.id}/celebrar`, { asistentes: [...asisten], vocales: { total: f.total, presentes: f.presentes }, votos: { favor: f.favor, contra: f.contra, calidad: f.calidad }, presupuesto: pres, acuerdo: f.acuerdo })}>Registrar la sesión</button></div>
     </>}
   </>);
 }

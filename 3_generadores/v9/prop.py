@@ -41,8 +41,8 @@ add(H2('1.2 Términos'))
 add(T([2300,7060],['Término','Qué significa aquí'],[
  [b('Necesidad'),f'Mecanismo que se requiere para resolver un problema del trámite. Son las {NN} del análisis (NEC-01 a NEC-{NN:02d}).'],
  [b('Módulo'),'Parte del sistema que atiende una etapa del trámite (M1 a M7).'],
- [b('Servicio'),'Algo que una persona puede hacer con el sistema de principio a fin y que le deja un resultado, por ejemplo revisar una solicitud o dispersar un pago. Se nombra con un verbo y se identifica con el módulo y un número, por ejemplo M2-S2.'],
- [b('Función'),'Lo que un servicio hace por dentro para dar su resultado: asignar un folio, contar un plazo, calcular una superficie. No es un servicio aparte.'],
+ [b('Servicio'),'Algo que una persona hace por su cuenta en el sistema, de principio a fin, y que le deja un resultado, por ejemplo revisar una solicitud o dispersar un pago. Se nombra con un verbo y se identifica con el módulo y un número, por ejemplo M2-S2.'],
+ [b('Función'),'Cada parte de un servicio que ayuda a llegar al resultado, por ejemplo asignar un folio, contar un plazo o emitir el acuse. Ocurre dentro del servicio y no se ofrece aparte.'],
  [b('Historia de usuario'),'La forma en que se pide y se construye un servicio: quién lo necesita, qué quiere hacer, qué se considera y para qué. Hay una por servicio y están en el Plan del MVP.'],
  [b('Parámetro'),'Dato de las reglas de un programa que cambia cada año y que se configura, no se programa.'],
  [b('Instancia ejecutora'),'El área de PROBOSQUE que opera el programa según sus reglas de operación.']],zebra=False))
@@ -111,7 +111,7 @@ add(P('Estas funciones las usan todos los módulos. No son servicios, porque nad
 add(T([2500,6860],['Función','Qué hace'],[
  [b('Usuarios y permisos'),'Cada persona entra con su perfil y su Delegación, y ve solo lo que le toca (NEC-38).'],
  [b('Bitácora'),'Guarda quién hizo cada cambio y cuándo.'],
- [b('Acuses con sello digital'),'Cada paso del trámite deja un acuse en el expediente, que se comprueba con su código.'],
+ [b('Acuses con sello digital'),'El sistema emite el acuse solo, al terminar cada paso, y lo guarda en el expediente. Se comprueba con su código.'],
  [b('Quejas y denuncias'),COMUNES['NEC-37'].split('. ',1)[1]+' La necesidad NEC-37 queda fuera de esta propuesta.']],zebra=False))
 add(H2('5.9 El Programa Estatal de Guardabosques'))
 add(P('Guardabosques usa los mismos servicios, pero apoya a una persona que vigila el bosque de su núcleo agrario y no a un predio por hectárea. Por eso lo describimos aparte. La tabla dice qué cambia; en los servicios que no aparecen, el trámite es el mismo.'))
