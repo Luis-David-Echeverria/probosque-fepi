@@ -31,6 +31,8 @@ export function folio(ejercicio, claveDelegacion, consecutivo) {
 // requisito.regla: {siempre} | {tipos:[...]} | {representante} | {conceptos:[claves]} | {programa, certificado}
 // solicitud: {tipo, representante, conceptos:[{clave, programa}], certificado, refrendo, docLegalVigente}
 export function requisitosAplicables(requisitos, s) {
+  // Guardabosques tiene su propia lista; su refrendo solo pide el escrito de ratificación (PEGR-041).
+  if (s.conceptos.some((c) => c.programa === 'PEG')) return requisitos.filter((r) => r.regla?.programa === 'PEG' && !!r.regla.refrendo === !!s.refrendo);
   // RN-6. Refrendo con documentación legal vigente en archivo: solo la CURP además de la solicitud (FORM-012).
   if (s.refrendo && s.docLegalVigente) return requisitos.filter((r) => r.numero === 2);
   return requisitos.filter((r) => {
@@ -39,6 +41,7 @@ export function requisitosAplicables(requisitos, s) {
     if (g.tipos) return g.tipos.includes(s.tipo);
     if (g.representante) return !!s.representante;
     if (g.conceptos) return s.conceptos.some((c) => g.conceptos.includes(c.clave));
+    if (g.programa === 'PEG') return false;
     if (g.programa) return s.conceptos.some((c) => c.programa === g.programa) && (!g.certificado || !!s.certificado);
     return false;
   });
@@ -114,6 +117,8 @@ export function asignar(filas, presupuesto) {
 // Capturando Carbono paga una sola vez si la superficie aprobada es de 5 hectáreas o menos, y 70% y 30% si es mayor (CC-018, CC-020, CC-021).
 const centavos = (n) => Math.round(n * 100) / 100;
 export function ministraciones(programa, superficie, monto) {
+  if (!(monto > 0)) return [];   // conceptos que solo entregan planta y acompañamiento técnico (PLAN-027)
+  if (programa === 'PEG') { const parte = centavos(monto / 4); return [1, 2, 3, 4].map((numero) => ({ numero, pct: 25, monto: numero < 4 ? parte : centavos(monto - parte * 3) })); }   // PEGR-009
   if (programa === 'CC' && superficie <= 5) return [{ numero: 1, pct: 100, monto: centavos(monto) }];
   const primera = centavos(monto * 0.7);
   return [{ numero: 1, pct: 70, monto: primera }, { numero: 2, pct: 30, monto: centavos(monto - primera) }];
@@ -133,13 +138,51 @@ export function segundaMinistracion(monto, primera, pct) {
   return { procede: true, monto: Math.max(0, centavos(monto * Math.min(pct, 100) / 100 - primera)) };
 }
 
+// RN-13. Recepción por concepto. Nadie puede aplicar si la convocatoria es borrador, si ya cerró o si el comité ya sesionó ese programa.
+// Guardabosques queda abierto todo el ejercicio, con sus propias fechas (PEGC-026).
+export function recepcion(k, c, fecha, sesionados = []) {
+  const p = k.params || {}, inicio = p.inicio || c.inicio, cierre = p.cierre || c.cierre, no = (motivo) => ({ abierta: false, inicio, cierre, motivo });
+  if (c.estado === 'borrador') return no('La convocatoria no está publicada.');
+  if (!p.permanente && sesionados.includes(k.programa)) return no(`El comité ya sesionó ${k.programa_nombre || k.programa}: ya no recibe solicitudes.`);
+  if (!p.permanente && c.estado === 'cerrada') return no('La convocatoria ya cerró la recepción de solicitudes.');
+  if (fecha < inicio || fecha > cierre) return no(`${k.programa_nombre || k.programa} recibe solicitudes del ${inicio} al ${cierre}.`);
+  return { abierta: true, inicio, cierre };
+}
+
+// RN-14. Superficie de un polígono a partir de sus vértices en coordenadas UTM (metros), con la fórmula del área de Gauss. Devuelve hectáreas.
+export function areaPoligono(vertices) {
+  if (!Array.isArray(vertices) || vertices.length < 3) return null;
+  const doble = vertices.reduce((t, [x, y], i) => { const [a, b] = vertices[(i + 1) % vertices.length]; return t + x * b - a * y; }, 0);
+  return Math.round(Math.abs(doble) / 2 / 100) / 100;
+}
+
+// RN-15. Fecha más próxima en la que puede sesionar el comité: días hábiles de anticipación si es ordinaria, un día si es extraordinaria (CC-133, PLAN-109, PEGR-096).
+export const primeraSesion = (hoy, tipo, dias, inhabiles) => (tipo === 'ordinaria' ? fechaLimite(hoy, dias, inhabiles, null) : aTexto(new Date(aFecha(hoy).getTime() + DIA)));
+
+// RN-16. Quórum: la mitad más uno de los integrantes con voto, con las personas que cada regla exige presentes (CC-135, PLAN-111, PEGR-097).
+export function quorum(comite, asistentes = [], vocales = {}) {
+  const total = comite.integrantes.length + (comite.vocalesPorNumero ? Number(vocales.total) || 0 : 0);
+  const presentes = comite.integrantes.filter(([k]) => asistentes.includes(k)).length + (comite.vocalesPorNumero ? Math.min(Number(vocales.presentes) || 0, Number(vocales.total) || 0) : 0);
+  const minimo = Math.floor(total / 2) + 1, faltan = comite.requeridos.filter((k) => !asistentes.includes(k));
+  if (comite.alguno && !comite.alguno.some((k) => asistentes.includes(k))) faltan.push(comite.alguno[0]);
+  return { total, presentes, minimo, faltan, hay: presentes >= minimo && faltan.length === 0 };
+}
+
+// RN-17. Vale de planta: se recoge en el vivero dentro de los 30 días siguientes (PLAN-079).
+export const limitePlanta = (emision) => aTexto(new Date(aFecha(emision).getTime() + 30 * DIA));
+
+// RN-18. Guardabosques: cada ministración se paga según los reportes mensuales entregados en su periodo, y tres reportes sin entregar son causa de baja
+// (PEGR-011, PEGR-068, PEGR-073). Pagar la parte proporcional es lectura nuestra de «se aplica según el incumplimiento mensual, por ministración».
+export const MAX_REPORTES_FALTANTES = 3;
+export const montoPorReportes = (monto, esperados, entregados) => centavos(monto * entregados / esperados);
+
 // Etapa en la que está un apoyo aprobado y a quién le toca el siguiente paso. El orden sale de las reglas de operación:
 // contrato (PSAH-153, CC-152), notificación y cita (PLAN-120), firma (PSAH-158), pago (PSAH-159, CC-155, PLAN-122), informe final (PSAH-111, CC-019),
 // verificación en campo (PSAH-024, PLAN-035) y segunda ministración (PSAH-166, CC-156, PLAN-125).
 export const PASOS = {
   contrato: ['Generar el contrato', 'area'], notificar: ['Notificar y citar a firma', 'ventanilla'], firmar: ['Registrar la firma del contrato', 'ventanilla'],
   firma_vencida: ['Plazo de firma vencido', 'ejecutora'], solicitar: ['Solicitar la ministración', 'area'], dispersar: ['Dispersar el pago', 'finanzas'],
-  recibido: ['Confirmar que se recibió el pago', 'ventanilla'], comprobar: ['Recibir el informe final', 'ventanilla'], verificar: ['Registrar la verificación en campo', 'ventanilla'],
+  recibido: ['Confirmar que se recibió el pago', 'ventanilla'], reportes: ['Registrar los reportes mensuales', 'ventanilla'], informar: ['Recibir la evidencia del informe al núcleo agrario', 'ventanilla'], comprobar: ['Recibir el informe final', 'ventanilla'], verificar: ['Registrar la verificación en campo', 'ventanilla'],
   incumplimiento: ['Incumplimiento por resolver', 'ejecutora'], reintegro: ['Registrar el reintegro', 'ejecutora'], baja: ['Baja', null], cerrado: ['Cerrado', null],
 };
 export function etapa(a, pagos, hoy) {
@@ -149,6 +192,14 @@ export function etapa(a, pagos, hoy) {
   if (!a.notificada) return p('notificar');
   if (!a.firmada) return p(hoy > a.limite_firma ? 'firma_vencida' : 'firmar');
   const pendiente = (x) => (!x.solicitada ? p('solicitar', x.numero) : !x.dispersada ? p('dispersar', x.numero) : !x.recibida ? p('recibido', x.numero) : null);
+  if (a.programa === 'PEG') {   // reportes del periodo, pago, y así hasta cuatro veces; al final, la evidencia de que informó a su núcleo agrario (PEGR-059)
+    const faltantes = pagos.reduce((t, x) => t + (x.reportes_entregados == null ? 0 : x.reportes_esperados - x.reportes_entregados), 0);
+    for (const x of [...pagos].sort((m, n) => m.numero - n.numero)) {
+      if (x.reportes_entregados == null) return faltantes >= MAX_REPORTES_FALTANTES ? p('incumplimiento') : p('reportes', x.numero);
+      const e = !x.cancelada && pendiente(x); if (e) return faltantes >= MAX_REPORTES_FALTANTES ? p('incumplimiento') : e;
+    }
+    return faltantes >= MAX_REPORTES_FALTANTES ? p('incumplimiento') : a.comprobada ? p('cerrado') : p('informar');
+  }
   const [uno, dos] = [...pagos].sort((x, y) => x.numero - y.numero);
   const e1 = uno && pendiente(uno); if (e1) return e1;
   if (!a.comprobada) return p('comprobar');
