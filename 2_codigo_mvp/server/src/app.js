@@ -133,7 +133,7 @@ export function crearApp(db) {
 
   // ---------- M2 solicitudes
   async function detalle(id, usuario) {
-    const s = await uno(`select s.*, p.tipo, p.nombre as persona, p.curp, pr.nombre as predio, pr.localidad, pr.certificado, m.nombre as municipio,
+    const s = await uno(`select s.*, p.tipo, p.nombre as persona, p.curp, pr.nombre as predio, pr.localidad, pr.certificado, pr.municipio_id, m.nombre as municipio,
         d.nombre as delegacion_nombre, c.cierre, c.ejercicio
       from solicitudes s join personas p on p.id=s.persona_id join predios pr on pr.id=s.predio_id join municipios m on m.id=pr.municipio_id
       join delegaciones d on d.clave=s.delegacion join convocatorias c on c.id=s.convocatoria_id where s.id=$1`, [id]);
@@ -159,7 +159,7 @@ export function crearApp(db) {
   const formatoDe = (f = {}) => ({ ...Object.fromEntries(FORMATO.map((k) => [k, String(f[k] || '').trim().slice(0, 300)]).filter(([, v]) => v)), ...(f.pmf && { pmf: true }) });
   const cierreDe = (pedidos, c) => pedidos[0]?.k.params?.cierre || c.cierre;
   // Revisión que comparten el pre-registro en línea y la recepción en ventanilla. fecha: el día en que se presenta la solicitud.
-  async function revisar(b, c, fecha) {
+  async function revisar(b, c, fecha, yaTenia = []) {
     exigir(TIPOS_PERSONA.some(([k]) => k === b.tipo), 'Elige el tipo de persona solicitante.');
     exigir(String(b.nombre || '').trim().length > 2, 'Captura el nombre o la denominación de la persona solicitante.');
     const curp = String(b.curp || '').trim().toUpperCase();
@@ -169,7 +169,7 @@ export function crearApp(db) {
     exigir(mun, 'Elige el municipio del predio.');
     const pedidos = (b.conceptos || []).map((x) => ({ k: c.conceptos.find((k) => k.id === x.id && k.abierto), sup: c.conceptos.find((k) => k.id === x.id)?.params?.unidad ? 1 : Number(x.superficie), datos: datosDe(x.datos) }));
     exigir(pedidos.length > 0 && pedidos.every((x) => x.k), 'Elige al menos un concepto abierto en la convocatoria.');
-    for (const { k } of pedidos) { const r = R.recepcion(k, c, fecha, c.sesionados); exigir(r.abierta, r.motivo); }   // nadie aplica fuera de plazo ni después de la sesión del comité
+    for (const { k } of pedidos.filter((x) => !yaTenia.includes(x.k.id))) { const r = R.recepcion(k, c, fecha, c.sesionados); exigir(r.abierta, r.motivo); }   // nadie aplica fuera de plazo ni después de la sesión del comité
     exigir(pedidos.every((x) => x.sup > 0), 'Captura la superficie de cada concepto.');
     if (pedidos.some((x) => x.k.programa === 'PEG')) {   // PEGR-006, PEGR-014: lo pide un núcleo agrario y designa a una persona
       exigir(pedidos.every((x) => x.k.programa === 'PEG'), 'Guardabosques se solicita en su propio formato, aparte de los demás programas.');
@@ -303,6 +303,29 @@ export function crearApp(db) {
 
   app.get('/api/solicitudes/:id', conSesion(), ruta(async (req, res) => res.json(await detalle(req.params.id, req.usuario))));
 
+  // Modificar una solicitud antes de turnarla: corrige sus datos o cambia los conceptos y vuelve a revisar límites y documentos. El folio y la fecha límite no cambian.
+  app.put('/api/solicitudes/:id', conSesion('ventanilla'), ruta(async (req, res) => {
+    const s = await detalle(req.params.id, req.usuario), b = req.body || {}, u = req.usuario, h = await hoy(), c = await convocatoriaPorId(s.convocatoria_id), sellado = await sello();
+    exigir(['pendiente', 'completa'].includes(s.estado), 'La solicitud ya se turnó o se desechó; sus datos no se pueden cambiar.');
+    const { curp, mun, pedidos, refrendo, aplican } = await revisar(b, c, h, s.conceptos.map((k) => k.id));
+    exigir(mun.delegacion === u.delegacion, `El predio está en ${mun.nombre}, que corresponde a la Delegación ${mun.delegacion_nombre}. No se puede recibir aquí.`);
+    const otra = curp && await uno('select id from personas where curp=$1 and id<>$2', [curp, s.persona_id]);
+    exigir(!otra, 'Esa CURP ya está registrada con otra persona.', 409);
+    const entregados = new Set([...s.documentos.filter((d) => d.entregado).map((d) => d.numero)]);
+    await db.transaction(async (tx) => {
+      await tx.query('update personas set tipo=$1, nombre=$2, curp=$3 where id=$4', [b.tipo, b.nombre.trim(), curp || null, s.persona_id]);
+      await tx.query('update predios set nombre=$1, municipio_id=$2, localidad=$3, certificado=$4 where id=$5', [b.predio.trim(), mun.id, b.localidad || null, !!b.certificado, s.predio_id]);
+      await tx.query('update solicitudes set representante=$1, refrendo_folio=$2, doc_legal_vigente=$3, formato=$4 where id=$5', [!!b.representante, refrendo, !!refrendo && !!b.doc_legal_vigente, JSON.stringify(formatoDe(b.formato)), s.id]);
+      await tx.query('delete from solicitud_conceptos where solicitud_id=$1', [s.id]); await tx.query('delete from documentos where solicitud_id=$1', [s.id]);
+      for (const x of pedidos) await tx.query('insert into solicitud_conceptos (solicitud_id, concepto_id, superficie, datos) values ($1,$2,$3,$4)', [s.id, x.k.id, x.sup, x.datos && JSON.stringify(x.datos)]);
+      for (const r of aplican) await tx.query('insert into documentos (solicitud_id, requisito_id, entregado) values ($1,$2,$3)', [s.id, r.id, entregados.has(r.numero)]);
+      const conceptos = pedidos.map((x) => (x.k.params?.unidad ? x.k.nombre : `${x.k.nombre}: ${x.sup} ha`));
+      await C.sellar(tx, sellado, { solicitud_id: s.id, folio: s.folio, tipo: 'modificacion', fecha: h, usuario: u, datos: { conceptos, documentos_faltantes: aplican.filter((r) => !entregados.has(r.numero)).map((r) => r.numero) } });
+      await anotar(tx, u, 'modificar', 'solicitud', s.folio, conceptos.join('; '));
+    });
+    res.json(await detalle(s.id, u));
+  }));
+
   app.put('/api/solicitudes/:id/documentos', conSesion('ventanilla', 'ejecutora'), ruta(async (req, res) => {
     const s = await detalle(req.params.id, req.usuario);
     exigir(s.estado === 'pendiente', s.estado === 'desechada' ? 'El plazo venció y la solicitud quedó desechada.' : 'La solicitud ya no admite cambios en sus documentos.');
@@ -355,8 +378,8 @@ export function crearApp(db) {
     });
     res.json({ ejercicio: c.ejercicio, total: sol.length, porDelegacion,
       porEstado: Object.fromEntries(['pendiente', 'completa', 'turnada', 'desechada'].map((e) => [e, sol.filter((f) => f.estado === e).length])),
-      porPrograma: await q(`select p.nombre, count(*)::int as solicitudes, sum(sc.superficie) as superficie, sum(sc.superficie * coalesce(k.monto, 0)) as monto
-        from solicitud_conceptos sc join conceptos k on k.id=sc.concepto_id join programas p on p.clave=k.programa where k.convocatoria_id=$1 group by p.nombre order by p.nombre`, [c.id]),
+      porPrograma: await q(`select p.clave, p.nombre, count(*)::int as solicitudes, sum(sc.superficie) as superficie, sum(sc.superficie * coalesce(k.monto, 0)) as monto
+        from solicitud_conceptos sc join conceptos k on k.id=sc.concepto_id join programas p on p.clave=k.programa where k.convocatoria_id=$1 group by p.clave, p.nombre order by p.nombre`, [c.id]),
       faltantes: await q(`select r.numero, r.descripcion, count(*)::int as veces from documentos x join requisitos r on r.id=x.requisito_id where not x.entregado and r.convocatoria_id=$1
         group by r.numero, r.descripcion order by veces desc, r.numero limit 5`, [c.id]),
       preregistros: await uno('select count(*)::int as total, count(solicitud_id)::int as recibidos from preregistros where convocatoria_id=$1', [c.id]), apoyos: await seg.resumen(c.id) });

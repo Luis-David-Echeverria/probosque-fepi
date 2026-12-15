@@ -5,7 +5,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 
 export const TIPOS = {
-  recepcion: 'Recepción de la solicitud', turno: 'Turno del expediente al área responsable', visita: 'Visita en campo', dictamen_tecnico: 'Dictamen técnico', dictamen_juridico: 'Dictamen jurídico',
+  recepcion: 'Recepción de la solicitud', modificacion: 'Modificación de la solicitud', turno: 'Turno del expediente al área responsable', visita: 'Visita en campo', dictamen_tecnico: 'Dictamen técnico', dictamen_juridico: 'Dictamen jurídico',
   resultado: 'Resultado de la asignación', notificacion: 'Notificación y cita a firma', contrato: 'Firma del Contrato de Adhesión', pago: 'Pago dispersado',
   recibido: 'Pago recibido por la persona beneficiaria', comprobacion: 'Informe final de actividades recibido', verificacion: 'Verificación en campo',
   reportes: 'Reportes mensuales de actividades', informe_nucleo: 'Evidencia de informe al núcleo agrario', vale_planta: 'Vale de salida de planta', entrega_planta: 'Entrega de planta',

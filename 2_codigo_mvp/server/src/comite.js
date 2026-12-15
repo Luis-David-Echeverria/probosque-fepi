@@ -41,6 +41,8 @@ export function montarComite(app, { db, q, uno, ruta, conSesion, exigir, hoy, an
     const p = await preliminar(c, programa);
     exigir(p.recibidas > 0, 'No hay expedientes turnados de este programa.');
     exigir(p.sinDictamen === 0, `Faltan dictámenes en ${p.sinDictamen} solicitud${p.sinDictamen > 1 ? 'es' : ''}.`);
+    const sinMonto = p.factibles.find((f) => !(f.monto > 0));
+    exigir(!sinMonto, `«${sinMonto?.concepto}» no tiene monto: captúralo en Convocatorias.`);
     const { id } = (await db.query('insert into listados (convocatoria_id, programa, fecha, usuario_id, datos) values ($1,$2,$3,$4,$5) returning id', [c.id, programa, h, u.id, JSON.stringify(resumenListado(p))])).rows[0];
     await anotar(db, u, 'emitir listado preliminar', 'programa', programa, `${p.factibles.length} factibles, ${p.noFactibles.length} no factibles`);
     return { id };

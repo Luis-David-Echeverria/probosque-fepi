@@ -39,7 +39,7 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
       exigir(b.pct !== '' && b.pct != null && pct >= 0 && pct <= 100, 'Captura el porcentaje de la superficie en el que se realizaron las actividades, de 0 a 100.');
       exigir(b.minuta, 'Sin la minuta de verificación firmada no se puede liberar el pago.');
     }
-    const consecutivo = e.clave === 'contrato' ? (await uno(`select count(*)::int as n from apoyos a join conceptos k on k.id=a.concepto_id where k.programa=$1 and a.contrato is not null`, [a.programa])).n + 1 : 0;
+    const consecutivo = e.clave === 'contrato' ? (await uno(`select count(*)::int as n from apoyos a join conceptos k on k.id=a.concepto_id where k.programa=$1 and k.convocatoria_id=$2 and a.contrato is not null`, [a.programa, a.convocatoria_id])).n + 1 : 0;
     await db.transaction(async (tx) => {
       const acuse = (tipo, datos) => C.sellar(tx, llave, { solicitud_id: a.solicitud_id, folio: a.folio, tipo, fecha: h, usuario: u, datos: { concepto: a.concepto, ...datos } });
       let detalle = '';
@@ -166,7 +166,7 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
     const especie = String(b.especie || '').trim(), vivero = String(b.vivero || '').trim(), piezas = Number(b.piezas), tope = Math.floor(a.sup_factible * (a.params?.plantaMax || 2500));
     exigir(especie.length > 2, 'Captura la especie.'); exigir(vivero.length > 2, 'Captura el vivero donde se recoge.');
     exigir(Number.isInteger(piezas) && piezas > 0 && piezas <= tope, `Para ${a.sup_factible} hectáreas se pueden entregar hasta ${tope} piezas.`);
-    const { n } = await uno('select count(*)::int as n from plantas', []), vale = `VP-${a.ejercicio}-${String(n + 1).padStart(3, '0')}`, limite = R.limitePlanta(h);
+    const { n } = await uno('select count(*)::int as n from plantas p join apoyos x on x.id=p.apoyo_id join solicitudes s on s.id=x.solicitud_id where s.convocatoria_id=$1', [a.convocatoria_id]), vale = `VP-${a.ejercicio}-${String(n + 1).padStart(3, '0')}`, limite = R.limitePlanta(h);
     await db.transaction(async (tx) => {
       await tx.query('insert into plantas (apoyo_id, especie, piezas, vivero, vale, emitido, limite) values ($1,$2,$3,$4,$5,$6,$7)', [a.id, especie, piezas, vivero, vale, h, limite]);
       await C.sellar(tx, llave, { solicitud_id: a.solicitud_id, folio: a.folio, tipo: 'vale_planta', fecha: h, usuario: u, datos: { vale, especie, piezas, vivero, limite_planta: limite } });

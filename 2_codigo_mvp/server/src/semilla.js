@@ -96,7 +96,9 @@ export const CONVOCATORIA_2026 = {
 };
 // Usuarios de demostración. La contraseña de todos está en el README.
 export const USUARIOS = [
-  ['ventanilla.toluca', 'Ventanilla Toluca', 'ventanilla', '01'], ['ventanilla.valle', 'Ventanilla Valle de Bravo', 'ventanilla', '07'],
+  ['ventanilla.toluca', 'Ventanilla Toluca', 'ventanilla', '01'], ['ventanilla.naucalpan', 'Ventanilla Naucalpan', 'ventanilla', '02'], ['ventanilla.texcoco', 'Ventanilla Texcoco', 'ventanilla', '03'],
+  ['ventanilla.tejupilco', 'Ventanilla Tejupilco', 'ventanilla', '04'], ['ventanilla.atlacomulco', 'Ventanilla Atlacomulco', 'ventanilla', '05'], ['ventanilla.coatepec', 'Ventanilla Coatepec Harinas', 'ventanilla', '06'],
+  ['ventanilla.valle', 'Ventanilla Valle de Bravo', 'ventanilla', '07'], ['ventanilla.amecameca', 'Ventanilla Amecameca', 'ventanilla', '08'], ['ventanilla.jilotepec', 'Ventanilla Jilotepec', 'ventanilla', '09'],
   ['ejecutora', 'Instancia ejecutora', 'ejecutora', null], ['admin', 'Responsable de sistemas', 'admin', null],
   ['area.tecnica', 'Área responsable del programa', 'area', null], ['juridica', 'Unidad Jurídica', 'juridica', null],
   ['finanzas', 'Dirección de Administración y Finanzas', 'finanzas', null],

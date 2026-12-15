@@ -64,6 +64,17 @@ test('Cerrar la recepción: nadie más puede aplicar, ni en línea ni en ventani
   await estado('publicada');
 });
 
+test('Modificar la solicitud: se corrigen datos y conceptos antes de turnarla, sin cambiar folio ni lo ya entregado', async () => {
+  const s = (await recibir(base('Persona con un error', 'CC', 10, { entregados: [1, 2] }))).datos;
+  const r = await put(`/solicitudes/${s.id}`, 'toluca', base('Persona corregida', 'PSA-ALTA', 60));
+  assert.equal(r.estado, 200); assert.equal(r.datos.folio, s.folio); assert.equal(r.datos.persona, 'Persona corregida'); assert.deepEqual(r.datos.conceptos.map((k) => [k.clave, k.superficie]), [['PSA-ALTA', 60]]);
+  assert.deepEqual(r.datos.documentos.filter((d) => d.entregado).map((d) => d.numero), [1, 2]); assert.equal(r.datos.acuses.at(-1).tipo, 'modificacion');
+  assert.equal((await put(`/solicitudes/${s.id}`, 'toluca', base('Persona corregida', 'PSA-ALTA', 6000))).estado, 400);
+  assert.equal((await put(`/solicitudes/${s.id}`, 'valle', base('Persona corregida', 'PSA-ALTA', 60))).estado, 403);
+  const t = await turnada(base('Persona turnada', 'PSA-ALTA', 60));
+  assert.equal((await put(`/solicitudes/${t.id}`, 'toluca', base('Otro nombre', 'PSA-ALTA', 60))).estado, 400);
+});
+
 let plan, tarde;
 test('Visita en campo: la registra la Delegación, mide el polígono y el dictamen técnico no puede pasarse de lo medido', async () => {
   plan = await turnada(base('Persona Planta', 'PFC', 8));
@@ -94,6 +105,9 @@ test('Sesión del comité: listado preliminar, anticipación, quórum, votación
   assert.match((await post('/comite/PLAN/listado', 'ejecutora', {})).datos.error, /Faltan dictámenes en 1/);
   await put(`/dictamen/${otra.id}/tecnico/${con('PFC')}`, 'area', { factible: true, sup_factible: 10 }); await juridico(otra);
   assert.match((await sesion()).datos.error, /listado preliminar/);
+  await db.query('update conceptos set monto=null where id=$1', [con('PFC')]);                                   // un concepto sin monto publicado no llega al comité con $0
+  assert.match((await post('/comite/PLAN/listado', 'ejecutora', {})).datos.error, /no tiene monto/);
+  await db.query('update conceptos set monto=10000 where id=$1', [con('PFC')]);
   assert.equal((await post('/comite/PLAN/listado', 'ejecutora', {})).estado, 201);
   await put(`/dictamen/${otra.id}/tecnico/${con('PFC')}`, 'area', { factible: true, sup_factible: 9 });
   assert.match((await sesion()).datos.error, /emítelo de nuevo/);                                                // el dictamen cambió después del listado

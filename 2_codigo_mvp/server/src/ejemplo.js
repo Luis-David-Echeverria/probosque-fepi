@@ -20,7 +20,7 @@ const CASOS_2026 = [
   ['Texcoco', 'CC', 35, P, '2026-02-16', 'dictaminada'], ['Atlacomulco', 'CC', 12, P, '2026-02-17', 'dictaminada'], ['Lerma', 'CC', 48, N, '2026-02-18', 'dictaminada'], ['Villa del Carbón', 'CC', 20, N, '2026-02-19', 'dictaminada'],
   ['Amanalco', 'CC', 4, P, '2026-02-20', 'dictaminada'], ['Tejupilco', 'CC', 60, N, '2026-02-23', 'no_factible'],
   ['Metepec', 'PFC', 8, P, '2026-02-03', 'dictaminada'], ['Zacualpan', 'PFC', 15, E, '2026-02-05', 'dictaminada'], ['Otumba', 'PFC', 6, P, '2026-02-09', 'dictaminada'], ['San José del Rincón', 'PFC-MANT', 10, N, '2026-02-11', 'dictaminada'],
-  ['Amecameca', 'NAV-MANT', 3, P, '2026-02-13', 'dictaminada'], ['Villa Victoria', 'PFC', 12, N, '2026-02-16', 'no_procede'],
+  ['Amecameca', 'PFC-MANT', 3, P, '2026-02-13', 'dictaminada'], ['Villa Victoria', 'PFC', 12, N, '2026-02-16', 'no_procede'],
   ['Temoaya', 'PEG', 1, N, '2026-03-24', 'dictaminada'], ['Ocuilan', 'PEG', 1, N, '2026-03-24', 'dictaminada'], ['Amecameca', 'PEG', 1, N, '2026-03-24', 'dictaminada'], ['Donato Guerra', 'PEG', 1, N, '2026-03-25', 'dictaminada'],
   ['Aculco', 'PEG', 1, N, '2026-03-25', 'dictaminada'], ['Toluca', 'PEG', 1, N, '2026-03-25', 'completa'],
   ['Toluca', 'PSA-ALTA', 45, P, '2026-03-24', 'pendiente'], ['Almoloya de Juárez', 'PFC', 9, P, '2026-03-23', 'completa'],
@@ -51,7 +51,8 @@ export async function cargarEjemplo(db) {
       const turnada = SIN_TURNAR.includes(llega) ? null : recepcion;
       const s = await uno('insert into solicitudes (folio, convocatoria_id, delegacion, persona_id, predio_id, fecha_recepcion, fecha_limite, turnada_en, formato) values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning id',
         [folio, c.id, mun.delegacion, persona.id, predio.id, recepcion, R.fechaLimite(recepcion, c.plazo_dias, inhabiles, k.params.cierre || c.cierre), turnada, JSON.stringify(formato)]);
-      await q('insert into solicitud_conceptos (solicitud_id, concepto_id, superficie, datos) values ($1,$2,$3,$4)', [s.id, k.id, superficie, k.params.tipos ? JSON.stringify({ tipo: k.params.tipos[i % 3] }) : null]);
+      const metodo = k.params.metodo, declarado = { ...(k.params.tipos && { tipo: k.params.tipos[i % 3] }), ...(metodo && { zona: 'templada' }), ...(metodo === 'cobertura' && { cobertura: 80 }), ...(metodo === 'densidad' && { arboles: superficie * 850 }) };
+      await q('insert into solicitud_conceptos (solicitud_id, concepto_id, superficie, datos) values ($1,$2,$3,$4)', [s.id, k.id, superficie, Object.keys(declarado).length ? JSON.stringify(declarado) : null]);
       const aplican = R.requisitosAplicables(requisitos, { tipo, representante: false, certificado: false, refrendo: false, docLegalVigente: false, conceptos: [k] });
       for (const [j, r] of aplican.entries()) await q('insert into documentos (solicitud_id, requisito_id, entregado) values ($1,$2,$3)', [s.id, r.id, llega !== 'pendiente' || j < 2]);
       const acuse = (t, fecha, emisor, datos) => C.sellar(db, llave, { solicitud_id: s.id, folio, tipo: t, fecha, usuario: { id: null, nombre: emisor }, datos }), ventanilla = `Ventanilla ${mun.delegacion_nombre}`;
