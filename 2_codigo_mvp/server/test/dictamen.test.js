@@ -1,4 +1,4 @@
-// Pruebas de dictaminación, asignación y resultados (HU-30, HU-31, HU-34, HU-35, HU-36), con una base en memoria.
+// Pruebas de dictaminación, asignación y resultados (HU-08, HU-09, HU-12 y HU-13), con una base en memoria.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { abrir } from '../src/db.js';
@@ -38,7 +38,7 @@ test('RN-9: sin tabla de puntos publicada cuenta el orden de recepción (CC-039,
 });
 
 
-test('HU-30: el dictamen técnico pide calificar toda la tabla y guarda el puntaje; solo lo emite el área responsable', async () => {
+test('HU-08: el dictamen técnico pide calificar toda la tabla y guarda el puntaje; solo lo emite el área responsable', async () => {
   const ruta = `/dictamen/${uno.id}/tecnico/${alta}`;
   assert.equal((await api(ruta, { method: 'PUT', token: toluca, body: {} })).estado, 403);
   const incompleto = await api(ruta, { method: 'PUT', token: area, body: { factible: true, sup_factible: 100, respuestas: { 1: 0 } } });
@@ -60,7 +60,7 @@ test('El dictamen jurídico revisa cada punto del expediente y no se puede ir al
   await assert.rejects(aprobar('PSAHEM', 400000, 'CT-01/2026'), /Faltan dictámenes en 1/);
   assert.equal((await juridico(tres)).estado, 200);
 });
-test('HU-34, HU-35 y HU-36: con presupuesto para una sola, gana el puntaje más alto, la otra queda en espera y los totales publicados salen de los registros', async () => {
+test('HU-12 y HU-13: con presupuesto para una sola, gana el puntaje más alto, la otra queda en espera y los totales publicados salen de los registros', async () => {
   assert.equal((await api('/publico/resultados')).datos.length, 0);
   await aprobar('PSAHEM', 400000, 'CT-01/2026');
   const [r] = (await api('/publico/resultados')).datos;

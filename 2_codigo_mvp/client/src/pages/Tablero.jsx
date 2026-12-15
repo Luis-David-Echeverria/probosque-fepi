@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, cantidad, pesos, ESTADOS } from '../api.js';
 import { Error } from './comunes.jsx';
 
-// Tablero de la instancia ejecutora: cómo va la recepción en todas las Delegaciones (HU-56).
+// Tablero de la instancia ejecutora: cómo va la recepción en todas las Delegaciones (HU-20).
 export default function Tablero() {
   const [t, setT] = useState(null); const [error, setError] = useState('');
   useEffect(() => { api('/tablero').then(setT).catch((x) => setError(x.message)); }, []);

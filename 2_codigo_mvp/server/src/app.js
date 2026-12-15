@@ -37,7 +37,7 @@ export function crearApp(db) {
 
   const acuses = (id) => q('select codigo, tipo, fecha, emisor, datos from constancias where solicitud_id=$1 order by id', [id]).then((l) => l.map((x) => ({ ...x, texto: C.TIPOS[x.tipo] })));
 
-  // ---------- sesión y permisos (HU-10)
+  // ---------- sesión y permisos (función común)
   const conSesion = (...perfiles) => (req, res, next) => (async () => {
     const token = (req.headers.authorization || '').replace(/^Bearer /, '');
     const u = token && await uno('select u.id, u.usuario, u.nombre, u.perfil, u.delegacion from sesiones s join usuarios u on u.id=s.usuario_id where s.token=$1 and u.activo', [token]);
@@ -64,7 +64,7 @@ export function crearApp(db) {
   const seg = montarSeguimiento(app, ctx);
   montarConvocatorias(app, ctx);
 
-  // ---------- parte pública: convocatoria, requisitos, consulta por folio y calculadora (HU-15, HU-19, HU-20)
+  // ---------- parte pública: convocatoria, requisitos, consulta por folio y calculadora (HU-02, HU-03 y HU-06)
   app.get('/api/publico/convocatoria', ruta(async (req, res) => {
     const c = await convocatoriaVigente(), h = await hoy();
     if (c.estado === 'borrador' || (c.estado === 'cerrada' && String(c.ejercicio) !== h.slice(0, 4))) return res.json({ publicada: false, hoy: h, demo: !!(await uno(`select valor from ajustes where clave='fecha_simulada'`))?.valor });
@@ -121,7 +121,7 @@ export function crearApp(db) {
       convocatoria: { id: c.id, ejercicio: c.ejercicio, inicio: c.inicio, cierre: c.cierre, estado: c.estado, plazo_dias: c.plazo_dias },
       conceptos: c.conceptos.filter((k) => k.abierto), fichas: FICHAS, hoy: await hoy() });
   }));
-  app.get('/api/personas', conSesion(), ruta(async (req, res) => {   // HU-18
+  app.get('/api/personas', conSesion(), ruta(async (req, res) => {   // HU-04
     const t = `%${String(req.query.q || '').trim()}%`;
     if (t.length < 5) return res.json([]);
     const personas = await q('select id, tipo, nombre, curp from personas where curp ilike $1 or nombre ilike $1 order by nombre limit 8', [t]);
@@ -212,7 +212,7 @@ export function crearApp(db) {
     res.json(s);
   }));
 
-  // ---------- pre-registro en línea: la persona llena su solicitud antes de ir a la Delegación (HU-58, HU-59)
+  // ---------- pre-registro en línea: la persona llena su solicitud antes de ir a la Delegación (HU-04)
   app.post('/api/publico/preregistros', ruta(async (req, res) => {
     const b = req.body || {}, h = await hoy(), c = await convocatoriaVigente();
     const { curp, mun, pedidos, refrendo, aplican } = await revisar(b, c, h);
@@ -252,7 +252,7 @@ export function crearApp(db) {
     res.json({ clave: p.clave, creado: p.creado, ...p.datos });
   }));
 
-  app.get('/api/solicitudes', conSesion(), ruta(async (req, res) => {   // HU-12 bandeja
+  app.get('/api/solicitudes', conSesion(), ruta(async (req, res) => {   // HU-05 bandeja
     const u = req.usuario, h = await hoy();
     const filas = await q(`select s.id, s.folio, s.delegacion, s.fecha_recepcion, s.fecha_limite, s.turnada_en, p.nombre as persona, pr.nombre as predio, e.ejercicio,
         (select count(*)::int from documentos d where d.solicitud_id=s.id and not d.entregado) as faltantes,
@@ -265,7 +265,7 @@ export function crearApp(db) {
       .sort((a, b) => b.ejercicio - a.ejercicio || orden[a.estado] - orden[b.estado] || a.fecha_limite.localeCompare(b.fecha_limite)));
   }));
 
-  app.post('/api/solicitudes', conSesion('ventanilla'), ruta(async (req, res) => {   // HU-04 a HU-09, HU-21
+  app.post('/api/solicitudes', conSesion('ventanilla'), ruta(async (req, res) => {   // HU-05
     const b = req.body || {}, u = req.usuario, h = await hoy(), c = await convocatoriaVigente();
     exigir(c.estado !== 'borrador', 'La convocatoria no está publicada.');
     const recepcion = b.fecha_recepcion || h;
@@ -283,7 +283,7 @@ export function crearApp(db) {
       let persona = b.persona_id && await one('select id from personas where id=$1', [b.persona_id]);
       if (!persona && curp) persona = await one('select id from personas where curp=$1', [curp]);
       if (!persona) persona = await one('insert into personas (tipo, nombre, curp, creada) values ($1,$2,$3,$4) returning id', [b.tipo, b.nombre.trim(), curp || null, h]);
-      // si la persona ya tiene ese predio registrado, se usa el mismo (HU-18)
+      // si la persona ya tiene ese predio registrado, se usa el mismo (HU-04)
       const predio = await one(`select pr.id from predios pr join solicitudes s on s.predio_id=pr.id where s.persona_id=$1 and lower(pr.nombre)=lower($2) and pr.municipio_id=$3 limit 1`, [persona.id, b.predio.trim(), mun.id])
         || await one('insert into predios (nombre, municipio_id, localidad, certificado) values ($1,$2,$3,$4) returning id', [b.predio.trim(), mun.id, b.localidad || null, !!b.certificado]);
       const { n } = await one(`select count(*)::int as n from solicitudes where delegacion=$1 and convocatoria_id=$2`, [u.delegacion, c.id]);
@@ -341,7 +341,7 @@ export function crearApp(db) {
     res.json(await detalle(s.id, req.usuario));
   }));
 
-  app.post('/api/solicitudes/:id/avisos', conSesion('ventanilla', 'ejecutora'), ruta(async (req, res) => {   // HU-14
+  app.post('/api/solicitudes/:id/avisos', conSesion('ventanilla', 'ejecutora'), ruta(async (req, res) => {   // HU-05
     const s = await detalle(req.params.id, req.usuario); const { medio, texto } = req.body || {};
     exigir(medio && String(texto || '').trim(), 'Captura el medio y el texto del aviso.');
     const h = await hoy();   // fuera de la transacción: PGlite usa una sola conexión
@@ -352,7 +352,7 @@ export function crearApp(db) {
     res.json(await detalle(s.id, req.usuario));
   }));
 
-  app.post('/api/solicitudes/:id/turnar', conSesion('ventanilla'), ruta(async (req, res) => {   // HU-17
+  app.post('/api/solicitudes/:id/turnar', conSesion('ventanilla'), ruta(async (req, res) => {   // HU-05
     const s = await detalle(req.params.id, req.usuario);
     exigir(s.estado === 'completa', 'Solo se turnan expedientes completos.');
     const h = await hoy(), sellado = await sello();
@@ -369,7 +369,7 @@ export function crearApp(db) {
   const comite = montarComite(app, { ...ctx, criteriosDe, seg });
   montarInformes(app, { ...ctx, seg });
 
-  // ---------- tablero de la instancia ejecutora (HU-56)
+  // ---------- tablero de la instancia ejecutora (HU-20)
   app.get('/api/tablero', conSesion('ejecutora', 'admin'), ruta(async (req, res) => {
     const h = await hoy(), c = await convocatoriaVigente();
     const sol = (await q(`select s.delegacion, d.nombre, s.fecha_limite, s.turnada_en, (select count(*)::int from documentos x where x.solicitud_id=s.id and not x.entregado) as faltantes
@@ -387,7 +387,7 @@ export function crearApp(db) {
       preregistros: await uno('select count(*)::int as total, count(solicitud_id)::int as recibidos from preregistros where convocatoria_id=$1', [c.id]), apoyos: await seg.resumen(c.id) });
   }));
 
-  // ---------- usuarios y bitácora (HU-10, HU-11)
+  // ---------- usuarios y bitácora (función común)
   app.get('/api/usuarios', conSesion('admin'), ruta(async (req, res) => res.json(await q('select id, usuario, nombre, perfil, delegacion, activo from usuarios order by id'))));
   app.post('/api/usuarios', conSesion('admin'), ruta(async (req, res) => {
     const b = req.body || {};

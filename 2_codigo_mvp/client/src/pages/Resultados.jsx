@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, cantidad, fecha, pesos } from '../api.js';
 import { Error } from './comunes.jsx';
 
-// Resultados publicados de cada programa. Los totales se calculan de los mismos registros (HU-36). Sin nombres.
+// Resultados publicados de cada programa. Los totales se calculan de los mismos registros (HU-13). Sin nombres.
 export default function Resultados() {
   const [rs, setRs] = useState(null); const [anio, setAnio] = useState(''); const [error, setError] = useState('');
   useEffect(() => { api('/publico/resultados').then(setRs).catch((x) => setError(x.message)); }, []);

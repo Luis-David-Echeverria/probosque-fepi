@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, cantidad, fecha, pesos } from '../api.js';
 import { Campo, Error } from './comunes.jsx';
 
-// Seguimiento de los apoyos aprobados: contrato, firma, pagos, informe final, verificación y cierre (HU-39 a HU-46, HU-53).
+// Seguimiento de los apoyos aprobados: contrato, firma, pagos, informe final, verificación y cierre (HU-14, HU-15, HU-16, HU-17 y HU-19).
 // El sistema dice en qué etapa va cada apoyo y a quién le toca el siguiente paso; cada quien solo puede dar el suyo.
 const QUIEN = { area: 'Área responsable', ventanilla: 'Delegación', finanzas: 'Administración y Finanzas', ejecutora: 'Instancia ejecutora' };
 const TRAMOS = ['Contrato', 'Firma', 'Primer pago', 'Informe final', 'Verificación', 'Cierre'], TRAMOS_PEG = ['Contrato', 'Firma', 'Primer periodo', 'Segundo periodo', 'Tercer periodo', 'Cuarto periodo', 'Cierre'];

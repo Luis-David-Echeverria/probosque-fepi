@@ -34,14 +34,14 @@ test('La convocatoria pública da las nueve Delegaciones con su oficina y sus mu
   assert.deepEqual(mapa.municipios.map((m) => m.nombre).sort(), municipios);
 });
 
-test('HU-04 a HU-08: se recibe la solicitud con folio, lista de documentos y fecha límite', async () => {
+test('HU-05: se recibe la solicitud con folio, lista de documentos y fecha límite', async () => {
   const r = await api('/solicitudes', { method: 'POST', token: toluca, body: ejido });
   assert.equal(r.estado, 201); primera = r.datos;
   assert.equal(primera.folio, 'PB2601001');
   assert.deepEqual(primera.documentos.map((d) => d.numero), [1, 2, 3, 4, 5, 6]);
   assert.equal(primera.fecha_limite, '2026-03-10'); assert.equal(primera.estado, 'pendiente');
 });
-test('HU-04 / RN-4: no se recibe un predio de otra Delegación (CONV-076)', async () => {
+test('HU-05 / RN-4: no se recibe un predio de otra Delegación (CONV-076)', async () => {
   const r = await api('/solicitudes', { method: 'POST', token: toluca, body: { ...ejido, municipio_id: mun('Valle de Bravo') } });
   assert.equal(r.estado, 400); assert.match(r.datos.error, /Valle de Bravo/);
 });
@@ -49,31 +49,31 @@ test('HU-01: no se reciben solicitudes después del cierre (CONV-091)', async ()
   const r = await api('/solicitudes', { method: 'POST', token: toluca, body: { ...ejido, fecha_recepcion: '2026-01-15' } });
   assert.equal(r.estado, 400);
 });
-test('HU-10: una Delegación no ve las solicitudes de otra', async () => {
+test('función común: una Delegación no ve las solicitudes de otra', async () => {
   assert.equal((await api(`/solicitudes/${primera.id}`, { token: valle })).estado, 403);
   assert.equal((await api('/solicitudes', { token: valle })).datos.length, 0);
   assert.equal((await api('/solicitudes', { token: ejecutora })).datos.length, 1);
 });
-test('HU-15: la consulta por folio da estado y faltantes sin datos personales', async () => {
+test('HU-06: la consulta por folio da estado y faltantes sin datos personales', async () => {
   const r = (await api('/publico/folio/PB2601001')).datos;
   assert.equal(r.estado, 'pendiente'); assert.deepEqual(r.faltantes.map((f) => f.numero), [5, 6]);
   assert.ok(!JSON.stringify(r).includes('Ejido de prueba'));
 });
-test('HU-07 y HU-17: al completar los documentos se puede turnar; antes no', async () => {
+test('HU-05: al completar los documentos se puede turnar; antes no', async () => {
   assert.equal((await api(`/solicitudes/${primera.id}/turnar`, { method: 'POST', token: toluca })).estado, 400);
   const docs = primera.documentos.map((d) => ({ id: d.id, entregado: true }));
   const r = await api(`/solicitudes/${primera.id}/documentos`, { method: 'PUT', token: toluca, body: { documentos: docs } });
   assert.equal(r.datos.estado, 'completa');
   assert.equal((await api(`/solicitudes/${primera.id}/turnar`, { method: 'POST', token: toluca })).datos.estado, 'turnada');
 });
-test('HU-21: el refrendo con documentación vigente solo pide la CURP, y solo en conceptos que lo admiten', async () => {
+test('HU-04: el refrendo con documentación vigente solo pide la CURP, y solo en conceptos que lo admiten', async () => {
   const b = { ...ejido, nombre: 'Ejido de prueba Dos', conceptos: [{ id: con('CC'), superficie: 30 }], refrendo_folio: 'PB2501007', doc_legal_vigente: true, entregados: [] };
   const r = await api('/solicitudes', { method: 'POST', token: toluca, body: b });
   assert.deepEqual(r.datos.documentos.map((d) => d.numero), [2]); assert.equal(r.datos.folio, 'PB2601002');
   const no = await api('/solicitudes', { method: 'POST', token: toluca, body: { ...b, conceptos: [{ id: con('PFC'), superficie: 5 }] } });
   assert.equal(no.estado, 400);
 });
-test('HU-58: la persona se pre-registra en línea y recibe su clave, su Delegación y los documentos que le faltan, sin datos personales', async () => {
+test('HU-04: la persona se pre-registra en línea y recibe su clave, su Delegación y los documentos que le faltan, sin datos personales', async () => {
   const b = { tipo: 'nucleo_agrario', nombre: 'Ejido de prueba Tres', predio: 'Predio en línea', municipio_id: mun('Valle de Bravo'),
     conceptos: [{ id: con('PSA-ALTA'), superficie: 120 }], listos: [1, 2, 3] };
   const fuera = await api('/publico/preregistros', { method: 'POST', body: { ...b, conceptos: [{ id: con('PSA-ALTA'), superficie: 5 }] } });
@@ -86,7 +86,7 @@ test('HU-58: la persona se pre-registra en línea y recibe su clave, su Delegaci
   const consulta = (await api(`/publico/preregistros/${pre.clave}`)).datos;
   assert.equal(consulta.folio, null); assert.ok(!JSON.stringify(consulta).includes('Ejido de prueba'));
 });
-test('HU-59: la ventanilla recibe el pre-registro sin volver a capturar; solo en su Delegación y una sola vez', async () => {
+test('HU-05: la ventanilla recibe el pre-registro sin volver a capturar; solo en su Delegación y una sola vez', async () => {
   assert.equal((await api(`/preregistros/${pre.clave}`, { token: toluca })).estado, 403);
   assert.equal((await api(`/preregistros/${pre.clave}`)).estado, 401);
   const datos = (await api(`/preregistros/${pre.clave}`, { token: valle })).datos;
@@ -96,20 +96,20 @@ test('HU-59: la ventanilla recibe el pre-registro sin volver a capturar; solo en
   assert.equal((await api(`/publico/preregistros/${pre.clave}`)).datos.folio, 'PB2607001');
   assert.equal((await api(`/preregistros/${pre.clave}`, { token: valle })).estado, 409);
 });
-test('HU-13: al pasar la fecha límite la solicitud queda desechada y ya no se puede completar (CONV-087)', async () => {
+test('HU-05: al pasar la fecha límite la solicitud queda desechada y ya no se puede completar (CONV-087)', async () => {
   const c = (await api('/convocatoria', { token: ejecutora })).datos;
   await api('/convocatoria', { method: 'PUT', token: ejecutora, body: { ...c, fecha_simulada: '2026-03-12' } });
   const s = (await api('/solicitudes', { token: toluca })).datos.find((x) => x.folio === 'PB2601002');
   assert.equal(s.estado, 'desechada');
   assert.equal((await api(`/solicitudes/${s.id}/documentos`, { method: 'PUT', token: toluca, body: { documentos: [] } })).estado, 400);
 });
-test('HU-19: una convocatoria en borrador no se ve en la parte pública ni recibe solicitudes', async () => {
+test('HU-02: una convocatoria en borrador no se ve en la parte pública ni recibe solicitudes', async () => {
   const c = (await api('/convocatoria', { token: ejecutora })).datos;
   await api('/convocatoria', { method: 'PUT', token: ejecutora, body: { ...c, estado: 'borrador' } });
   assert.equal((await api('/publico/convocatoria')).datos.publicada, false);
   assert.equal((await api('/solicitudes', { method: 'POST', token: toluca, body: ejido })).estado, 400);
 });
-test('HU-10: la ventanilla no puede cambiar la convocatoria ni ver usuarios', async () => {
+test('función común: la ventanilla no puede cambiar la convocatoria ni ver usuarios', async () => {
   assert.equal((await api('/convocatoria', { token: toluca })).estado, 403);
   assert.equal((await api('/usuarios', { token: ejecutora })).estado, 403);
   assert.equal((await api('/solicitudes')).estado, 401);

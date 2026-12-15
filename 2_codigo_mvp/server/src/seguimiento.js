@@ -1,5 +1,5 @@
 // M5 a M7: lo que pasa con un apoyo después de que el comité lo aprueba. Contrato, firma, ministraciones, informe final, verificación en campo,
-// bajas, reintegros, reasignación de lo liberado y cierre (HU-35, HU-39 a HU-46, HU-53, HU-55). Cada paso deja su acuse en el expediente.
+// bajas, reintegros, reasignación de lo liberado y cierre (HU-12, HU-14, HU-15, HU-16, HU-17, HU-19 y HU-20). Cada paso deja su acuse en el expediente.
 import * as R from './reglas.js';
 import * as C from './constancias.js';
 
@@ -104,7 +104,7 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
     });
     return (await cargar('where a.id=$1', [id], h))[0];
   }
-  // Un reintegro solo se cierra con el depósito registrado (HU-53).
+  // Un reintegro solo se cierra con el depósito registrado (HU-19).
   async function reintegro(id, u) {
     const h = await hoy(), llave = await sello(), a = (await cargar('where a.id=$1', [id], h))[0];
     exigir(a, 'Ese apoyo no existe.', 404); exigir(a.etapa.clave === 'reintegro', 'Este apoyo no tiene un reintegro pendiente.');
@@ -145,7 +145,7 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
     return { folio: f.folio };
   }
 
-  // Avance de los apoyos por programa: sale de los mismos registros, sin captura adicional (HU-55).
+  // Avance de los apoyos por programa: sale de los mismos registros, sin captura adicional (HU-20).
   async function resumen(convocatoria) {
     const todos = await cargar('where ($1::int is null or s.convocatoria_id=$1)', [convocatoria ?? null], await hoy()), salida = [];
     for (const p of await q('select clave, nombre from programas where en_mvp order by clave')) {

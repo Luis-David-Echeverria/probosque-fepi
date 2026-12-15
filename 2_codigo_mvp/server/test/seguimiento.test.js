@@ -1,4 +1,4 @@
-// Pruebas del flujo después de la aprobación y de los acuses (HU-18, HU-35, HU-39 a HU-46, HU-53, HU-55, HU-56, HU-58, HU-60), con una base en memoria.
+// Pruebas del flujo después de la aprobación y de los acuses (HU-04, HU-12, HU-14, HU-15, HU-16, HU-17, HU-19 y HU-20), con una base en memoria.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { levantar } from '../utiles/pruebas.js';
@@ -48,32 +48,32 @@ test('La etapa dice qué paso sigue y a quién le toca', () => {
   assert.equal(etapa({ contrato: 'x', notificada: 'x', firmada: 'x' }, [{ numero: 1, solicitada: 'x' }], '2026-03-10').toca, 'finanzas');
 });
 
-test('HU-39 a HU-46: de la aprobación al cierre, cada paso con quien le toca', async () => {
+test('HU-14, HU-15, HU-16 y HU-17: de la aprobación al cierre, cada paso con quien le toca', async () => {
   let a = await apoyoDe(psa);
   assert.equal(a.monto, 350000); assert.equal(a.etapa.clave, 'contrato');
   assert.equal((await paso(a, 'toluca')).estado, 403);                                             // el contrato lo genera el área, no la ventanilla
-  assert.equal((await paso(a, 'area')).datos.contrato, 'CA-PSAHEM-2026-001');                      // HU-40
+  assert.equal((await paso(a, 'area')).datos.contrato, 'CA-PSAHEM-2026-001');                      // HU-14
   assert.equal((await paso(a, 'valle', { medio: 'teléfono' })).estado, 403);                       // otra Delegación
-  a = (await paso(a, 'toluca', { medio: 'teléfono' })).datos;                                      // HU-39
+  a = (await paso(a, 'toluca', { medio: 'teléfono' })).datos;                                      // HU-14
   assert.equal(a.limite_firma, '2026-03-25');
   a = (await paso(a, 'toluca')).datos;                                                             // firma
   assert.deepEqual(a.pagos.map((p) => p.monto), [245000, 105000]);
   assert.equal((await paso(a, 'finanzas', { medio: 'cheque' })).estado, 403);                      // no se paga sin solicitud del área (PSAH-166)
   await paso(a, 'area'); assert.equal((await paso(a, 'finanzas', { medio: 'efectivo' })).estado, 400);
-  await paso(a, 'finanzas', { medio: 'cheque' });                                                  // HU-43
-  a = (await paso(a, 'toluca')).datos;                                                             // HU-44
+  await paso(a, 'finanzas', { medio: 'cheque' });                                                  // HU-16
+  a = (await paso(a, 'toluca')).datos;                                                             // HU-16
   assert.equal(a.etapa.clave, 'comprobar');
-  await paso(a, 'toluca');                                                                         // HU-45
-  assert.match((await paso(a, 'toluca', { pct: 85 })).datos.error, /minuta/);                      // HU-46: sin minuta no libera el pago
+  await paso(a, 'toluca');                                                                         // HU-17
+  assert.match((await paso(a, 'toluca', { pct: 85 })).datos.error, /minuta/);                      // HU-17: sin minuta no libera el pago
   a = (await paso(a, 'toluca', { pct: 85, minuta: true })).datos;
-  assert.equal(a.pagos[1].monto, 52500); assert.deepEqual([a.etapa.clave, a.etapa.pago], ['solicitar', 2]);   // HU-42
+  assert.equal(a.pagos[1].monto, 52500); assert.deepEqual([a.etapa.clave, a.etapa.pago], ['solicitar', 2]);   // HU-15
   await paso(a, 'area'); await paso(a, 'finanzas', { medio: 'cheque' });
   a = (await paso(a, 'toluca')).datos;
   assert.equal(a.etapa.clave, 'cerrado'); assert.equal(a.cerrada, '2026-03-10');
   assert.equal((await paso(a, 'toluca')).estado, 400);
 });
 
-test('HU-60: cada paso deja un acuse en el expediente y se verifica con su código, sin datos personales', async () => {
+test('función común: cada paso deja un acuse en el expediente y se verifica con su código, sin datos personales', async () => {
   const d = (await api(`/solicitudes/${psa.id}`, { token: T.toluca })).datos;
   assert.deepEqual(d.acuses.map((x) => x.tipo), ['recepcion', 'turno', 'visita', 'dictamen_tecnico', 'dictamen_juridico', 'resultado', 'notificacion', 'contrato', 'pago', 'recibido',
     'comprobacion', 'verificacion', 'pago', 'recibido', 'cierre']);
@@ -87,7 +87,7 @@ test('HU-60: cada paso deja un acuse en el expediente y se verifica con su códi
   assert.equal((await api(`/publico/verificar/${d.acuses[7].codigo}`)).datos.integro, false);
 });
 
-test('HU-41, HU-53 y HU-35: firma vencida, baja, reintegro y reasignación a la lista de espera', async () => {
+test('HU-12, HU-14 y HU-19: firma vencida, baja, reintegro y reasignación a la lista de espera', async () => {
   let a = await apoyoDe(ccA); assert.equal(await apoyoDe(ccB), undefined);                          // B quedó en lista de espera
   await paso(a, 'area'); await paso(a, 'toluca', { medio: 'visita' });
   await db.query(`update ajustes set valor='2026-03-26' where clave='fecha_simulada'`);            // pasan los diez días hábiles
@@ -114,14 +114,14 @@ test('HU-41, HU-53 y HU-35: firma vencida, baja, reintegro y reasignación a la 
   assert.equal((await api('/comite', { token: T.ejecutora })).datos.programas.find((p) => p.clave === 'CC').liberado.disponible, 20000);
 });
 
-test('HU-55: el avance de los apoyos sale de los mismos registros', async () => {
+test('HU-20: el avance de los apoyos sale de los mismos registros', async () => {
   const r = (await api('/tablero', { token: T.ejecutora })).datos.apoyos;
   assert.deepEqual(r.find((p) => p.clave === 'PSAHEM'), { clave: 'PSAHEM', nombre: 'Pago por Servicios Ambientales Hidrológicos', apoyos: 1, firmados: 1, asignado: 350000, pagado: 297500,
     verificados: 1, bajas: 0, por_reintegrar: 0, reintegrado: 0, cerrados: 1 });
   const cc = r.find((p) => p.clave === 'CC'); assert.deepEqual([cc.apoyos, cc.bajas, cc.reintegrado, cc.asignado], [2, 2, 8000, 0]);
 });
 
-test('HU-58 y HU-18: la solicitud guarda los datos propios del concepto y propone los predios ya registrados', async () => {
+test('HU-04: la solicitud guarda los datos propios del concepto y propone los predios ya registrados', async () => {
   const d = (await api(`/solicitudes/${psa.id}`, { token: T.toluca })).datos;
   assert.deepEqual(d.conceptos[0].datos, { zona: 'templada', cobertura: 80 });
   const e = (await api('/publico/estimacion', { method: 'POST', body: { conceptos: [{ id: concepto('PSA-ALTA'), superficie: 100, datos: { zona: 'templada', cobertura: 30 } },

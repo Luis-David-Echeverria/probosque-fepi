@@ -1,6 +1,6 @@
 # Proyecto FEPI · PROBOSQUE
 
-Paquete completo al 7 de diciembre de 2026.
+Paquete completo al 15 de diciembre de 2026.
 
 | Carpeta | Qué trae |
 |---|---|
@@ -15,7 +15,7 @@ Paquete completo al 7 de diciembre de 2026.
 Todo sale de `3_generadores/v9`. Los scripts ya usan rutas relativas, así que corren desde cualquier carpeta. En este orden:
 
 1. `python v9/datos.py` arma los problemas, necesidades, particularidades y módulos (`datos.json`).
-2. `python v9/mvp.py` define las historias de usuario (`hu.json`) y, a partir de ellas, los servicios de cada módulo (`servicios.json`). También arma el contenido del Plan del MVP.
+2. `python v9/mvp.py` toma los 20 servicios y sus historias de `v9/servicios.py` (`servicios.json`) y arma el contenido del Plan del MVP.
 3. `python v9/prop.py` y `python v9/analisis.py` arman el contenido de la Propuesta y del Análisis (`model_*.json`).
 4. `python v9/decorar.py` les agrega portada, resúmenes y tarjetas (`model_*2.json`).
 5. `python v9/cotejo.py` coteja cada evidencia citada contra su fuente (`cotejo.json`). Si alguna queda pendiente, termina con error.
@@ -27,14 +27,15 @@ Necesitan Python 3 con `openpyxl` y `Pillow`, Node, y `pdftotext` y `pandoc` par
 
 ## Formato de módulos, servicios e historias
 
-Es el que acordó el equipo (mensaje de Tadeo):
+Es el que pidió el profesor el 10 de diciembre:
 
 - **Módulo:** ID, descripción, servicios, necesidades y meta.
-- **Servicio:** lo que el módulo ofrece para cubrir una necesidad. Una necesidad se cubre con uno o más servicios, y cada servicio se implementa en una historia de usuario. Por eso hay un servicio por historia: 57 servicios para 38 necesidades. El ID es el módulo y un número, por ejemplo `M2-S4`.
-- **Historia:** título, descripción (como, quiero, para) y origen. El origen dice el servicio, la necesidad y los documentos oficiales con sus claves de evidencia.
-- Todo considera los seis programas.
+- **Servicio:** algo que una persona puede hacer de principio a fin y que le deja un resultado. Su nombre empieza con un verbo. Lo que pasa por dentro (folio, plazos, cálculos) va como función del servicio. Son 20, y un servicio puede cubrir varias necesidades. El ID es el módulo y un número, por ejemplo `M2-S2`.
+- **Historia:** una por servicio. «Como [rol], quiero [acción], considerando [lista de datos o documentos], a fin de que [objetivo]», con prioridad, puntos, iteración, pruebas de aceptación y origen.
+- **Guardabosques** se describe aparte, con lo que cambia en cada servicio.
+- **Funciones comunes** (usuarios, permisos, bitácora y acuses): no son servicios.
 
-La lógica está en `v9/servicios.py`.
+Los servicios, sus historias y lo que cambia en Guardabosques se editan en un solo lugar: `v9/servicios.py`. De ahí salen los tres documentos y la matriz.
 
 ## Cómo se coteja contra los documentos oficiales
 
@@ -54,7 +55,6 @@ El mapa de Delegaciones del MVP se genera con `python mapa/generar_mapa.py ruta/
 
 ## Pendientes
 
-- Completar el MVP: documentos escaneados (HU-16), Guardabosques (HU-22 y HU-23), proyecto técnico (HU-24), copiar parámetros (HU-26), Manejo Forestal (HU-27) y catálogo oficial de municipios.
-- La calculadora de masa forestal está en el Plan del MVP (sección 1.2) como versión provisional, porque no sale de ningún documento oficial. Falta que el profesor defina su alcance.
+- Lo que falta en el MVP está en el Plan, sección 1.5.
 - Rehacer presupuestos, evaluación financiera y presentación con el alcance actual.
-- Poner nombres del equipo en las portadas y asignar los roles de XP.
+- Asignar los roles de XP entre los integrantes.
