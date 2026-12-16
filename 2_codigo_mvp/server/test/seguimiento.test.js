@@ -128,3 +128,16 @@ test('HU-04: la solicitud guarda los datos propios del concepto y propone los pr
   const p = (await api('/personas?q=Prueba Agua', { token: T.toluca })).datos;
   assert.equal(p[0].predios[0].nombre, 'Predio de Persona de prueba Agua'); assert.equal(p[0].predios[0].municipio, 'Toluca');
 });
+
+test('HU-17: el apoyo de Guardabosques se cierra con su acuse después de cuatro pagos y el informe al núcleo agrario (PEGR-009, PEGR-059)', async () => {
+  await hoy('2026-04-01');
+  const s = await turnar(pedir('Ejido de prueba Cierre', 'PEG', 1)); await tecnico(s); await juridico(s); await aprobar('PEG', 30000, 'CASPEG-01/2026');
+  let a = await apoyoDe(s);
+  await paso(a, 'area'); await paso(a, 'toluca', { medio: 'Teléfono' }); await paso(a, 'toluca', { documento_bancario: true });
+  for (let n = 1; n <= 4; n++) { await paso(a, 'toluca', { esperados: 3, entregados: 3 }); await paso(a, 'area'); await paso(a, 'finanzas', { medio: 'transferencia' }); a = (await paso(a, 'toluca')).datos; }
+  assert.equal(a.etapa.clave, 'informar');
+  a = (await paso(a, 'toluca')).datos;
+  assert.equal(a.etapa.clave, 'cerrado'); assert.ok(a.cerrada);
+  const p = (await api(`/publico/folio/${s.folio}`)).datos;
+  assert.ok(p.acuses.some((x) => x.texto === 'Cierre del apoyo')); assert.deepEqual([p.pasos.at(-1).texto, p.pasos.at(-1).estado], ['Apoyo concluido', 'hecho']);
+});

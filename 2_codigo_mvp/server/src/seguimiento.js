@@ -87,7 +87,7 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
       await anotar(tx, u, e.texto.toLowerCase(), 'apoyo', a.folio, detalle);
       // si con este paso ya no queda nada pendiente, el apoyo se cierra solo
       const ahora = (await tx.query('select * from apoyos where id=$1', [a.id])).rows[0], ps = (await tx.query('select * from pagos where apoyo_id=$1', [a.id])).rows;
-      if (R.etapa(ahora, ps, h).clave === 'cerrado' && !ahora.cerrada) {
+      if (R.etapa({ ...ahora, programa: a.programa }, ps, h).clave === 'cerrado' && !ahora.cerrada) {
         await tx.query('update apoyos set cerrada=$1 where id=$2', [h, a.id]);
         await acuse('cierre', { contrato: a.contrato, pagado: ps.filter((x) => x.dispersada).reduce((t, x) => t + x.monto, 0), ...(ahora.pct != null && { realizado_pct: ahora.pct }) });
       }
