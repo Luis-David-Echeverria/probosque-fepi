@@ -564,6 +564,18 @@
 "resultado": "Textual"
 },
 {
+"clave": "CC-131",
+"documento": "Reglas Capturando Carbono 2026",
+"archivo": "2b7c0b4f-ROCapturandoCarbono2026.pdf",
+"numeral": "9.4.1",
+"gaceta": 78,
+"pdf": 16,
+"afirmamos": "Los integrantes tienen voz y voto, salvo los invitados especiales que solo tienen voz; en empate, la Presidencia tiene voto de calidad.",
+"texto": "Los integrantes del Comité tendrán derecho a voz y voto, con excepción de los invitados especiales, quienes sólo tendrán derecho a voz; y en caso de empate la persona titular de la Presidencia tendrá voto de calidad.",
+"nota": "",
+"resultado": "Textual"
+},
+{
 "clave": "CC-133",
 "documento": "Reglas Capturando Carbono 2026",
 "archivo": "2b7c0b4f-ROCapturandoCarbono2026.pdf",
@@ -3708,6 +3720,18 @@
 "resultado": "Textual"
 },
 {
+"clave": "PEGR-094",
+"documento": "Reglas Guardabosques 2026",
+"archivo": "2b8458e7-ReglasOperacionGuardabosques202603.pdf",
+"numeral": "9.4.1 (también 8.1.2 j)",
+"gaceta": 13,
+"pdf": 12,
+"afirmamos": "Tienen voz y voto la Presidencia y los Vocales; los cargos son honoríficos y, en empate, la Presidencia emite el voto de calidad.",
+"texto": "Tendrán derecho a voz y voto la Presidencia y Vocales. El cargo de las personas integrantes del CASPEG, será honorifico. En caso de empate el voto de calidad será emitido por la Presidencia.",
+"nota": "",
+"resultado": "Textual"
+},
+{
 "clave": "PEGR-096",
 "documento": "Reglas Guardabosques 2026",
 "archivo": "2b8458e7-ReglasOperacionGuardabosques202603.pdf",
@@ -4400,6 +4424,18 @@
 "pdf": 17,
 "afirmamos": "El Comité de Admisión y Seguimiento es la Instancia Normativa: norma el Programa e interpreta las Reglas.",
 "texto": "El Comité de Admisión y Seguimiento del Programa Plantaciones Sustentables es el responsable de normar el Programa e interpretar las presentes Reglas.",
+"nota": "",
+"resultado": "Textual"
+},
+{
+"clave": "PLAN-107",
+"documento": "Reglas Plantaciones 2026",
+"archivo": "593dbe8e-ROPlantacionesSustentables2026.pdf",
+"numeral": "9.4.1",
+"gaceta": 98,
+"pdf": 17,
+"afirmamos": "Los integrantes tienen voz y voto, salvo los invitados especiales (sólo voz); en empate el Presidente tiene voto de calidad.",
+"texto": "Los integrantes del Comité tendrán derecho a voz y voto, con excepción de los invitados especiales, quienes sólo tendrán derecho a voz; y en caso de empate el Presidente tendrá voto de calidad.",
 "nota": "",
 "resultado": "Textual"
 },

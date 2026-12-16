@@ -1,12 +1,12 @@
 %%{init: {'er':{'fontSize':20,'minEntityWidth':90,'minEntityHeight':56,'entityPadding':14},'theme':'base','themeVariables':{'fontFamily':'Arial','fontSize':'22px','primaryColor':'#EEF4F0','primaryBorderColor':'#1F4D3A','primaryTextColor':'#1b2a22','lineColor':'#1F4D3A','clusterBkg':'#ffffff','clusterBorder':'#B9CBBE'}}}%%
 erDiagram
-  PROGRAMA ||--o{ CONCEPTO : "agrupa"
+  PROGRAMA ||--o{ CONVOCATORIA : "publica"
+  PROGRAMA ||--o{ CRITERIO : "prioriza con"
   CONVOCATORIA ||--o{ CONCEPTO : "abre"
   CONVOCATORIA ||--o{ REQUISITO : "pide"
-  CONVOCATORIA ||--o{ DIA_INHABIL : "considera"
+  CONVOCATORIA ||--o{ FE_DE_ERRATAS : "se corrige con"
   CONVOCATORIA ||--o{ SOLICITUD : "recibe"
   CONVOCATORIA ||--o{ LISTADO : "produce"
-  CONVOCATORIA ||--o{ INFORME : "cierra con"
   DELEGACION ||--o{ MUNICIPIO : "atiende"
   DELEGACION ||--o{ USUARIO : "adscribe"
   MUNICIPIO ||--o{ PREDIO : "ubica"
@@ -17,6 +17,7 @@ erDiagram
   CONCEPTO ||--o{ SOLICITUD_CONCEPTO : "se pide en"
   SOLICITUD ||--o{ DOCUMENTO : "integra"
   REQUISITO ||--o{ DOCUMENTO : "se cumple con"
+  DOCUMENTO |o--o| ARCHIVO : "se adjunta en"
   SOLICITUD ||--o{ AVISO : "genera"
   SOLICITUD ||--o| VISITA : "se mide en"
   SOLICITUD ||--o{ CONSTANCIA : "deja"
@@ -26,3 +27,4 @@ erDiagram
   APOYO ||--o{ PAGO : "se entrega en"
   APOYO ||--o| PLANTA : "recibe"
   USUARIO ||--o{ BITACORA : "deja"
+  USUARIO ||--o{ INFORME : "emite"

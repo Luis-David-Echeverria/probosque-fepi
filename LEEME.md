@@ -1,6 +1,6 @@
 # Proyecto FEPI · PROBOSQUE
 
-Paquete completo al 15 de diciembre de 2026.
+Paquete completo al 16 de diciembre de 2026.
 
 | Carpeta | Qué trae |
 |---|---|
@@ -49,7 +49,7 @@ Para comprobar una clave a mano: buscarla en la hoja Cotejo de la Matriz, abrir 
 
 ## Mock-ups
 
-Son capturas del MVP corriendo, con datos de ejemplo. Están en `3_generadores/mockups` y se vuelven a tomar con `node mockups/capturas.js`, con el MVP encendido (`npm run build` y `npm start` en `2_codigo_mvp`). El script usa el Edge instalado y no necesita paquetes.
+Son capturas del MVP corriendo, con datos de ejemplo. El mismo script recorre los cuatro programas, de la convocatoria al cierre, y se detiene si un paso no funciona. Están en `3_generadores/mockups` y se vuelven a tomar con `node mockups/capturas.js`, con el MVP recién reiniciado y encendido con datos de ejemplo (`npm run reiniciar-datos`, `npm run build` y `DATOS_EJEMPLO=1 npm start` en `2_codigo_mvp`). El script usa el Edge instalado y no necesita paquetes.
 
 El mapa de Delegaciones del MVP se genera con `python mapa/generar_mapa.py ruta/al/México.json`. El archivo de límites municipales se descarga una vez del repositorio PhantomInsights/mexico-geojson (`2023/states/México.json`, licencia MIT, datos de CONABIO/INEGI). El script comprueba que los 125 nombres coincidan con el catálogo de la convocatoria antes de escribir los trazos.
 

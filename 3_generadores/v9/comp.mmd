@@ -2,7 +2,7 @@
 flowchart LR
   subgraph NAV["Navegador"]
     direction TB
-    UI2["Parte pública<br/>(convocatoria, solicitud,<br/>folio y resultados)"]
+    UI2["Parte pública<br/>(programas, convocatorias,<br/>solicitud, folio y resultados)"]
     UI1["Pantallas internas<br/>(una por perfil)"]
     UI2 ~~~ UI1
   end
@@ -19,7 +19,8 @@ flowchart LR
       F1["reglas<br/>plazos, calculadora,<br/>puntos y pagos"]
       F2["acuses<br/>sello digital"]
       F3["cuentas<br/>usuarios, permisos<br/>y bitácora"]
-      F1 ~~~ F2 ~~~ F3
+      F4["archivos<br/>documentos adjuntos"]
+      F1 ~~~ F2 ~~~ F4 ~~~ F3
     end
     TRA --> COM
   end
