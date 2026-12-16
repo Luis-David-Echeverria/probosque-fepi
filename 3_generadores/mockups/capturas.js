@@ -196,7 +196,7 @@ const AYUDA = `window.R = {
       for (let k = 1; k <= 4; k++) { await como('ventanilla.texcoco'); await A('Registrar los reportes', 400); await G(); await pagar(); }
       await como('ventanilla.texcoco'); await A('Recibir la evidencia d');
     } else {
-      if (P.clave === 'PLAN') { await como('area.tecnica'); await haz(`R.boton('Todos', '.filtros');`); await A('Emitir el vale', 400); await llenar([['Especie', 'Pinus greggii'], ['Piezas', '3000'], ['Vivero', 'Vivero de PROBOSQUE en Metepec']], '.panel-apoyo'); await foto('m20_vale_planta', 1300); await haz(`R.boton('Emitir el vale', '.panel-apoyo');`, 1200); await como('ventanilla.texcoco'); await haz(`R.boton('Todos', '.filtros');`); await A('Registrar la entrega de planta'); }
+      if (P.clave === 'PLAN') { await como('area.tecnica'); await haz(`R.boton('Todos', '.filtros');`); await A('Emitir el vale', 400); await llenar([['Especie', 'Pinus greggii'], ['Piezas', '3000'], ['Vivero', 'Vivero de PROBOSQUE en Metepec']], '.panel-apoyo'); await foto('m20_vale_planta', 1300, '.apoyo:has(.panel-apoyo)'); await haz(`R.boton('Emitir el vale', '.panel-apoyo');`, 1200); await como('ventanilla.texcoco'); await haz(`R.boton('Todos', '.filtros');`); await A('Registrar la entrega de planta'); }
       await pagar(); await como('ventanilla.texcoco'); await A('Recibir el informe final'); await A('Registrar la verificación', 400); await haz(`R.campo('Superficie con actividades', '100', '.panel-apoyo');`, 100); await haz(`R.casilla('Hay minuta', '.panel-apoyo');`, 200); if (primero) await foto('m23_comprobar_verificar', 1200); await G();
       await pagar();
     }
@@ -225,8 +225,12 @@ const AYUDA = `window.R = {
     // ---------- Baja con reintegro, reasignación, padrón, informe y tablero
     await entrar('ejecutora'); await ir('/apoyos'); await haz(`R.boton('Bajas', '.filtros');`); await hay('Por reintegrar'); await foto('m24_bajas', 1300); await haz(`R.boton('Registrar el depósito');`, 1200); await hay('Reintegrado');
     await ir('/padron'); await hay('Padrón'); await foto('m19_padron', 1500); await ir('/informe'); await haz(`R.boton('Emitir');`, 1300); await hay('Emitido el'); await foto('m25_informe'); await ir('/tablero'); await foto('m26_tablero', 2400);
-    // ---------- La calculadora y las pantallas en celular
-    await entrar('area.tecnica'); await ir('/calculadora'); await hay('Calculadora de masa forestal'); await haz(`document.querySelectorAll('main input[type=number]').forEach((x, i) => R.poner(x, i ? '9500' : '11'));`, 900); await foto('m28_calculadora');
+  }
+  if (!process.env.SOLO || process.env.SOLO.includes('CALC')) {
+    // ---------- La calculadora: un predio que cumple y otro que no llega a la densidad mínima
+    await entrar('area.tecnica'); await ir('/calculadora'); await hay('Calculadora de masa forestal'); await haz(`const s = document.querySelector('main select'); R.poner(s, [...s.options].find((o) => o.textContent.includes('Capturando Carbono')).value);`, 500);
+    await llenar([['Superficie del predio', '10'], ['Número de árboles', '4000']]); await espera(700); await hay('el mínimo para esta zona es 60%');
+    await llenar([['Número de árboles', '7000']]); await espera(700); await hay('70'); await hay('$20,000'); await foto('m28_calculadora');
   }
   const angostas = [], enCelular = async (rutas) => { for (const r of rutas) { await cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 800, deviceScaleFactor: 1, mobile: true }); await ir(r); if (await js(`document.documentElement.scrollWidth > 376`)) angostas.push(r + ' ' + await js(`[...document.querySelectorAll('main *')].filter((x) => x.getBoundingClientRect().right > 376).slice(0, 4).map((x) => x.tagName + '.' + x.className).join(' ')`)); } await medida(820); };
   await entrar(); await enCelular(['/', '/programas/PEG', '/convocatorias/4', '/solicitud-en-linea', '/solicitud-en-linea?convocatoria=4', '/consulta', '/resultados', '/verificar']);
