@@ -44,7 +44,7 @@ test('HU-08: el dictamen técnico revisa cada punto, pide calificar la tabla y e
   assert.equal((await tecnico(uno, alta, { sup_factible: 120 })).estado, 400);   // más de lo solicitado
   assert.deepEqual((await tecnico(uno, alta, { respuestas: todas(1) })).datos, { ok: true, resultado: 'factible', puntos: 58, motivo: null });
   assert.equal((await tecnico(dos, alta)).datos.puntos, 100);
-  const no = (await tecnico(tres, alta, { fallan: ['incendios'] })).datos; assert.equal(no.resultado, 'no_factible'); assert.match(no.motivo, /^No cumple: sin áreas afectadas por incendios/);
+  const no = (await tecnico(tres, alta, { fallan: ['incendios'] })).datos; assert.equal(no.resultado, 'no_factible'); assert.match(no.motivo, /^No cumple «Sin áreas afectadas por incendios/);
   const f = (await api('/dictamen', { token: area })).datos.filas, de = (s) => f.find((x) => x.id === s.id);   // ya dictaminadas siguen en la lista, con la redacción del dictamen
   assert.match(de(dos).textos.tecnico, /Todos se cumplen, por lo que se considera FACTIBLE\.$/); assert.match(de(tres).textos.tecnico, /por lo que se considera NO FACTIBLE\.$/);
 });
@@ -54,7 +54,7 @@ test('El dictamen jurídico revisa cada punto, y lo que no tiene sus dos dictám
   assert.equal(incompleto.estado, 400); assert.match(incompleto.datos.error, /Falta revisar 3 puntos/);
   assert.match((await api(`/dictamen/${uno.id}/juridico`, { method: 'PUT', token: T.juridica, body: { puntos: { propiedad: true, plano: true, litigio: false, incumplidas: true } } })).datos.error, /observación/);
   assert.equal((await juridico(uno, ['litigio'])).datos.resultado, 'no_procedente');
-  assert.match((await api('/dictamen', { token: area })).datos.filas.find((f) => f.id === uno.id).motivo_juridico, /No cumple: sin conflictos ni litigios/);
+  assert.match((await api('/dictamen', { token: area })).datos.filas.find((f) => f.id === uno.id).motivo_juridico, /No cumple «Sin conflictos ni litigios/);
   await assert.rejects(aprobar('PSAHEM', 400000, 'CT-01/2026'), /primero cierra la recepción/);   // CONV-092
   for (const s of [uno, dos, tres]) assert.equal((await juridico(s)).datos.resultado, 'procedente');
   await turnada('Persona de prueba Cuatro', 30, '2026-03-06');                                     // sin dictámenes: se queda para otra sesión

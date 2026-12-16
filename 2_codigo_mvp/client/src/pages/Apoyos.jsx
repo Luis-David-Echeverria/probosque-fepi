@@ -35,7 +35,7 @@ export default function Apoyos({ usuario }) {
         return (
           <article className={`tarjeta apoyo con-borde ${a.programa}`} key={a.id}>
             <header className="fila entre">
-              <div><span className={`etiqueta ${a.programa}`}>{CORTOS[a.programa]}</span><h2><Link className="mono" to={['ventanilla', 'ejecutora'].includes(usuario.perfil) ? `/solicitudes/${a.solicitud_id}` : `/verificar?folio=${a.folio}`}>{a.folio}</Link> · {a.concepto}</h2>
+              <div><span className={`etiqueta ${a.programa}`}>{CORTOS[a.programa]}</span><h2><Link className="mono" to={usuario.perfil !== 'finanzas' ? `/solicitudes/${a.solicitud_id}` : `/verificar?folio=${a.folio}`}>{a.folio}</Link> · {a.concepto}</h2>
                 <p className="sub">{a.propuesta ? `${a.propuesta}, por ${a.persona}` : a.persona} · {a.municipio}, Delegación {a.delegacion_nombre}{a.contrato ? ` · contrato ${a.contrato}` : ''}</p></div>
               <span className={`estado ${a.baja_fecha ? 'no_factible' : e.clave === 'cerrado' ? 'factible' : ['firma_vencida', 'incumplimiento'].includes(e.clave) ? 'no_factible' : 'espera'}`}>{e.texto}{e.pago ? ` ${e.pago}` : ''}</span>
             </header>

@@ -241,7 +241,7 @@ export function deCurp(curp, fecha) {
 export function dictaminar(revision, puntos = {}, notas = {}) {
   const faltan = revision.filter((x) => typeof puntos[x.clave] !== 'boolean'), fallan = revision.filter((x) => puntos[x.clave] === false), nota = (x) => String(notas[x.clave] || '').trim();
   return { faltan, fallan, sinObservacion: fallan.filter((x) => nota(x).length < 4), cumple: faltan.length === 0 && fallan.length === 0,
-    motivo: fallan.length ? `No cumple: ${fallan.map((x) => `${x.texto.charAt(0).toLowerCase()}${x.texto.slice(1)}${nota(x) ? ` (${nota(x)})` : ''}`).join('; ')}` : null };
+    motivo: fallan.length ? `No cumple ${fallan.map((x) => `«${x.texto}»${nota(x) ? `: ${nota(x)}` : ''}`).join('; ')}` : null };
 }
 
 // Respuestas de la tabla de prioridad que ya se conocen por la solicitud. El área las confirma o las cambia.

@@ -60,7 +60,7 @@ test('RN-20: el dictamen sale al final, y lo que no se cumple queda como motivo 
   const r = [{ clave: 'a', texto: 'Acredita la propiedad' }, { clave: 'b', texto: 'Sin litigios' }];
   assert.equal(dictaminar(r, { a: true }).faltan.length, 1); assert.equal(dictaminar(r, { a: true }).cumple, false);
   assert.deepEqual([dictaminar(r, { a: true, b: true }).cumple, dictaminar(r, { a: true, b: true }).motivo], [true, null]);
-  assert.equal(dictaminar(r, { a: false, b: true }, { a: 'La escritura es de otro predio' }).motivo, 'No cumple: acredita la propiedad (La escritura es de otro predio)');
+  assert.equal(dictaminar(r, { a: false, b: true }, { a: 'La escritura es de otro predio' }).motivo, 'No cumple «Acredita la propiedad»: La escritura es de otro predio');
   assert.equal(dictaminar(r, { a: false, b: true }).sinObservacion.length, 1);
 });
 test('RN-19: los votos suman los integrantes presentes y en empate decide la Presidencia (CC-131, PLAN-107, PEGR-094)', () => {
