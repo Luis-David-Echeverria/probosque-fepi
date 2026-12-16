@@ -3,26 +3,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { levantar } from '../utiles/pruebas.js';
 import { ministraciones, limiteFirma, segundaMinistracion, etapa } from '../src/reglas.js';
-import { CRITERIOS_2026 } from '../src/semilla.js';
 
-const { db, api, T, estado, visitar, juridico, aprobar } = await levantar(test);
-const cat = (await api('/catalogos', { token: T.toluca })).datos;
-const concepto = (clave) => cat.conceptos.find((k) => k.clave === clave).id, toluca = cat.municipios.find((m) => m.nombre === 'Toluca').id;
+const { db, api, T, con: concepto, conv, hoy, pedir, turnar, estado, visitar, tecnico, juridico, aprobar } = await levantar(test);
 async function turnada(nombre, clave, superficie, fecha, extra = {}) {
-  const s = (await api('/solicitudes', { method: 'POST', token: T.toluca, body: { tipo: 'propietario', nombre, predio: `Predio de ${nombre}`, municipio_id: toluca,
-    conceptos: [{ id: concepto(clave), superficie, ...extra }], entregados: [1, 2, 3, 4, 10], fecha_recepcion: fecha } })).datos;
-  await api(`/solicitudes/${s.id}/turnar`, { method: 'POST', token: T.toluca });
+  const s = await turnar(pedir(nombre, clave, superficie, { conceptos: [{ id: concepto(clave), superficie, ...extra }], fecha_recepcion: fecha }));
   await visitar(s, { cobertura: 80, arboles: superficie * 900 });
   return s;
 }
-const todas = (i) => Object.fromEntries(CRITERIOS_2026.PSAHEM.map(([n]) => [n, i]));
 const psa = await turnada('Persona de prueba Agua', 'PSA-ALTA', 100, '2026-03-03', { datos: { zona: 'templada', cobertura: 80 } });
 const ccA = await turnada('Persona de prueba Carbono A', 'CC', 10, '2026-03-04'), ccB = await turnada('Persona de prueba Carbono B', 'CC', 4, '2026-03-05');
-await api(`/dictamen/${psa.id}/tecnico/${concepto('PSA-ALTA')}`, { method: 'PUT', token: T.area, body: { factible: true, sup_factible: 100, respuestas: todas(0) } });
-for (const [s, sup] of [[ccA, 10], [ccB, 4]]) await api(`/dictamen/${s.id}/tecnico/${concepto('CC')}`, { method: 'PUT', token: T.area, body: { factible: true, sup_factible: sup } });
-for (const s of [psa, ccA, ccB]) await juridico(s);
-await estado('cerrada');
+for (const s of [psa, ccA, ccB]) { await tecnico(s); await juridico(s); }
+await estado('PSAHEM', 'cerrada'); await estado('CC', 'cerrada');
 await aprobar('PSAHEM', 360000, 'CT-01/2026'); await aprobar('CC', 20000, 'CC-01/2026');
+const liberado = async () => (await api(`/comite?convocatoria=${conv.CC}`, { token: T.ejecutora })).datos.liberado;
 const apoyos = async () => (await api('/apoyos', { token: T.ejecutora })).datos;
 const apoyoDe = async (s) => (await apoyos()).find((a) => a.folio === s.folio);
 const paso = (a, quien, body = {}) => api(`/apoyos/${a.id}/avanzar`, { method: 'POST', token: T[quien], body });
@@ -34,8 +27,8 @@ test('RN-10: ministraciones de cada programa', () => {
   assert.deepEqual(ministraciones('CC', 5.1, 10200).map((m) => m.monto), [7140, 3060]);                // CC-020
 });
 test('RN-11: diez días hábiles para firmar, sin contar inhábiles', () => {
-  assert.equal(limiteFirma('2026-03-10', []), '2026-03-24');
-  assert.equal(limiteFirma('2026-03-10', ['2026-03-16']), '2026-03-25');
+  assert.equal(limiteFirma('2026-04-13'), '2026-04-27');
+  assert.equal(limiteFirma('2026-03-10'), '2026-03-25');   // el 16 de marzo es inhábil
 });
 test('RN-12: la segunda ministración depende de lo verificado', () => {
   assert.deepEqual(segundaMinistracion(350000, 245000, 100), { procede: true, monto: 105000 });
@@ -60,6 +53,7 @@ test('HU-14, HU-15, HU-16 y HU-17: de la aprobación al cierre, cada paso con qu
   assert.deepEqual(a.pagos.map((p) => p.monto), [245000, 105000]);
   assert.equal((await paso(a, 'finanzas', { medio: 'cheque' })).estado, 403);                      // no se paga sin solicitud del área (PSAH-166)
   await paso(a, 'area'); assert.equal((await paso(a, 'finanzas', { medio: 'efectivo' })).estado, 400);
+  assert.match((await paso(a, 'finanzas', { medio: 'transferencia' })).datos.error, /con cheque/);                // PSAHEM paga con cheque
   await paso(a, 'finanzas', { medio: 'cheque' });                                                  // HU-16
   a = (await paso(a, 'toluca')).datos;                                                             // HU-16
   assert.equal(a.etapa.clave, 'comprobar');
@@ -75,43 +69,46 @@ test('HU-14, HU-15, HU-16 y HU-17: de la aprobación al cierre, cada paso con qu
 
 test('función común: cada paso deja un acuse en el expediente y se verifica con su código, sin datos personales', async () => {
   const d = (await api(`/solicitudes/${psa.id}`, { token: T.toluca })).datos;
-  assert.deepEqual(d.acuses.map((x) => x.tipo), ['recepcion', 'turno', 'visita', 'dictamen_tecnico', 'dictamen_juridico', 'resultado', 'notificacion', 'contrato', 'pago', 'recibido',
+  assert.deepEqual(d.acuses.map((x) => x.tipo), ['recepcion', 'validacion', 'turno', 'visita', 'dictamen_tecnico', 'dictamen_juridico', 'resultado', 'notificacion', 'contrato', 'pago', 'recibido',
     'comprobacion', 'verificacion', 'pago', 'recibido', 'cierre']);
   const pub = (await api(`/publico/folio/${psa.folio}`)).datos;
-  assert.equal(pub.acuses.length, 15); assert.equal(pub.apoyos[0].clave, 'cerrado');
-  const v = (await api(`/publico/verificar/${d.acuses[7].codigo.toLowerCase()}`)).datos;
+  assert.equal(pub.acuses.length, 16); assert.equal(pub.apoyos[0].clave, 'cerrado');
+  assert.deepEqual(pub.pasos.map((p) => [p.texto, p.estado]).slice(0, 6), [['Solicitud recibida', 'hecho'], ['Revisión de documentos', 'aprobado'], ['Visita en campo', 'hecho'], ['Revisión técnica', 'aprobado'], ['Revisión jurídica', 'aprobado'], ['Resultado', 'aprobado']]);
+  assert.ok(pub.pasos.every((p) => p.fecha)); assert.match(pub.avisos.map((x) => x.texto).join(' '), /fue aprobada/);
+  const v = (await api(`/publico/verificar/${d.acuses[8].codigo.toLowerCase()}`)).datos;
   assert.equal(v.integro, true); assert.equal(v.folio, psa.folio); assert.equal(v.datos.monto, 350000); assert.match(v.codigo, /^AC-[2-9A-Z]{4}-[2-9A-Z]{4}$/);
   assert.ok(!JSON.stringify([pub, v]).includes('Persona de prueba'));
   assert.equal((await api('/publico/verificar/AC-AAAA-AAAA')).estado, 404);
-  await db.query(`update constancias set datos='{"monto": 999999}' where codigo=$1`, [d.acuses[7].codigo]);   // alguien altera el acuse
-  assert.equal((await api(`/publico/verificar/${d.acuses[7].codigo}`)).datos.integro, false);
+  await db.query(`update constancias set datos='{"monto": 999999}' where codigo=$1`, [d.acuses[8].codigo]);   // alguien altera el acuse
+  assert.equal((await api(`/publico/verificar/${d.acuses[8].codigo}`)).datos.integro, false);
 });
 
 test('HU-12, HU-14 y HU-19: firma vencida, baja, reintegro y reasignación a la lista de espera', async () => {
   let a = await apoyoDe(ccA); assert.equal(await apoyoDe(ccB), undefined);                          // B quedó en lista de espera
   await paso(a, 'area'); await paso(a, 'toluca', { medio: 'visita' });
-  await db.query(`update ajustes set valor='2026-03-26' where clave='fecha_simulada'`);            // pasan los diez días hábiles
+  await hoy('2026-03-26');                                                                          // pasan los diez días hábiles
   assert.match((await paso(a, 'toluca', { documento_bancario: true })).datos.error, /venció/);
-  assert.equal((await api('/comite/CC/reasignar', { method: 'POST', token: T.ejecutora, body: { acuerdo: 'CC-02/2026' } })).estado, 400);   // todavía no hay nada liberado
+  assert.equal((await api(`/comite/${conv.CC}/reasignar`, { method: 'POST', token: T.ejecutora, body: { acuerdo: 'CC-02/2026' } })).estado, 400);   // todavía no hay nada liberado
   assert.equal((await api(`/apoyos/${a.id}/baja`, { method: 'POST', token: T.ejecutora, body: { motivo: 'No acudió a firmar' } })).estado, 400);   // falta el acuerdo
   a = (await api(`/apoyos/${a.id}/baja`, { method: 'POST', token: T.ejecutora, body: { motivo: 'No acudió a firmar el contrato', acuerdo: 'CC-02/2026' } })).datos;
   assert.equal(a.etapa.clave, 'baja');
-  const lib = (await api('/comite', { token: T.ejecutora })).datos.programas.find((p) => p.clave === 'CC').liberado;
+  const lib = (await liberado());
   assert.equal(lib.disponible, 20000); assert.equal(lib.siguiente.folio, ccB.folio);
-  assert.equal((await api('/comite/CC/reasignar', { method: 'POST', token: T.ejecutora, body: { acuerdo: 'CC-02/2026' } })).datos.folio, ccB.folio);
+  assert.equal((await api(`/comite/${conv.CC}/reasignar`, { method: 'POST', token: T.ejecutora, body: { acuerdo: 'CC-02/2026' } })).datos.folio, ccB.folio);
   assert.equal((await api(`/publico/folio/${ccB.folio}`)).datos.resultado[0].lista, 'beneficiaria');
   let b = await apoyoDe(ccB);
   await paso(b, 'area'); await paso(b, 'toluca', { medio: 'visita' });
   assert.equal((await paso(b, 'toluca')).estado, 400);                                             // CC-066: falta el documento bancario
   b = (await paso(b, 'toluca', { documento_bancario: true })).datos;
   assert.deepEqual(b.pagos.map((p) => p.monto), [8000]);                                           // CC-018: pago único con 4 ha
-  await paso(b, 'area'); await paso(b, 'finanzas', { medio: 'transferencia' });
+  await paso(b, 'area'); assert.match((await paso(b, 'finanzas', { medio: 'cheque' })).datos.error, /causa justificada/);   // CC paga por transferencia, salvo excepción
+  await paso(b, 'finanzas', { medio: 'transferencia' });
   b = (await api(`/apoyos/${b.id}/baja`, { method: 'POST', token: T.ejecutora, body: { motivo: 'Desistimiento por escrito', acuerdo: 'CC-03/2026' } })).datos;
   assert.deepEqual([b.etapa.clave, b.reintegro], ['reintegro', 8000]);                             // lo pagado queda por reintegrar
-  assert.equal((await api('/comite', { token: T.ejecutora })).datos.programas.find((p) => p.clave === 'CC').liberado.disponible, 12000);
+  assert.equal((await liberado()).disponible, 12000);
   b = (await api(`/apoyos/${b.id}/reintegro`, { method: 'POST', token: T.ejecutora })).datos;
   assert.equal(b.etapa.clave, 'baja');
-  assert.equal((await api('/comite', { token: T.ejecutora })).datos.programas.find((p) => p.clave === 'CC').liberado.disponible, 20000);
+  assert.equal((await liberado()).disponible, 20000);
 });
 
 test('HU-20: el avance de los apoyos sale de los mismos registros', async () => {
@@ -124,10 +121,10 @@ test('HU-20: el avance de los apoyos sale de los mismos registros', async () => 
 test('HU-04: la solicitud guarda los datos propios del concepto y propone los predios ya registrados', async () => {
   const d = (await api(`/solicitudes/${psa.id}`, { token: T.toluca })).datos;
   assert.deepEqual(d.conceptos[0].datos, { zona: 'templada', cobertura: 80 });
-  const e = (await api('/publico/estimacion', { method: 'POST', body: { conceptos: [{ id: concepto('PSA-ALTA'), superficie: 100, datos: { zona: 'templada', cobertura: 30 } },
-    { id: concepto('CC'), superficie: 4, datos: { zona: 'templada', arboles: 3200 } }] } })).datos;
+  const e = (await api('/publico/estimacion', { method: 'POST', body: { conceptos: [{ id: concepto('PSA-ALTA'), superficie: 100, datos: { zona: 'templada', cobertura: 30 } }] } })).datos;
   assert.equal(e[0].elegible, false); assert.match(e[0].avisos[0], /mínimo/);
-  assert.deepEqual([e[1].elegible, e[1].monto, e[1].pagos.length], [true, 8000, 1]);
+  const [x] = (await api('/publico/estimacion', { method: 'POST', body: { conceptos: [{ id: concepto('CC'), superficie: 4, datos: { zona: 'templada', arboles: 3200 } }] } })).datos;
+  assert.deepEqual([x.elegible, x.monto, x.pagos.length], [true, 8000, 1]);
   const p = (await api('/personas?q=Prueba Agua', { token: T.toluca })).datos;
   assert.equal(p[0].predios[0].nombre, 'Predio de Persona de prueba Agua'); assert.equal(p[0].predios[0].municipio, 'Toluca');
 });

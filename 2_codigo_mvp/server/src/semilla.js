@@ -43,7 +43,7 @@ export const TIPOS_PERSONA = [
   ['propietario', 'Propietario'], ['poseedor', 'Poseedor'], ['nucleo_agrario', 'Núcleo agrario (ejido o comunidad)'], ['sociedad', 'Sociedad (persona jurídica colectiva)'],
 ];
 const ZONAS_PSA = { templada: 50, tropical: 40, semiarida: 40 };
-// Conceptos de la Convocatoria 2026 para los tres programas del MVP.
+// Conceptos de la Convocatoria 2026 para los programas del MVP. El mantenimiento de plantaciones navideñas no da dinero: entrega planta y acompañamiento técnico.
 export const CONCEPTOS_2026 = [
   { clave: 'PSA-ALTA', programa: 'PSAHEM', nombre: 'PSAHEM · Cuenca alta (prioridad 1)', monto: 3500, sup_min: 20, sup_max: 400, refrendo: true,
     params: { metodo: 'cobertura', minimos: ZONAS_PSA, montoFsc: 3600, supMaxFsc: 450, fuente: 'CONV-033, CONV-034, CONV-035' } },
@@ -55,12 +55,12 @@ export const CONCEPTOS_2026 = [
     params: { tipos: ['Maderable', 'Navideño', 'Agave', 'Celulósico', 'Dendroenergéticos', 'Follaje', 'Biocombustible', 'Agroforestal', 'Otros'], plantaMax: 2500, fuente: 'CONV-052, CONV-053, PLAN-015 a PLAN-017' } },
   { clave: 'PFC-MANT', programa: 'PLAN', nombre: 'Mantenimiento de plantaciones forestales comerciales y sistemas agroforestales', monto: 5000, sup_min: 0.5, sup_max: 150, refrendo: true,
     params: { plantaMax: 1250, fuente: 'CONV-054, CONV-057, PLAN-026' } },
-  { clave: 'NAV-MANT', programa: 'PLAN', nombre: 'Mantenimiento de plantaciones navideñas', monto: null, sup_min: 0.5, sup_max: null, refrendo: true,
-    params: { plantaMax: 1250, fuente: 'CONV-059, PLAN-030' } },
+  { clave: 'NAV-MANT', programa: 'PLAN', nombre: 'Mantenimiento de plantaciones navideñas', monto: 0, sup_min: 0.5, sup_max: null, refrendo: true,
+    params: { soloPlanta: true, plantaMax: 1250, fuente: 'CONV-059, PLAN-030' } },
   // Guardabosques tiene su propia convocatoria, publicada el 23 de marzo de 2026: recibe desde el día hábil siguiente y queda abierta todo el ejercicio (PEGC-026).
   // El apoyo es por persona, no por hectárea: la cantidad siempre es 1, porque solo se elige una persona por núcleo agrario (PEGR-040).
   { clave: 'PEG', programa: 'PEG', nombre: 'Guardabosque designado por el núcleo agrario', monto: 25550, sup_min: 1, sup_max: 1, refrendo: true,
-    params: { unidad: 'persona', permanente: true, inicio: '2026-03-24', cierre: '2026-12-31', fuente: 'PEGC-006, PEGC-007' } },
+    params: { unidad: 'persona', fuente: 'PEGC-006, PEGC-007' } },
 ];
 // Lista de documentos del formato FO-PB-501A, sección IV (FORM-009).
 export const REQUISITOS_2026 = [
@@ -86,14 +86,52 @@ export const REQUISITOS_2026 = [
   ].map(([n, descripcion]) => ({ numero: 100 + n, descripcion, regla: { programa: 'PEG' } })),
   { numero: 116, descripcion: 'Escrito de ratificación firmado por el órgano de representación', regla: { programa: 'PEG', refrendo: true } },   // PEGR-041
 ];
-export const CONVOCATORIA_2026 = {
-  ejercicio: 2026, nombre: 'Convocatoria 2026 de los programas de apoyo forestal',
-  inicio: '2026-01-28', // día hábil siguiente a la publicación en la Gaceta del 27 de enero de 2026 (CONV-091)
-  cierre: '2026-03-27', // PSAHEM y Capturando Carbono (CONV-091). Para Plantaciones usamos la misma fecha: por confirmar.
-  plazo_dias: 5,        // CONV-085
-  inhabiles: [['2026-02-02', 'Día de la Constitución'], ['2026-03-16', 'Natalicio de Benito Juárez']],
-  documentos: ['Convocatoria 2026, Gaceta del Gobierno del 27 de enero de 2026', 'Convocatoria del Programa Estatal de Guardabosques, Gaceta del Gobierno del 23 de marzo de 2026',
-    'Reglas de operación 2026 de cada programa', 'Solicitud Única (FO-PB-501A)', 'Registro de información de la persona solicitante (FO-PB-502)'],
+// Plazo para completar los documentos: cinco días hábiles (CONV-085).
+export const DIAS_COMPLETAR = 5;
+export const conceptosDe = (programa) => CONCEPTOS_2026.filter((k) => k.programa === programa);
+// Cada convocatoria lleva solo los documentos de su programa.
+export const requisitosDe = (programa) => REQUISITOS_2026.filter((r) => {
+  if (programa === 'PEG' || r.regla.programa === 'PEG') return r.regla.programa === programa;
+  if (r.regla.programa) return r.regla.programa === programa;
+  return !r.regla.conceptos || conceptosDe(programa).some((k) => r.regla.conceptos.includes(k.clave));
+});
+// Documentos oficiales que vienen con la aplicación: [clave, nombre, archivo, tipo, bytes]. Son los publicados en la Gaceta y en la página de PROBOSQUE.
+const PDF = 'application/pdf';
+export const ARCHIVOS_OFICIALES = [
+  ['conv-2026', 'Convocatoria 2026, Gaceta del Gobierno del 27 de enero de 2026.pdf', 'Convocatoria_2026.pdf', PDF, 383411],
+  ['conv-peg-2026', 'Convocatoria del Programa Estatal de Guardabosques, Gaceta del Gobierno del 23 de marzo de 2026.pdf', 'Convocatoria_Guardabosques_2026.pdf', PDF, 659104],
+  ['ro-psahem-2026', 'Reglas de operación PSAHEM 2026.pdf', 'Reglas_PSAHEM_2026.pdf', PDF, 466955],
+  ['ro-cc-2026', 'Reglas de operación Capturando Carbono 2026.pdf', 'Reglas_Capturando_Carbono_2026.pdf', PDF, 435540],
+  ['ro-plan-2026', 'Reglas de operación Plantaciones Sustentables 2026.pdf', 'Reglas_Plantaciones_Sustentables_2026.pdf', PDF, 414768],
+  ['ro-peg-2026', 'Reglas de operación Guardabosques 2026.pdf', 'Reglas_Guardabosques_2026.pdf', PDF, 745988],
+  ['fo-501a', 'FO-PB-501A Solicitud Única 2026.docx', 'FO-PB-501A_Solicitud_Unica_2026.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 79816],
+  ['fo-peg', 'Solicitud Única del Programa Estatal de Guardabosques.pdf', 'Solicitud_Unica_Guardabosques_2026.pdf', PDF, 152409],
+];
+const doc = (tipo, nombre, archivo) => ({ tipo, nombre, archivo });
+export const reglasYFormatos = (programa) => [
+  { PSAHEM: doc('reglas', 'Reglas de operación de PSAHEM 2026', 'ro-psahem-2026'), CC: doc('reglas', 'Reglas de operación de Capturando Carbono 2026', 'ro-cc-2026'),
+    PLAN: doc('reglas', 'Reglas de operación de Plantaciones Sustentables 2026', 'ro-plan-2026'), PEG: doc('reglas', 'Reglas de operación de Guardabosques 2026', 'ro-peg-2026') }[programa],
+  programa === 'PEG' ? doc('formatos', 'Solicitud Única del Programa Estatal de Guardabosques', 'fo-peg') : doc('formatos', 'Solicitud Única, FO-PB-501A', 'fo-501a'),
+];
+// Qué apoya cada programa, con las palabras de la Base PRIMERA de su convocatoria.
+export const SEMBLANZAS = {
+  PSAHEM: 'Apoya la protección, conservación, mantenimiento e incremento de la cobertura forestal en las zonas de recarga de agua.',
+  CC: 'Apoya actividades que generan el servicio ambiental de captura de carbono en plantaciones y reforestaciones.',
+  PLAN: 'Apoya la reconversión de terrenos agropecuarios a plantaciones forestales comerciales y su mantenimiento.',
+  PEG: 'Apoya a la persona que cada núcleo agrario designa para vigilar y proteger sus terrenos forestales.',
+};
+export const NOMBRES_CORTOS = { PSAHEM: 'Pago por Servicios Ambientales Hidrológicos', CC: 'Capturando Carbono', PLAN: 'Plantaciones Sustentables', PEG: 'Guardabosques' };
+// Recepción desde el día hábil siguiente a la publicación en la Gaceta (27 de enero de 2026) y hasta el 27 de marzo (CONV-091).
+// Guardabosques se publicó el 23 de marzo y recibe durante todo el ejercicio (PEGC-026).
+export const CONVOCATORIAS_2026 = ['PSAHEM', 'CC', 'PLAN', 'PEG'].map((programa) => ({ programa, ejercicio: 2026, numero: 1, nombre: `Convocatoria 2026 ${NOMBRES_CORTOS[programa]}`, semblanza: SEMBLANZAS[programa], estado: 'publicada',
+  ...(programa === 'PEG' ? { inicio: '2026-03-24', cierre: '2026-12-31', publicada_en: '2026-03-23' } : { inicio: '2026-01-28', cierre: '2026-03-27', publicada_en: '2026-01-27' }),
+  documentos: [programa === 'PEG' ? doc('convocatoria', 'Convocatoria de Guardabosques, Gaceta del 23 de marzo de 2026', 'conv-peg-2026') : doc('convocatoria', 'Convocatoria 2026, Gaceta del 27 de enero de 2026', 'conv-2026'), ...reglasYFormatos(programa)] }));
+
+// Grupos que pregunta cada formato oficial: FO-PB-501A, numeral I.4, y Solicitud Única de Guardabosques. Una persona puede pertenecer a varios.
+export const GRUPOS = {
+  general: ['Mujeres o pueblos indígenas', 'Personas afromexicanas', 'Personas con enfermedades crónico degenerativas', 'Víctimas u ofendidas en delitos con perspectiva de género', 'Repatriadas',
+    'Mujeres cuidadoras de hijas e hijos de mujeres privadas de su libertad'],
+  PEG: ['Mujeres o grupo de mujeres', 'Pueblos indígenas', 'Comunidad afromexicana', 'Jóvenes o grupo de jóvenes'],
 };
 // Usuarios de demostración. La contraseña de todos está en el README.
 export const USUARIOS = [
@@ -108,7 +146,9 @@ export const CLAVE_DEMO = 'probosque2026';
 
 // Tabla de puntos de PSAHEM 2026: reglas de operación, numeral 8.1.1.1, inciso 1) (PSAH-032 a PSAH-035). Máximo 100 puntos.
 // La tabla publicada salta del criterio 9 al 12. En el criterio 8 no dice cuántos puntos tiene un predio fuera de un ANP: lo dejamos en 0 y es lectura nuestra.
-// Las reglas de Capturando Carbono y de Plantaciones hablan de «puntaje» pero no publican tabla (CC-081, PLAN-063), así que no se cargan criterios para ellas.
+// Las reglas de Capturando Carbono y de Plantaciones mandan asignar «desde el puntaje más alto» (CC-081, PLAN-063) según sus criterios de priorización (numeral 8.1.2),
+// pero no dicen cuánto vale cada criterio: damos un punto por cada criterio que se cumple. Es lectura nuestra.
+const siNo = ([n, t, p]) => [n, t, [['Sí', p], ['No', 0]]];
 export const CRITERIOS_2026 = { PSAHEM: [
   [1, 'Cobertura forestal, según el dictamen técnico', [['Bosque templado con cobertura de 50 a 100%', 8], ['Bosque tropical caducifolio con cobertura de 40 a 100%', 5], ['Vegetación de zonas semiáridas con cobertura de 40 a 100%', 3]]],
   [2, 'El predio recibió apoyos de gobierno para protección, restauración o fomento forestal el año anterior', [['No', 5], ['Sí', 3]]],
@@ -130,7 +170,52 @@ PEG: [
   [5, 'Superficie forestal dentro de un Área Natural Protegida estatal', 4], [6, 'Dentro del Bosque de Agua o de una zona estratégica de recarga hídrica', 5],
   [7, 'Considera la participación de mujeres como Guardabosques', 5], [8, 'Considera a personas víctimas u ofendidas en delitos con perspectiva de género', 5],
   [9, 'Considera la participación de jóvenes de 18 a 29 años', 3],
-].map(([n, t, p]) => [n, t, [['Sí', p], ['No', 0]]]) };
+].map(siNo),
+CC: [
+  [1, 'Reforestación o plantación apoyada por PROBOSQUE', 1], [2, 'Cumplió con las actividades comprometidas en ejercicios anteriores', 1], [3, 'El predio está en una zona con riesgo de deforestación', 1],
+  [4, 'Hay incidencia de cambio de uso del suelo, tala ilegal u otros factores de degradación', 1], [5, 'El predio está en un Área Natural Protegida federal o estatal', 1], [6, 'No cuenta con otro apoyo de PROBOSQUE', 1],
+  [7, 'El predio está en parte alta de cuenca, sitio prioritario de biodiversidad o zona de recarga de acuíferos', 1], [8, 'El predio está cerca de una zona urbana', 1], [9, 'La persona pertenece a alguno de los grupos prioritarios', 1],
+].map(siNo),
+PLAN: [
+  [1, 'El predio tiene acondicionamiento de suelos en el polígono', 1], [2, 'La persona pertenece a alguno de los grupos prioritarios', 1], [3, 'Fue beneficiaria en años anteriores y cumplió con toda la plantación', 1],
+  [4, 'Su plantación anterior fue afectada por una causa natural o ajena a la persona', 1], [5, 'Acredita la titularidad con documentos expedidos por autoridad competente', 1], [6, 'En mantenimiento: concluyó al 100% las actividades de los tres años anteriores', 1],
+].map(siNo) };
+
+// Lo que revisa el área responsable en el dictamen técnico. La última columna dice qué dato lo calcula el sistema con lo medido en la visita o con la CURP:
+// superficie, masa (cobertura o densidad arbolada), incumplida o edad. Si el cálculo no da, el punto no se puede marcar como cumplido.
+export const PUNTOS_TECNICOS = {
+  PSAHEM: [
+    ['identidad', 'Identificación y CURP de la persona solicitante corresponden a la solicitud'],                    // PSAH, 8.1.1.2
+    ['ubicacion', 'El predio está en el Estado de México y en la cuenca que corresponde al concepto'],                // CONV-033, CONV-036
+    ['superficie', 'La superficie medida está dentro de los límites del concepto', 'superficie'],                     // CONV-034, CONV-037
+    ['masa', 'La cobertura arbolada alcanza el mínimo del concepto', 'masa'],                                         // CONV-033, CONV-036
+    ['incendios', 'Sin áreas afectadas por incendios en la temporada actual ni en la anterior'],                      // PSAHEM 8.1.1.1, inelegibles V
+    ['duplicidad', 'La superficie no recibe otro pago por servicios ambientales, salvo convenio'],                    // PSAH-043
+  ],
+  CC: [
+    ['identidad', 'Identificación y CURP de la persona solicitante corresponden a la solicitud'],
+    ['ubicacion', 'El predio está en el Estado de México'],
+    ['superficie', 'La superficie medida está dentro de los límites del concepto', 'superficie'],                     // CONV-049
+    ['masa', 'La densidad arbolada alcanza el mínimo del concepto', 'masa'],                                          // CONV-048, CC-028
+    ['edad_plantacion', 'La plantación o reforestación tiene cuatro años o más'],                                     // CC 8.1.1.1
+    ['bosque_natural', 'La cobertura de bosque natural no rebasa el límite de las reglas'],                           // CC 8.1.1.1, inelegibles XIII y XIV
+    ['incendios', 'Sin incendios que bajen la densidad mínima'],                                                      // CC 8.1.1.1, inelegibles VI
+    ['duplicidad', 'El predio no recibe otra compensación por captura de carbono'],                                   // CC 8.1.1.1, inelegibles IX
+  ],
+  PLAN: [
+    ['identidad', 'Identificación y CURP de la persona solicitante corresponden a la solicitud'],
+    ['ubicacion', 'El predio está en el Estado de México'],
+    ['superficie', 'La superficie medida está dentro de los límites del concepto', 'superficie'],                     // CONV-052 a CONV-057
+    ['terreno', 'El terreno es apto para el concepto solicitado'],                                                    // PLAN 8.1.1.1
+    ['incendios', 'Sin incendios en la temporada anterior a la convocatoria'],                                        // PLAN 8.1.2, inelegibles VII
+    ['duplicidad', 'La superficie no recibe pago por servicios ambientales'],                                         // PLAN-069
+  ],
+  PEG: [   // requisitos de la persona propuesta (PEGR-014, PEGR-021 a PEGR-028)
+    ['mayoria', 'Es mayor de edad', 'edad'], ['nacionalidad', 'Es de nacionalidad mexicana, con acta de nacimiento certificada'], ['identidad', 'Identificación vigente y CURP corresponden a la persona propuesta'],
+    ['salud', 'Está físicamente sana, con certificado médico de 90 días o menos'], ['antecedentes', 'Informe de no antecedentes penales, de 90 días o menos'],
+    ['residencia', 'Radica en el área donde hará la vigilancia, con comprobante de 90 días o menos'], ['fotografia', 'Fotografía tamaño infantil reciente'],
+  ],
+};
 
 // Lo que revisa la Unidad Jurídica en cada expediente. aplica: todos, o solo algún tipo de persona.
 export const PUNTOS_JURIDICOS = {
@@ -144,13 +229,14 @@ export const PUNTOS_JURIDICOS = {
     ['litigio', 'Sin conflictos ni litigios de propiedad, posesión o representación', null],                           // PSAH-119, PLAN-081, FORM-014
     ['incumplidas', 'Sin sanciones y fuera del listado de personas beneficiarias incumplidas', null],                  // CC-143, PSAH-170
   ],
-  PEG: [
-    ['propiedad', 'Acredita la propiedad o posesión del terreno forestal', null],                                     // PEGR-016
-    ['designacion', 'La persona fue designada por la Asamblea General', null],                                        // PEGR-014, PEGR-017
-    ['pertenencia', 'La persona pertenece al núcleo agrario', null],                                                  // PEGR-022
-    ['antecedentes', 'Informe de no antecedentes penales vigente', null],                                             // PEGR-023
+  PEG: [   // lo que corresponde al núcleo agrario
+    ['propiedad', 'El núcleo agrario acredita la propiedad o posesión del terreno forestal', null],                   // PEGR-016
+    ['organos', 'Órganos de representación vigentes', null],                                                          // PEGR-015, PEGR-040
+    ['designacion', 'La Asamblea General designó a la persona propuesta', null],                                      // PEGR-014, PEGR-017
+    ['pertenencia', 'La persona propuesta pertenece al núcleo agrario', null],                                        // PEGR-022
     ['conflicto', 'Sin conflictos en el núcleo agrario', null],                                                       // PEGR-019
     ['incumplidas', 'Sin sanciones administrativas ni adeudos con PROBOSQUE', null],                                  // PEGR-018
+    ['afluentes', 'Carta Compromiso de Protección de Afluentes firmada por el Comisariado', null],                    // PEGR-020
   ],
 };
 
