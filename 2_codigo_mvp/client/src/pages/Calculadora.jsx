@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { api, pesos } from '../api.js';
-import { Campo } from './comunes.jsx';
+import { Campo, Programa } from './comunes.jsx';
 const ZONAS = [['templada', 'Bosque templado'], ['tropical', 'Bosque tropical caducifolio'], ['semiarida', 'Zona semiárida']];
 export default function Calculadora() {
   const [conceptos, setConceptos] = useState([]);
   const [f, setF] = useState({ concepto: '', superficie: '', zona: 'templada', arboles: '', cobertura: '', fsc: false });
   const [r, setR] = useState(null);
-  useEffect(() => { api('/publico/convocatoria').then((c) => setConceptos(c.conceptos || [])).catch(() => {}); }, []);
+  useEffect(() => { api('/publico/convocatoria').then((c) => setConceptos((c.conceptos || []).filter((x) => !x.params?.unidad))).catch(() => {}); }, []);
   const k = conceptos.find((x) => String(x.id) === f.concepto); const metodo = k?.params?.metodo;
   useEffect(() => {
     if (!k || !f.superficie) return setR(null);
@@ -17,6 +17,7 @@ export default function Calculadora() {
   return (
     <section>
       <h1>Calculadora de masa forestal</h1>
+      {k && <Programa clave={k.programa} nombre={k.programa_nombre} />}
       <div className="dos">
         <div className="tarjeta">
           <Campo etiqueta="Concepto"><select value={f.concepto} onChange={pon('concepto')}><option value="">Elige un concepto</option>{conceptos.map((x) => <option key={x.id} value={x.id}>{x.nombre}</option>)}</select></Campo>

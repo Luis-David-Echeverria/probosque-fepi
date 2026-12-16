@@ -2,34 +2,35 @@
 {
 "mod": "M1",
 "nombre": "Crear la convocatoria",
-"obtiene": "La convocatoria del ejercicio completa y lista para publicarse.",
+"obtiene": "La convocatoria de un programa completa y lista para publicarse.",
 "funciones": [
-"Elegir los programas y conceptos que se abren",
-"Registrar montos y límites de superficie",
-"Registrar los documentos que pide cada programa",
-"Registrar fechas, plazo y días inhábiles",
-"Copiar los datos del ejercicio anterior"
+"Elegir el programa, uno por convocatoria",
+"Elegir los conceptos que se abren",
+"Registrar las fechas de inicio y de cierre, sin permitir fechas pasadas",
+"Adjuntar por separado la convocatoria, las reglas de operación y los formatos",
+"Copiar los conceptos y requisitos de la convocatoria anterior del mismo programa"
 ],
 "nec": [
 "NEC-01",
 "NEC-03"
 ],
 "rol": "instancia ejecutora",
-"quiero": "dar de alta la convocatoria del ejercicio",
+"quiero": "dar de alta la convocatoria de un programa",
 "considerando": [
-"Los programas y conceptos que se abren, con sus montos y superficies.",
+"El programa al que pertenece y los conceptos que se abren.",
+"Su título y qué apoya.",
 "La fecha de inicio y la fecha de cierre de la recepción.",
-"La convocatoria y las reglas de operación del ejercicio.",
-"Los formatos y documentos que pide cada programa."
+"La convocatoria, las reglas de operación y los formatos, cada uno con su archivo."
 ],
-"fin": "que las personas conozcan los programas y puedan participar",
+"fin": "que las personas conozcan el programa y puedan participar",
 "pri": "Alta",
 "pts": 5,
 "it": 1,
 "ent": 1,
 "pa": [
-"La convocatoria queda guardada con sus programas, conceptos, fechas y documentos.",
-"La convocatoria de un ejercicio nuevo parte de los conceptos y documentos del ejercicio anterior."
+"La convocatoria queda guardada como borrador, con su programa, conceptos, fechas y tres documentos.",
+"No se puede guardar con una fecha de inicio anterior a hoy.",
+"Crear la convocatoria de un programa no cambia la de otro."
 ],
 "pant": [
 "m01_crear_convocatoria"
@@ -51,17 +52,18 @@
 "nombre": "Publicar la convocatoria",
 "obtiene": "La convocatoria a la vista de cualquier persona, con la recepción abierta en sus fechas.",
 "funciones": [
-"Publicar o regresar a borrador",
-"Cerrar la recepción",
+"Revisar que tenga sus tres documentos",
+"Corregir lo publicado con una fe de erratas",
+"Cerrar la recepción antes de la fecha, con su motivo",
 "Mostrar las oficinas de cada Delegación y los municipios que atienden"
 ],
 "nec": [
 "NEC-02"
 ],
 "rol": "instancia ejecutora",
-"quiero": "publicar la convocatoria del ejercicio",
+"quiero": "publicar la convocatoria de un programa",
 "considerando": [
-"La convocatoria ya dada de alta, con sus programas y fechas.",
+"La convocatoria ya dada de alta, con su programa y sus fechas.",
 "Las reglas de operación y los formatos que la acompañan.",
 "Las oficinas de las Delegaciones que reciben solicitudes."
 ],
@@ -71,7 +73,8 @@
 "it": 1,
 "ent": 1,
 "pa": [
-"Al publicarla, la convocatoria aparece en la parte pública con sus programas, fechas, documentos y oficinas."
+"Al publicarla, la convocatoria aparece en la parte pública de su programa, con sus fechas, documentos y oficinas.",
+"Una convocatoria publicada no se edita: la fe de erratas muestra qué decía y qué debe decir."
 ],
 "pant": [
 "m02_publicar_convocatoria"
@@ -91,7 +94,9 @@
 "nombre": "Consultar la convocatoria",
 "obtiene": "La información para decidir si participa, en qué programa y en qué oficina.",
 "funciones": [
-"Mostrar los conceptos, montos y superficies de cada programa",
+"Separar la portada por programa",
+"Mostrar los conceptos, montos y superficies del programa",
+"Descargar la convocatoria, las reglas y los formatos",
 "Armar la lista de documentos según el programa y el tipo de persona",
 "Ubicar la Delegación en el mapa con el municipio del predio"
 ],
@@ -99,9 +104,9 @@
 "NEC-02"
 ],
 "rol": "persona interesada",
-"quiero": "consultar la convocatoria vigente",
+"quiero": "consultar la convocatoria de un programa",
 "considerando": [
-"Los programas y conceptos abiertos, con sus montos y superficies.",
+"El programa que me interesa y sus conceptos, con montos y superficies.",
 "Las fechas de recepción.",
 "Los documentos que me pedirían según el programa y mi tipo de persona.",
 "La oficina de la Delegación que atiende el municipio de mi predio."
@@ -116,6 +121,7 @@
 "Al elegir el municipio se muestra la Delegación con su domicilio y su teléfono."
 ],
 "pant": [
+"m00_programas",
 "m03_convocatoria"
 ],
 "ev": [
@@ -134,6 +140,7 @@
 "funciones": [
 "Llenar la solicitud con los datos de un folio anterior, en los refrendos",
 "Pedir solo los datos del programa elegido",
+"Adjuntar cada documento en su propio campo",
 "Estimar el apoyo y sus pagos",
 "Indicar la Delegación que corresponde",
 "Llenar el formato oficial para imprimirlo y firmarlo"
@@ -150,9 +157,9 @@
 "considerando": [
 "Los datos de la persona solicitante o del núcleo agrario.",
 "Los datos del predio.",
-"Los programas y conceptos que solicito, con su superficie.",
+"Los conceptos del programa que solicito, con su superficie.",
 "El folio anterior, si ya participé en otro ejercicio.",
-"Los documentos que ya tengo listos."
+"Los archivos de los documentos que pide el programa."
 ],
 "fin": "que pueda participar en el programa y acudir una sola vez a la Delegación",
 "pri": "Alta",
@@ -186,10 +193,10 @@
 "obtiene": "El expediente completo, con folio y en manos del área que lo dictamina.",
 "funciones": [
 "Traer con su clave la solicitud capturada en línea, o capturarla en ventanilla",
-"Cotejar los documentos entregados",
+"Marcar cada documento como válido o inválido, con su motivo",
 "Asignar el folio y entregar el comprobante",
 "Calcular la fecha límite de los documentos faltantes",
-"Registrar los avisos a la persona",
+"Avisar a la persona lo que tiene que corregir",
 "Modificar la solicitud antes de turnarla",
 "Turnar el expediente al área responsable"
 ],
@@ -203,7 +210,7 @@
 "quiero": "revisar la solicitud que entrega la persona",
 "considerando": [
 "La solicitud capturada, con los datos de la persona, el predio y los conceptos.",
-"Los documentos originales que pide el programa.",
+"Los documentos que pide el programa, con su archivo o su original.",
 "Los documentos que faltan por entregar.",
 "El área responsable que va a dictaminar."
 ],
@@ -215,6 +222,7 @@
 "pa": [
 "La solicitud recibida tiene folio, lista de documentos entregados y comprobante de recepción.",
 "Los datos de la solicitud se pueden corregir y el folio se conserva.",
+"Un documento inválido muestra su motivo a la persona y detiene el turno hasta que se corrige.",
 "El expediente completo aparece en los pendientes del área responsable."
 ],
 "pant": [
@@ -241,8 +249,9 @@
 "obtiene": "La etapa en la que va la solicitud y lo que sigue.",
 "funciones": [
 "Consultar con el folio o con la clave",
-"Mostrar los documentos pendientes y su fecha límite",
-"Mostrar el resultado y el avance de los pagos",
+"Mostrar los documentos por corregir, su motivo y su fecha límite",
+"Recibir en línea el documento corregido",
+"Mostrar las etapas con su fecha, el resultado y los pagos",
 "Comprobar un acuse con su código"
 ],
 "nec": [
@@ -325,6 +334,7 @@
 "nombre": "Emitir el dictamen técnico",
 "obtiene": "El dictamen técnico, con la superficie factible, el monto y los puntos.",
 "funciones": [
+"Revisar punto por punto si cumple, con sus observaciones",
 "Calcular la masa forestal y el apoyo que corresponde",
 "Calificar con la tabla de puntos del programa",
 "Comparar lo solicitado con lo medido en campo"
@@ -335,6 +345,7 @@
 "rol": "área responsable del programa",
 "quiero": "emitir el dictamen técnico de la solicitud",
 "considerando": [
+"Los documentos del expediente.",
 "Los datos que se midieron en la visita en campo.",
 "El resultado de la calculadora de masa forestal.",
 "Los criterios y puntos del programa.",
@@ -347,7 +358,7 @@
 "ent": 2,
 "pa": [
 "Un predio de 10 hectáreas con 7,000 árboles en Capturando Carbono da 70% de densidad y un apoyo de $20,000.",
-"El dictamen queda en el expediente con su resultado, su superficie factible y su puntaje."
+"Si todos los puntos se cumplen el dictamen es factible; si alguno no se cumple, es no factible y dice cuál."
 ],
 "pant": [
 "m13_dictamen_tecnico"
@@ -368,7 +379,8 @@
 "nombre": "Emitir el dictamen jurídico",
 "obtiene": "El dictamen jurídico, con el resultado de cada punto legal.",
 "funciones": [
-"Revisar cada punto legal del expediente",
+"Revisar punto por punto si cumple, con sus observaciones",
+"Emitir el dictamen con su motivo",
 "Avisar si la persona aparece en el listado de incumplidos"
 ],
 "nec": [
@@ -450,9 +462,10 @@
 "obtiene": "La sesión celebrada, con sus acuerdos y su acta.",
 "funciones": [
 "Convocar a sesión ordinaria o extraordinaria",
-"Registrar asistencia y quórum",
-"Registrar votos y acuerdo",
-"Generar el acta"
+"Registrar asistencia con voto y sin voto",
+"Calcular el quórum y el máximo de votos",
+"Registrar votos a favor, en contra y abstenciones, y el acuerdo",
+"Generar el acta y guardar la firmada"
 ],
 "nec": [
 "NEC-17"
@@ -471,7 +484,8 @@
 "it": 2,
 "ent": 2,
 "pa": [
-"La sesión queda registrada con asistentes, votos, acuerdo y acta para imprimir."
+"Los votos suman exactamente los integrantes presentes con derecho a voto.",
+"Los resultados no se publican sin el acta firmada."
 ],
 "pant": [
 "m16_sesion_comite"

@@ -45,7 +45,7 @@ function Unica({ s }) {
         <tr><th>I.2. Denominación o razón social</th><td colSpan={3}>{['nucleo_agrario', 'sociedad'].includes(s.tipo) ? s.nombre : ''}</td></tr>
         <tr><th>I.3. Persona solicitante / Presidente(a)</th><td>{nucleo ? f.presidente : s.tipo === 'sociedad' ? '' : s.nombre}</td><th>Secretario(a)</th><td>{f.secretario}</td></tr>
         <tr><th>Tesorero(a)</th><td>{f.tesorero}</td><th>Segunda persona beneficiaria</th><td>{f.segunda}</td></tr>
-        <tr><th>I.4. ¿La persona solicitante forma parte de uno de estos grupos?</th><td colSpan={3} className="chica">{GRUPOS.map(([t, v]) => <span key={v}>{t} <X si={f.grupo === v} />. </span>)}Ninguno <X si={!f.grupo} /></td></tr>
+        <tr><th>I.4. ¿La persona solicitante forma parte de uno de estos grupos?</th><td colSpan={3} className="chica">{GRUPOS.map(([t, v]) => <span key={v}>{t} <X si={f.grupos?.includes(v)} />. </span>)}Ninguno <X si={!f.grupos?.length} /></td></tr>
       </tbody></table>
 
       <h2>II. Datos generales del predio</h2>
@@ -126,7 +126,7 @@ function Guardabosques({ s }) {
         <tr><th>CURP</th><td className="mono">{f.propuesta_curp}</td><th>Nacionalidad</th><td>{f.nacionalidad}</td></tr>
         <tr><th>Sexo y edad</th><td>H <X si={sexo === 'H'} /> M <X si={sexo === 'M'} /> Edad: <V>{edad}</V></td><th>Sabe leer y escribir</th><td>Sí <X si={f.lee !== false} /> No <X si={f.lee === false} /></td></tr>
         <tr><th>Domicilio</th><td colSpan={3}>{f.domicilio}</td></tr>
-        <tr><th>¿La persona solicitante forma parte de uno de estos grupos?</th><td colSpan={3}>{['Mujeres o grupo de mujeres', 'Pueblos indígenas', 'Comunidad afromexicana', 'Jóvenes o grupo de jóvenes'].map((g) => <span key={g}>{g} <X si={f.grupo === g} /> </span>)}Ninguno <X si={!f.grupo} /></td></tr>
+        <tr><th>¿La persona solicitante forma parte de uno de estos grupos?</th><td colSpan={3}>{['Mujeres o grupo de mujeres', 'Pueblos indígenas', 'Comunidad afromexicana', 'Jóvenes o grupo de jóvenes'].map((g) => <span key={g}>{g} <X si={f.grupos?.includes(g)} /> </span>)}Ninguno <X si={!f.grupos?.length} /></td></tr>
       </tbody></table>
       <Documentos lista={DOCS_PERSONA} desde={1} s={s} />
 

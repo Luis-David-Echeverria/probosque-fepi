@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { Campo, Error } from './comunes.jsx';
+import { Campo, Error, Persona, nombreCompleto } from './comunes.jsx';
 const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', area: 'Área responsable del programa', juridica: 'Unidad Jurídica', finanzas: 'Administración y Finanzas', admin: 'Sistemas' };
 export default function Administracion({ usuario }) {
   const [usuarios, setUsuarios] = useState([]); const [bit, setBit] = useState([]); const [dels, setDels] = useState([]); const [error, setError] = useState('');
-  const [f, setF] = useState({ usuario: '', nombre: '', clave: '', perfil: 'ventanilla', delegacion: '01' });
+  const [f, setF] = useState({ usuario: '', persona: {}, clave: '', perfil: 'ventanilla', delegacion: '01' });
   const admin = usuario.perfil === 'admin';
   const cargar = () => { if (admin) api('/usuarios').then(setUsuarios).catch((x) => setError(x.message)); api('/bitacora').then(setBit).catch((x) => setError(x.message)); };
   useEffect(() => { cargar(); api('/catalogos').then((c) => setDels(c.delegaciones)).catch(() => {}); }, []);
   const pon = (campo) => (e) => setF({ ...f, [campo]: e.target.value });
-  const crear = async (e) => { e.preventDefault(); setError(''); try { await api('/usuarios', { metodo: 'POST', cuerpo: f }); setF({ ...f, usuario: '', nombre: '', clave: '' }); cargar(); } catch (x) { setError(x.message); } };
+  const crear = async (e) => { e.preventDefault(); setError(''); try { await api('/usuarios', { metodo: 'POST', cuerpo: { ...f, nombre: nombreCompleto(f.persona) } }); setF({ ...f, usuario: '', persona: {}, clave: '' }); cargar(); } catch (x) { setError(x.message); } };
   const nombreDel = (c) => dels.find((d) => d.clave === c)?.nombre || '—';
   return (
     <section>
@@ -19,12 +19,14 @@ export default function Administracion({ usuario }) {
         <h2>Usuarios</h2>
         <table className="tabla"><thead><tr><th>Usuario</th><th>Nombre</th><th>Perfil</th><th>Delegación</th></tr></thead>
           <tbody>{usuarios.map((u) => <tr key={u.id}><td className="mono">{u.usuario}</td><td>{u.nombre}</td><td>{PERFILES[u.perfil]}</td><td>{u.delegacion ? nombreDel(u.delegacion) : 'Todas'}</td></tr>)}</tbody></table>
-        <form className="rejilla" onSubmit={crear}>
+        <form onSubmit={crear}>
+          <Persona etiqueta="Nuevo usuario" valor={f.persona} alCambiar={(persona) => setF({ ...f, persona })} obligatorio />
+          <div className="rejilla">
           <Campo etiqueta="Usuario"><input value={f.usuario} onChange={pon('usuario')} required /></Campo>
-          <Campo etiqueta="Nombre"><input value={f.nombre} onChange={pon('nombre')} required /></Campo>
           <Campo etiqueta="Contraseña" ayuda="Mínimo 8 caracteres."><input type="password" autoComplete="new-password" value={f.clave} onChange={pon('clave')} required /></Campo>
           <Campo etiqueta="Perfil"><select value={f.perfil} onChange={pon('perfil')}>{Object.entries(PERFILES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Campo>
           {f.perfil === 'ventanilla' && <Campo etiqueta="Delegación"><select value={f.delegacion} onChange={pon('delegacion')}>{dels.map((d) => <option key={d.clave} value={d.clave}>{d.nombre}</option>)}</select></Campo>}
+          </div>
           <div className="fila fin"><button className="btn">Crear usuario</button></div>
         </form>
       </div>}

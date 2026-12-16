@@ -4,19 +4,27 @@
 const DIA = 86400000;
 const aFecha = (s) => new Date(s + 'T00:00:00Z');
 const aTexto = (d) => d.toISOString().slice(0, 10);
+// El día de hoy en el Estado de México, aunque el servidor esté en otro huso horario.
+export const hoyReal = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
 
-export function esHabil(fecha, inhabiles = []) {
+// Días de descanso obligatorio del artículo 74 de la Ley Federal del Trabajo. Los calcula el sistema: nadie los captura.
+const lunes = (anio, mes, n) => { const d = new Date(Date.UTC(anio, mes - 1, 1)); d.setUTCDate(1 + ((8 - d.getUTCDay()) % 7) + (n - 1) * 7); return aTexto(d); };
+export const feriados = (anio) => [`${anio}-01-01`, lunes(anio, 2, 1), lunes(anio, 3, 3), `${anio}-05-01`, `${anio}-09-16`, lunes(anio, 11, 3), `${anio}-12-25`];
+export function esHabil(fecha) {
   const d = aFecha(fecha).getUTCDay();
-  return d !== 0 && d !== 6 && !inhabiles.includes(fecha);
+  return d !== 0 && d !== 6 && !feriados(Number(fecha.slice(0, 4))).includes(fecha);
 }
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+export const enPalabras = (f) => { const [a, m, d] = f.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${a}`; };
+export const masDias = (f, n) => aTexto(new Date(aFecha(f).getTime() + n * DIA));
 
 // RN-1 y RN-2. Cinco días hábiles para completar documentos (CONV-085), sin pasar del cierre (CONV-086, CONV-091).
 // Contamos desde el día hábil siguiente a la recepción: es nuestra lectura de «a partir de la recepción».
-export function fechaLimite(recepcion, plazoDias, inhabiles, cierre) {
+export function fechaLimite(recepcion, plazoDias, cierre) {
   let d = aFecha(recepcion), n = 0;
   while (n < plazoDias) {
     d = new Date(d.getTime() + DIA);
-    if (esHabil(aTexto(d), inhabiles)) n++;
+    if (esHabil(aTexto(d))) n++;
   }
   const limite = aTexto(d);
   return cierre && limite > cierre ? cierre : limite;
@@ -47,11 +55,14 @@ export function requisitosAplicables(requisitos, s) {
   });
 }
 
-// Estado de la solicitud. RN-3: si al vencer el plazo faltan documentos, queda desechada (CONV-087).
-export function estado({ faltantes, fechaLimite: limite, turnada }, hoy) {
+// Estado de la solicitud. Un documento falta si no se ha recibido o si la ventanilla lo encontró inválido; cuando todos se recibieron pero alguno no se ha revisado, la solicitud está por validar.
+// RN-3: si al vencer el plazo faltan documentos, queda desechada (CONV-087).
+export const documentoFalta = (d) => !d.entregado || d.estado === 'invalido';
+export const cuentaDocumentos = (docs) => ({ faltantes: docs.filter(documentoFalta).length, porValidar: docs.filter((d) => !documentoFalta(d) && d.estado !== 'valido').length });
+export function estado({ faltantes, porValidar = 0, fechaLimite: limite, turnada }, hoy) {
   if (turnada) return 'turnada';
-  if (faltantes === 0) return 'completa';
-  return hoy > limite ? 'desechada' : 'pendiente';
+  if (faltantes > 0) return hoy > limite ? 'desechada' : 'pendiente';
+  return porValidar > 0 ? 'por_validar' : 'completa';
 }
 
 // Calculadora de masa forestal.
@@ -87,7 +98,7 @@ export function calculadora(concepto, { superficie, zona = 'templada', arboles, 
 
   const cuota = fsc && p.montoFsc ? p.montoFsc : concepto.monto;
   const monto = elegible && cuota != null ? supPagable * cuota : null;
-  if (cuota == null) avisos.push('Este concepto no tiene monto económico en la convocatoria.');
+  if (!cuota) avisos.push('Este concepto entrega planta y acompañamiento técnico, sin dinero.');
   return { elegible, densidad, minimo, superficiePagable: supPagable, cuota, monto, avisos };
 }
 
@@ -106,7 +117,8 @@ export function asignar(filas, presupuesto) {
   const orden = [...filas].sort((a, b) => (b.puntos ?? 0) - (a.puntos ?? 0) || a.fecha.localeCompare(b.fecha) || a.folio.localeCompare(b.folio));
   let resto = Number(presupuesto) || 0, corte = false;
   const lista = orden.map((f, i) => {
-    if (!corte && f.monto <= resto) { resto -= f.monto; return { ...f, lista: 'beneficiaria', orden: i + 1 }; }
+    if (f.monto === 0 || (!corte && f.monto <= resto)) {   // lo que solo entrega planta no gasta presupuesto
+      resto -= f.monto; return { ...f, lista: 'beneficiaria', orden: i + 1 }; }
     corte = true; return { ...f, lista: 'espera', orden: i + 1 };
   });
   const suma = (l) => lista.filter((f) => f.lista === l).reduce((t, f) => t + f.monto, 0);
@@ -127,7 +139,7 @@ export function ministraciones(programa, superficie, monto) {
 // RN-11. Plazo para firmar el Contrato de Adhesión: 10 días hábiles desde la notificación (CC-105, PLAN-089).
 // Las reglas de PSAHEM remiten a «los plazos de la Convocatoria» sin dar el número (PSAH-153): usamos los mismos 10 días y es lectura nuestra.
 export const DIAS_FIRMA = 10;
-export const limiteFirma = (notificacion, inhabiles) => fechaLimite(notificacion, DIAS_FIRMA, inhabiles, null);
+export const limiteFirma = (notificacion) => fechaLimite(notificacion, DIAS_FIRMA, null);
 
 // RN-12. Segunda ministración según lo verificado en campo. Con menos del 70% de la superficie no hay segundo pago y procede el reintegro
 // (CC-116, PLAN-091, PSAH-126). Entre 70% y 100% se paga «la parte proporcional del porcentaje realizado» (CC-022, PLAN-012):
@@ -138,15 +150,16 @@ export function segundaMinistracion(monto, primera, pct) {
   return { procede: true, monto: Math.max(0, centavos(monto * Math.min(pct, 100) / 100 - primera)) };
 }
 
-// RN-13. Recepción por concepto. Nadie puede aplicar si la convocatoria es borrador, si ya cerró o si el comité ya sesionó ese programa.
-// Guardabosques queda abierto todo el ejercicio, con sus propias fechas (PEGC-026).
-export function recepcion(k, c, fecha, sesionados = []) {
-  const p = k.params || {}, inicio = p.inicio || c.inicio, cierre = p.cierre || c.cierre, no = (motivo) => ({ abierta: false, inicio, cierre, motivo });
+// RN-13. Recepción de una convocatoria. Nadie puede aplicar si es borrador, si ya cerró o si el comité ya sesionó el programa.
+// Guardabosques sigue recibiendo después de sesionar, porque queda abierto durante todo el ejercicio (PEGC-026).
+export function recepcion(c, fecha, sesionada = false) {
+  const no = (motivo) => ({ abierta: false, motivo });
   if (c.estado === 'borrador') return no('La convocatoria no está publicada.');
-  if (!p.permanente && sesionados.includes(k.programa)) return no(`El comité ya sesionó ${k.programa_nombre || k.programa}: ya no recibe solicitudes.`);
-  if (!p.permanente && c.estado === 'cerrada') return no('La convocatoria ya cerró la recepción de solicitudes.');
-  if (fecha < inicio || fecha > cierre) return no(`${k.programa_nombre || k.programa} recibe solicitudes del ${inicio} al ${cierre}.`);
-  return { abierta: true, inicio, cierre };
+  if (c.estado === 'cerrada') return no('La convocatoria ya cerró la recepción de solicitudes.');
+  if (c.programa !== 'PEG' && sesionada) return no('El comité ya sesionó esta convocatoria: ya no recibe solicitudes.');
+  if (fecha < c.inicio) return no(`La convocatoria recibe solicitudes a partir del ${enPalabras(c.inicio)}.`);
+  if (fecha > c.cierre) return no(`La convocatoria cerró el ${enPalabras(c.cierre)}.`);
+  return { abierta: true };
 }
 
 // RN-14. Superficie de un polígono a partir de sus vértices en coordenadas UTM (metros), con la fórmula del área de Gauss. Devuelve hectáreas.
@@ -156,8 +169,10 @@ export function areaPoligono(vertices) {
   return Math.round(Math.abs(doble) / 2 / 100) / 100;
 }
 
-// RN-15. Fecha más próxima en la que puede sesionar el comité: días hábiles de anticipación si es ordinaria, un día si es extraordinaria (CC-133, PLAN-109, PEGR-096).
-export const primeraSesion = (hoy, tipo, dias, inhabiles) => (tipo === 'ordinaria' ? fechaLimite(hoy, dias, inhabiles, null) : aTexto(new Date(aFecha(hoy).getTime() + DIA)));
+// RN-15. Fecha más próxima en la que puede sesionar el comité, contada desde la invitación: días hábiles de anticipación si es ordinaria, un día si es extraordinaria (CC-133, PLAN-109, PEGR-096).
+export const primeraSesion = (invitacion, tipo, dias) => (tipo === 'ordinaria' ? fechaLimite(invitacion, dias, null) : masDias(invitacion, 1));
+// La invitación más tardía que permite sesionar en una fecha.
+export function ultimaInvitacion(sesion, tipo, dias) { let d = masDias(sesion, -1); while (primeraSesion(d, tipo, dias) > sesion) d = masDias(d, -1); return d; }
 
 // RN-16. Quórum: la mitad más uno de los integrantes con voto, con las personas que cada regla exige presentes (CC-135, PLAN-111, PEGR-097).
 export function quorum(comite, asistentes = [], vocales = {}) {
@@ -167,9 +182,14 @@ export function quorum(comite, asistentes = [], vocales = {}) {
   if (comite.alguno && !comite.alguno.some((k) => asistentes.includes(k))) faltan.push(comite.alguno[0]);
   return { total, presentes, minimo, faltan, hay: presentes >= minimo && faltan.length === 0 };
 }
+// RN-19. Votación: cada integrante presente emite un voto, a favor, en contra o abstención, y la suma no puede pasar de los presentes. Decide la mayoría y en empate la Presidencia (CC-131, PLAN-107, PEGR-094).
+export function votacion({ favor, contra, abstencion, calidad } = {}, presentes) {
+  const n = [favor, contra, abstencion].map((x) => Number(x) || 0), validos = n.every((x) => Number.isInteger(x) && x >= 0) && n[0] + n[1] + n[2] === presentes;
+  return { favor: n[0], contra: n[1], abstencion: n[2], calidad: n[0] === n[1] && !!calidad, validos, aprobado: validos && (n[0] > n[1] || (n[0] === n[1] && !!calidad)) };
+}
 
 // RN-17. Vale de planta: se recoge en el vivero dentro de los 30 días siguientes (PLAN-079).
-export const limitePlanta = (emision) => aTexto(new Date(aFecha(emision).getTime() + 30 * DIA));
+export const limitePlanta = (emision) => masDias(emision, 30);
 
 // RN-18. Guardabosques: cada ministración se paga según los reportes mensuales entregados en su periodo, y tres reportes sin entregar son causa de baja
 // (PEGR-011, PEGR-068, PEGR-073). Pagar la parte proporcional es lectura nuestra de «se aplica según el incumplimiento mensual, por ministración».
@@ -207,4 +227,28 @@ export function etapa(a, pagos, hoy) {
   if (a.pct < MINIMO_REALIZADO) return p('incumplimiento');
   const e2 = dos && !dos.cancelada && pendiente(dos); if (e2) return e2;
   return p('cerrado');
+}
+
+// Edad en años cumplidos y sexo que dice la CURP. El siglo sale del carácter 17: dígito para 1900 y letra para 2000.
+export function deCurp(curp, fecha) {
+  const m = /^[A-Z]{4}(\d{2})(\d{2})(\d{2})([HM])[A-Z]{5}([A-Z0-9])\d$/.exec(String(curp || '').toUpperCase()); if (!m) return { edad: null, sexo: null };
+  const nacio = `${/\d/.test(m[5]) ? 19 : 20}${m[1]}-${m[2]}-${m[3]}`;
+  return { edad: Number(fecha.slice(0, 4)) - Number(nacio.slice(0, 4)) - (fecha.slice(5) < nacio.slice(5) ? 1 : 0), sexo: m[4] };
+}
+
+// RN-20. Un dictamen se emite al final, cuando ya se revisaron todos los puntos: si alguno no se cumple, el resultado es negativo y ese es su motivo fundado (PSAH-149).
+// revision: [{clave, texto}]. puntos: {clave: true|false}. notas: {clave: observación}.
+export function dictaminar(revision, puntos = {}, notas = {}) {
+  const faltan = revision.filter((x) => typeof puntos[x.clave] !== 'boolean'), fallan = revision.filter((x) => puntos[x.clave] === false), nota = (x) => String(notas[x.clave] || '').trim();
+  return { faltan, fallan, sinObservacion: fallan.filter((x) => nota(x).length < 4), cumple: faltan.length === 0 && fallan.length === 0,
+    motivo: fallan.length ? `No cumple ${fallan.map((x) => `«${x.texto}»${nota(x) ? `: ${nota(x)}` : ''}`).join('; ')}` : null };
+}
+
+// Respuestas de la tabla de prioridad que ya se conocen por la solicitud. El área las confirma o las cambia.
+export function prioridadSugerida(programa, { formato = {}, certificado, datos, refrendo, fecha }) {
+  const grupos = formato.grupos || [], hay = (t) => grupos.some((g) => g.toLowerCase().includes(t)), si = (x) => (x ? 0 : 1), { edad, sexo } = deCurp(formato.propuesta_curp, fecha);
+  if (programa === 'PEG') return { 1: si(hay('indígena')), 2: si(!formato.otro_programa), 7: si(hay('mujeres') || sexo === 'M'), 9: si(hay('jóvenes') || (edad >= 18 && edad <= 29)) };
+  if (programa === 'CC') return { 2: si(refrendo), 6: si(!formato.otro_programa), 9: si(grupos.length) };
+  if (programa === 'PLAN') return { 2: si(grupos.length), 3: si(refrendo) };
+  return { 1: { templada: 0, tropical: 1, semiarida: 2 }[datos?.zona || 'templada'], 7: si(hay('mujeres') || hay('indígena')), 14: si(certificado) };
 }

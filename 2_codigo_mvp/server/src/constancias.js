@@ -5,7 +5,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 
 export const TIPOS = {
-  recepcion: 'Recepción de la solicitud', modificacion: 'Modificación de la solicitud', turno: 'Turno del expediente al área responsable', visita: 'Visita en campo', dictamen_tecnico: 'Dictamen técnico', dictamen_juridico: 'Dictamen jurídico',
+  recepcion: 'Recepción de la solicitud', modificacion: 'Modificación de la solicitud', observaciones: 'Documentos por corregir', validacion: 'Validación de documentos', turno: 'Turno del expediente al área responsable', visita: 'Visita en campo', dictamen_tecnico: 'Dictamen técnico', dictamen_juridico: 'Dictamen jurídico',
   resultado: 'Resultado de la asignación', notificacion: 'Notificación y cita a firma', contrato: 'Firma del Contrato de Adhesión', pago: 'Pago dispersado',
   recibido: 'Pago recibido por la persona beneficiaria', comprobacion: 'Informe final de actividades recibido', verificacion: 'Verificación en campo',
   reportes: 'Reportes mensuales de actividades', informe_nucleo: 'Evidencia de informe al núcleo agrario', vale_planta: 'Vale de salida de planta', entrega_planta: 'Entrega de planta',
@@ -42,5 +42,5 @@ export async function verificar(db, llave, codigo) {
   const c = (await db.query('select c.*, s.folio from constancias c join solicitudes s on s.id=c.solicitud_id where c.codigo=$1', [String(codigo || '').trim().toUpperCase()])).rows[0];
   if (!c) return null;
   const integro = huellaDe(c) === c.huella && codigoDe(llave, c.huella) === c.codigo;
-  return { codigo: c.codigo, integro, tipo: c.tipo, texto: TIPOS[c.tipo], folio: c.folio, fecha: c.fecha, emisor: c.emisor, datos: c.datos };
+  return { codigo: c.codigo, integro, tipo: c.tipo, texto: TIPOS[c.tipo], folio: c.folio, fecha: c.fecha, datos: c.datos };   // sin quién lo emitió: la consulta es pública
 }

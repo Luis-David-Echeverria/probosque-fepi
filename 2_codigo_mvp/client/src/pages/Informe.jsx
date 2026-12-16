@@ -10,17 +10,17 @@ const RENGLONES = [['Solicitudes recibidas', 'recibidas', N], ['Desechadas por d
 
 export default function Informe() {
   const [d, setD] = useState(null), [error, setError] = useState('');
-  const cargar = (id) => api('/informe' + (id ? `?convocatoria=${id}` : '')).then(setD).catch((x) => setError(x.message));
+  const cargar = (anio) => api('/informe' + (anio ? `?ejercicio=${anio}` : '')).then(setD).catch((x) => setError(x.message));
   useEffect(() => { cargar(); }, []);
   if (!d) return error ? <Error texto={error} /> : <p className="nota">Cargando…</p>;
-  const emitir = async () => { setError(''); try { await api('/informe', { metodo: 'POST', cuerpo: { convocatoria: d.convocatoria.id } }); await cargar(d.convocatoria.id); window.scrollTo({ top: 0 }); } catch (x) { setError(x.message); } };
+  const emitir = async () => { setError(''); try { await api('/informe', { metodo: 'POST', cuerpo: { ejercicio: d.ejercicio } }); await cargar(d.ejercicio); window.scrollTo({ top: 0 }); } catch (x) { setError(x.message); } };
   return (
     <section>
-      <div className="fila entre"><h1>Informe anual {d.convocatoria.ejercicio}</h1>
-        <label className="campo en-linea no-imprimir"><span>Ejercicio</span><select value={d.convocatoria.id} onChange={(e) => cargar(e.target.value)}>{d.convocatorias.map((c) => <option key={c.id} value={c.id}>{c.ejercicio}</option>)}</select></label></div>
+      <div className="fila entre"><h1>Informe anual {d.ejercicio}</h1>
+        <label className="campo en-linea no-imprimir"><span>Ejercicio</span><select value={d.ejercicio} onChange={(e) => cargar(e.target.value)}>{d.ejercicios.map((a) => <option key={a}>{a}</option>)}</select></label></div>
       <Error texto={error} />
       {d.emitido && <p className="aviso ok">Emitido el {fecha(d.emitido.fecha)} por {d.emitido.usuario}.</p>}
-      {d.programas.length === 0 ? <p className="tarjeta nota">Esta convocatoria no tiene solicitudes.</p> : <>
+      {d.programas.length === 0 ? <p className="tarjeta nota">Este ejercicio no tiene solicitudes.</p> : <>
         <div className="tarjeta"><h2>Resultados por programa</h2>
           <table className="tabla informe"><thead><tr><th>Concepto</th>{d.programas.map((p) => <th key={p.clave} className="der">{p.nombre}</th>)}</tr></thead>
             <tbody>{RENGLONES.map(([t, k, fmt]) => <tr key={k}><td>{t}</td>{d.programas.map((p) => <td key={p.clave} className="der">{fmt(p[k])}</td>)}</tr>)}</tbody></table></div>

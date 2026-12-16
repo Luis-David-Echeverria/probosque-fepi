@@ -14,6 +14,20 @@ export async function api(ruta, { metodo = 'GET', cuerpo } = {}) {
   if (!r.ok) throw new Error(datos.error || 'No se pudo completar la operación.');
   return datos;
 }
+// Sube un archivo tal cual y regresa su identificador. Los límites de tipo y tamaño los revisa el servidor.
+export async function subirArchivo(archivo, ruta) {
+  const s = sesion.leer(), r = await fetch(`/api${ruta}?nombre=${encodeURIComponent(archivo.name)}`, { method: 'POST', body: archivo, headers: { 'content-type': archivo.type || 'application/octet-stream', ...(s?.token && { authorization: `Bearer ${s.token}` }) } });
+  const datos = await r.json().catch(() => ({})); if (!r.ok) throw new Error(datos.error || 'No se pudo subir el archivo.');
+  return { id: datos.id, nombre: datos.nombre };
+}
+// Abre en otra pestaña un documento del expediente, que solo se entrega con la sesión iniciada.
+export async function abrirArchivo(id, nombre) {
+  const ventana = window.open('', '_blank'), r = await fetch(`/api/archivos/${id}`, { headers: { authorization: `Bearer ${sesion.leer()?.token}` } });
+  if (!r.ok) { ventana?.close(); throw new Error((await r.json().catch(() => ({}))).error || 'No se pudo abrir el documento.'); }
+  const url = URL.createObjectURL(await r.blob()); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  if (ventana && !/\.docx$/i.test(nombre || '')) { ventana.location = url; return; }
+  ventana?.close(); const a = document.createElement('a'); a.href = url; a.download = nombre || 'documento'; a.click();
+}
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 export function fecha(s, conDia = false) {
@@ -25,5 +39,5 @@ export function fecha(s, conDia = false) {
 export const pesos = (n) => n == null ? 'Sin monto' : n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: Number.isInteger(n) ? 0 : 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
 // Guardabosques apoya a una persona, no una superficie
 export const cantidad = (n, programa) => (programa === 'PEG' ? '1 persona' : n == null ? '—' : `${n.toLocaleString('es-MX')} ha`);
-export const ESTADOS = { pendiente: 'Pendiente', completa: 'Completa', turnada: 'Turnada', desechada: 'Desechada', factible: 'Factible', no_factible: 'No factible',
+export const ESTADOS = { pendiente: 'Pendiente', por_validar: 'Por validar', completa: 'Completa', valido: 'Válido', invalido: 'Inválido', turnada: 'Turnada', desechada: 'Desechada', factible: 'Factible', no_factible: 'No factible',
   procedente: 'Procedente', no_procedente: 'No procedente', beneficiaria: 'Beneficiaria', espera: 'Lista de espera', publicada: 'Publicada', borrador: 'Borrador', cerrada: 'Recepción cerrada', cerrado: 'Cerrado', baja: 'Baja' };

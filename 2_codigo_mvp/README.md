@@ -1,6 +1,6 @@
 # Sistema de gestión de apoyos forestales de PROBOSQUE · MVP
 
-El MVP lleva un apoyo forestal de principio a fin: se publica la convocatoria, la persona llena su solicitud en línea, la Delegación la revisa y visita el predio, se dictamina, sesiona el comité, se publican los resultados, se firma el contrato, se paga, se verifica y se cierra. Cada paso deja un acuse con sello digital en el expediente.
+El MVP lleva un apoyo forestal de principio a fin: cada programa publica su convocatoria, la persona llena su solicitud en línea con sus documentos, la Delegación los valida y visita el predio, se dictamina, sesiona el comité, se publican los resultados, se firma el contrato, se paga, se verifica y se cierra. Cada paso deja un acuse con sello digital en el expediente.
 
 Son 20 servicios en siete módulos, para cuatro programas: PSAHEM, Capturando Carbono, Plantaciones Sustentables y el Programa Estatal de Guardabosques. Restauración Hidrológico-Forestal y Manejo Forestal Sustentable están en el catálogo, pero no reciben solicitudes.
 
@@ -13,14 +13,14 @@ Necesitas Node.js 20 o más reciente.
 ```
 npm run instalar     # una sola vez
 npm run dev          # API en http://localhost:3001 y web en http://localhost:5173
-npm test             # 58 pruebas: reglas de negocio, flujo completo de los cuatro programas, permisos, acuses y contraste
+npm test             # 71 pruebas: reglas de negocio, flujo completo de los cuatro programas, permisos, acuses y contraste
 ```
 
 En Windows también puedes dar doble clic a `iniciar.bat`: instala, compila, abre el navegador y deja el sistema en http://localhost:3001.
 
 Para verlo como quedaría instalado: `npm run build` y luego `npm start` (todo en http://localhost:3001).
 Para borrar los datos y empezar de cero: `npm run reiniciar-datos`.
-Para arrancar con datos ficticios (un ejercicio 2025 ya cerrado y 30 solicitudes de 2026 en distintas etapas), define `DATOS_EJEMPLO=1` antes de `npm start` (en PowerShell: `$env:DATOS_EJEMPLO=1; npm start`). Solo se cargan si no hay solicitudes.
+Para arrancar con datos ficticios (un ejercicio 2025 ya cerrado y las solicitudes de 2026 en distintas etapas), define `DATOS_EJEMPLO=1` antes de `npm start` (en PowerShell: `$env:DATOS_EJEMPLO=1; npm start`). Solo se cargan si no hay solicitudes.
 
 No hay que instalar base de datos. Se usa PostgreSQL embebido (PGlite) y los datos quedan en `server/datos`.
 
@@ -34,26 +34,29 @@ Contraseña de todos: `probosque2026`
 
 | Usuario | Perfil | Qué puede hacer |
 |---|---|---|
-| `ventanilla.toluca`, `.naucalpan`, `.texcoco`, `.tejupilco`, `.atlacomulco`, `.coatepec`, `.valle`, `.amecameca`, `.jilotepec` | Oficina receptora de cada Delegación | Revisar y turnar las solicitudes, registrar la visita, la firma del contrato, la entrega de planta, los informes y la verificación. Solo ve su Delegación |
-| `ejecutora` | Instancia ejecutora | Crear y publicar la convocatoria, emitir el listado preliminar, llevar el comité, publicar resultados, resolver bajas y emitir el informe anual |
+| `ventanilla.toluca`, `.naucalpan`, `.texcoco`, `.tejupilco`, `.atlacomulco`, `.coatepec`, `.valle`, `.amecameca`, `.jilotepec` | Oficina receptora de cada Delegación | Validar los documentos y turnar las solicitudes, registrar la visita, la firma del contrato, la entrega de planta, los informes y la verificación. Solo ve su Delegación |
+| `ejecutora` | Instancia ejecutora | Crear y publicar las convocatorias, emitir el listado preliminar, llevar el comité, publicar resultados, resolver bajas y emitir el informe anual |
 | `area.tecnica` | Área responsable del programa | Emitir el dictamen técnico, generar el contrato, solicitar las ministraciones y emitir el vale de planta |
 | `juridica` | Unidad Jurídica | Emitir el dictamen jurídico |
 | `finanzas` | Administración y Finanzas | Dispersar los pagos solicitados |
 | `admin` | Sistemas | Crear usuarios y ver la bitácora |
 
-La convocatoria 2026 cerró el 27 de marzo, así que el sistema arranca con fecha de trabajo 26 de marzo de 2026. Se cambia en Convocatorias, con el usuario `ejecutora`.
+El sistema trabaja con la fecha de hoy. Las convocatorias 2026 de PSAHEM, Capturando Carbono y Plantaciones ya cerraron; para recibir solicitudes se crea una segunda convocatoria, como permite la Base SÉPTIMA. La de Guardabosques recibe todo el año.
 
 ## Recorrido completo
 
-Con los datos de ejemplo cargados, este es el orden para seguir un apoyo:
+El paso a paso con los datos que se capturan está en `GUION_DEMO.md`. En resumen:
 
-1. Sin entrar, en «Solicitud en línea», llena una solicitud y guarda la clave.
-2. Entra con la ventanilla de la Delegación que te indicó, trae los datos con la clave, marca los documentos, recibe y turna.
-3. En la misma solicitud, registra la visita en campo. Guardabosques no la lleva.
-4. Con `area.tecnica`, emite el dictamen técnico. Con `juridica`, el jurídico.
-5. Con `ejecutora`, en «Comité», emite el listado preliminar, convoca la sesión, regístrala con su presupuesto y publica los resultados.
-6. En «Apoyos», cada perfil ve el paso que le toca: contrato (`area.tecnica`), firma (ventanilla), pago (`area.tecnica` lo solicita y `finanzas` lo dispersa), informe, verificación y cierre.
-7. Con `ejecutora`, en «Informe», emite el informe anual.
+1. Con `ejecutora`, en «Convocatorias», crea la de un programa, adjunta su documento y publícala.
+2. Sin entrar, abre el programa, llena la solicitud, adjunta los documentos y guarda la clave.
+3. Con la ventanilla de la Delegación que te indicó, trae los datos con la clave, recibe, valida cada documento y turna.
+4. En la misma solicitud, registra la visita en campo. Guardabosques no la lleva.
+5. Con `area.tecnica`, emite el dictamen técnico. Con `juridica`, el jurídico.
+6. Con `ejecutora`, cierra la recepción (PSAHEM y Capturando Carbono lo piden). En «Comité», emite el listado preliminar, convoca la sesión, regístrala con su presupuesto, adjunta el acta firmada y publica los resultados.
+7. En «Apoyos», cada perfil ve el paso que le toca: contrato (`area.tecnica`), firma (ventanilla), pago (`area.tecnica` lo solicita y `finanzas` lo dispersa), informe, verificación y cierre.
+8. Con `ejecutora`, en «Informe», emite el informe anual.
+
+El recorrido de los cuatro programas también corre solo, en las pantallas, con `node ../3_generadores/mockups/capturas.js` y el sistema encendido con datos de ejemplo. Se detiene si algún paso no funciona.
 
 ## Servicios e historias
 
@@ -63,7 +66,7 @@ Cada servicio se construye con una historia de usuario. Están completas en el P
 |---|---|---|
 | M1-S1 Crear la convocatoria | HU-01 | Convocatorias |
 | M1-S2 Publicar la convocatoria | HU-02 | Convocatorias |
-| M1-S3 Consultar la convocatoria | HU-03 | Convocatoria (pública) |
+| M1-S3 Consultar la convocatoria | HU-03 | Programas y Convocatoria (públicas) |
 | M2-S1 Capturar la solicitud | HU-04 | Solicitud en línea (pública) |
 | M2-S2 Revisar la solicitud | HU-05 | Solicitudes |
 | M2-S3 Consultar la solicitud | HU-06 | Consultar folio (pública) |
@@ -86,11 +89,12 @@ Los usuarios, los permisos, la bitácora y los acuses son funciones comunes a to
 
 ## Reglas de negocio
 
-Están en `server/src/reglas.js`, cada una con la clave de evidencia del Análisis de necesidades, y se prueban en `server/test`. La lista completa (RN-1 a RN-18) está en el Plan del MVP, sección 3.3.
+Están en `server/src/reglas.js`, cada una con la clave de evidencia del Análisis de necesidades, y se prueban en `server/test`. La lista completa (RN-1 a RN-20) está en el Plan del MVP, sección 3.3.
 
 | Regla | Fuente |
 |---|---|
 | Cinco días hábiles para completar documentos, sin pasar del cierre | CONV-085, CONV-086, CONV-091 |
+| Cada documento es válido o inválido con su motivo; con uno inválido la solicitud no se turna | CONV-083 a CONV-085 |
 | Solicitud desechada si no se completa a tiempo | CONV-087 |
 | Solo recibe la Delegación del municipio del predio | CONV-076, CONV-078 |
 | Folio: PB + año + Delegación + consecutivo | LST-021 |
@@ -99,7 +103,8 @@ Están en `server/src/reglas.js`, cada una con la clave de evidencia del Anális
 | Calculadora: densidad, cobertura, límites de superficie y montos | CONV-033 a CONV-057, CC-028 |
 | Puntaje de PSAHEM con la tabla de sus reglas de operación (máximo 100) | PSAH-032 a PSAH-035 |
 | Asignación del puntaje más alto hacia abajo; en empate, fecha de registro | PSAH-036, PSAH-037, CC-081, PLAN-063 |
-| Sin tabla de puntos publicada, orden de recepción | PSAH-021, CC-039, PLAN-064 |
+| Votos: uno por integrante presente; en empate decide la Presidencia | CC-131, PLAN-107, PEGR-094 |
+| El dictamen es favorable solo si todos los puntos se cumplen | PSAH-146, PSAH-169 |
 | Ministraciones: 70% tras la firma y 30% con informe final y verificación; pago único en Capturando Carbono hasta 5 ha | PSAH-022 a PSAH-024, CC-018, CC-020, CC-021, PLAN-011, PLAN-012 |
 | Diez días hábiles para firmar el contrato; vencido, es causa de baja | CC-105, PLAN-089, PSAH-120 |
 | Sin contrato firmado no hay pago; sin minuta firmada la verificación no libera el segundo | PSAH-158, CC-155, PLAN-122, PSAH-024, PLAN-035 |
@@ -123,7 +128,10 @@ La guía de accesibilidad es WCAG 2.2 nivel AA. `server/test/contraste.test.js` 
 - **Catálogo de municipios por Delegación:** es el de la Convocatoria 2026, Base CUARTA: 125 municipios en 9 Delegaciones, con el domicilio y el teléfono de cada oficina (`server/src/semilla.js`).
 - **Mapa de Delegaciones:** la convocatoria pública lo dibuja en SVG, sin librerías ni conexión a servicios de mapas. Los trazos están en `client/src/datos/mapaMunicipios.json` y se generan con `3_generadores/mapa/generar_mapa.py` a partir de los límites municipales de CONABIO/INEGI publicados en el repositorio PhantomInsights/mexico-geojson (licencia MIT, archivo `2023/states/México.json`). El color de cada municipio sale del catálogo del servidor, no del archivo de trazos.
 - **Cierre de Plantaciones:** usamos el mismo 27 de marzo de PSAHEM y Capturando Carbono; por confirmar.
-- **Tabla de puntos:** la publican las reglas de PSAHEM y las de Guardabosques. Las de Capturando Carbono y Plantaciones hablan de puntaje pero no traen tabla, así que ahí el orden es el de recepción. En PSAHEM, la tabla no dice cuántos puntos tiene un predio fuera de un Área Natural Protegida: lo dejamos en 0.
+- **Criterios de prioridad:** las reglas de PSAHEM y Guardabosques dicen cuánto vale cada uno. Las de Capturando Carbono y Plantaciones dan los criterios pero no los puntos: damos uno por cada criterio que se cumple. En PSAHEM, la tabla no dice cuántos puntos tiene un predio fuera de un Área Natural Protegida: lo dejamos en 0.
+- **Días hábiles:** no cuentan sábados, domingos ni los días de descanso obligatorio de la Ley Federal del Trabajo. No incluimos el calendario propio del Gobierno del Estado.
+- **Revisión tardía:** si la Delegación encuentra un documento inválido cuando el plazo ya pasó, la persona tiene cinco días hábiles desde el aviso.
+- **Invitación a la sesión:** se captura la fecha en que se envió y de ahí se cuentan los días de anticipación.
 - **Corte de la asignación:** cuando el presupuesto no alcanza para una solicitud, esa y las que siguen en el orden pasan a la lista de espera. Las reglas no dicen si se puede saltar a una más chica; no saltamos.
 - **Plazo desde el día hábil siguiente a la recepción** y **consecutivo de tres dígitos:** son lecturas nuestras.
 - **Lecturas nuestras del flujo posterior a la aprobación:** las reglas de PSAHEM no dan el número de días para firmar y usamos los diez de los otros dos programas; la parte proporcional del segundo pago se calcula como apoyo por porcentaje verificado menos lo ya pagado.
@@ -133,7 +141,7 @@ La guía de accesibilidad es WCAG 2.2 nivel AA. `server/test/contraste.test.js` 
 Lo que no hace el MVP (Plan del MVP, sección 1.5):
 
 - Restauración Hidrológico-Forestal y Manejo Forestal Sustentable, con su proyecto técnico y sus prestadores de servicios.
-- Guardar documentos escaneados ni descargar el expediente en un solo archivo.
+- Descargar el expediente en un solo archivo: cada documento se abre por separado.
 - Imprimir el contrato: se registra con su número, fechas y montos.
 - Mandar correos: los avisos se registran y la persona los ve con su folio.
 - Guardar fotos, ubicación o sobrevivencia de la planta en la verificación.
@@ -148,8 +156,11 @@ server/src/reglas.js          reglas de negocio puras
 server/src/semilla.js         datos iniciales de la convocatoria 2026
 server/src/ejemplo.js         datos ficticios de demostración
 server/src/db.js              esquema y carga inicial
-server/src/app.js             API: parte pública, solicitudes, usuarios
-server/src/convocatorias.js   crear, publicar y cerrar la convocatoria
+server/src/app.js             API: sesiones, permisos y usuarios
+server/src/convocatorias.js   crear, publicar, corregir y cerrar las convocatorias
+server/src/solicitudes.js     solicitud en línea, recepción, validación y consulta por folio
+server/src/archivos.js        documentos adjuntos
+server/oficiales/             convocatorias, reglas y formatos que se publican
 server/src/dictaminacion.js   visita y dictámenes
 server/src/comite.js          listado preliminar, sesión, listas y resultados
 server/src/seguimiento.js     contrato, pagos, planta, verificación, bajas y cierre

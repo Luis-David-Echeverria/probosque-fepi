@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { fecha } from '../api.js';
-import { Campo } from './comunes.jsx';
+import { Campo, Persona, nombreCompleto } from './comunes.jsx';
 
 // Visita en campo: lo que la Delegación midió en el predio. De aquí salen la superficie y las medidas que usa el dictamen técnico.
 const ZONAS = [['templada', 'Bosque templado'], ['tropical', 'Bosque tropical caducifolio'], ['semiarida', 'Zona semiárida']];
+// Al corregir una visita ya guardada, los dos últimos nombres son los apellidos.
+const enPartes = (t) => { const p = (t || '').split(' ').filter(Boolean); return p.length > 2 ? { nombre: p.slice(0, -2).join(' '), ap1: p.at(-2), ap2: p.at(-1) } : { nombre: p[0] || '', ap1: p[1] || '' }; };
 const leerVertices = (texto) => texto.split('\n').map((l) => l.trim().split(/[\s,;]+/).map(Number)).filter((v) => v.length >= 2 && v.every((n) => !isNaN(n)));
 const areaDe = (v) => (v.length < 3 ? null : Math.round(Math.abs(v.reduce((t, [x, y], i) => { const [a, b] = v[(i + 1) % v.length]; return t + x * b - a * y; }, 0)) / 2 / 100) / 100);
 
@@ -19,17 +21,17 @@ export function Croquis({ vertices }) {
 
 export function FormularioVisita({ s, hoy, guardar }) {
   const v = s.visita;
-  const [f, setF] = useState({ fecha: v?.fecha || hoy, tecnico: v?.tecnico || '', observaciones: v?.observaciones || '', vertices: (v?.poligono || []).map((x) => x.join(', ')).join('\n'),
+  const [f, setF] = useState({ fecha: v?.fecha || hoy, tecnico: enPartes(v?.tecnico), observaciones: v?.observaciones || '', vertices: (v?.poligono || []).map((x) => x.join(', ')).join('\n'),
     conceptos: s.conceptos.map((k) => ({ id: k.id, superficie: k.superficie, zona: k.datos?.zona || 'templada', cobertura: '', arboles: '', ...v?.conceptos.find((x) => x.id === k.id) })) });
   const pon = (campo) => (e) => setF({ ...f, [campo]: e.target.value });
   const ponK = (id, campo) => (e) => setF({ ...f, conceptos: f.conceptos.map((k) => (k.id === id ? { ...k, [campo]: e.target.value } : k)) });
   const vertices = leerVertices(f.vertices), area = areaDe(vertices);
   return (
-    <form onSubmit={(e) => { e.preventDefault(); guardar({ ...f, poligono: vertices }); }}>
+    <form onSubmit={(e) => { e.preventDefault(); guardar({ ...f, tecnico: nombreCompleto(f.tecnico), poligono: vertices }); }}>
       <div className="rejilla">
         <Campo etiqueta="Fecha de la visita"><input type="date" value={f.fecha} min={s.fecha_recepcion} max={hoy} onChange={pon('fecha')} required /></Campo>
-        <Campo etiqueta="Quién hizo la visita" ancho="doble"><input value={f.tecnico} onChange={pon('tecnico')} required /></Campo>
       </div>
+      <Persona etiqueta="Quién hizo la visita" valor={f.tecnico} alCambiar={(tecnico) => setF({ ...f, tecnico })} obligatorio />
       {s.conceptos.map((k) => {
         const d = f.conceptos.find((x) => x.id === k.id), metodo = k.params?.metodo;
         return (

@@ -11,7 +11,7 @@ D = json.load(open(S + 'v9/datos.json', encoding='utf-8'))
 NEC = {n[0]: n for n in D['NEC']}; MOD = D['MOD']; ETN = {e[0]: e[1] for e in D['ETAPAS']}
 sys.path.insert(0, S + 'v9')
 from servicios import servicios, como, origen_historia, GUARDABOSQUES, COMUNES, PENDIENTES
-PRUEBAS = 58   # las que corre npm test en 2_codigo_mvp
+PRUEBAS = 71   # las que corre npm test en 2_codigo_mvp
 
 def P(t, **k): return dict(type='p', t=t, **k)
 def H1(t, brk=True): return dict(type='h1', t=t, brk=brk)
@@ -48,7 +48,7 @@ add(T([2800, 10880], ['', 'MVP'], [
  [b('Historias de usuario'), f'{len(HU)} historias, {TOTAL} puntos, en {len(ITS)} iteraciones de dos semanas.'],
  [b('Programas'), 'PSAHEM, Capturando Carbono, Plantaciones Sustentables y el Programa Estatal de Guardabosques.'],
  [b('Programas que siguen'), 'Restauración Hidrológico-Forestal y Manejo Forestal Sustentable. Usan el mismo trámite, pero piden además un proyecto técnico con su shapefile, el formato FO-PB-501B y el registro de prestadores de servicios (REST-041, PTRFI-026, FORM-017).'],
- [b('Pruebas automáticas'), f'{PRUEBAS} pruebas, todas en verde: reglas de negocio, flujo completo de los cuatro programas, permisos, acuses y contraste de la interfaz.'],
+ [b('Pruebas automáticas'), f'{PRUEBAS} pruebas, todas en verde: reglas de negocio, flujo completo de los cuatro programas, permisos, acuses y contraste de la interfaz. Además, un recorrido automático usa las pantallas como una persona y lleva cada programa de la convocatoria al cierre del apoyo.'],
  [b('Catálogo de municipios'), 'Los 125 municipios que atienden las nueve Delegaciones, con el domicilio y el teléfono de cada oficina (CONV-080, CONV-081, CONV-082).']], zebra=False))
 
 add(H2('1.1 El trámite completo'))
@@ -84,7 +84,7 @@ add(P('Con esto, la evidencia de cada proceso queda al terminar el proceso y no 
 add(H2('1.5 Qué queda fuera del MVP'))
 add(T([3600, 10080], ['Tema', 'Qué falta'], [
  [b('Dos programas'), 'Restauración Hidrológico-Forestal y Manejo Forestal Sustentable, con el proyecto técnico, su sustitución y los prestadores de servicios (NEC-08, NEC-09, NEC-33).'],
- [b('Documentos escaneados'), 'El sistema registra qué documentos se entregaron, pero no guarda los archivos. El expediente tampoco se descarga en un solo archivo.'],
+ [b('Expediente en un archivo'), 'Cada documento se abre por separado. El expediente no se descarga en un solo archivo.'],
  [b('Contrato como documento'), 'Se registra con su número, fechas y montos. No se imprime porque las fuentes no incluyen el modelo validado por la Unidad Jurídica.'],
  [b('Avisos por correo'), 'Los avisos se registran con su fecha y medio, y la persona los ve al consultar su folio; el sistema no manda correos ni mensajes.'],
  [b('Detalle de la verificación'), 'Se registra el porcentaje de superficie y la minuta. No se guardan fotos, ubicación ni sobrevivencia de la planta.'],
@@ -136,13 +136,14 @@ add(H2('3.1 Estilo y componentes'))
 add(P('Es un monolito modular: un solo proyecto y un solo despliegue, dividido en componentes que siguen a los módulos de la propuesta. Las reglas que vienen de la convocatoria están en un componente aparte, porque son las que cambian cada ejercicio y las que más se prueban.'))
 add(IMG('v9/comp.png', 700, 'Figura 1. Componentes del MVP.'))
 add(T([2400, 1700, 6580, 3000], ['Componente', 'Módulo', 'Responsabilidad', 'Historias'], [
- [b('convocatorias'), 'M1', 'Crear, publicar y cerrar la convocatoria, con sus conceptos, documentos, plazos y días inhábiles.', del_mod('M1')],
- [b('solicitudes'), 'M2', 'Solicitud en línea, recepción, documentos, avisos, modificación, turno y consulta por folio.', del_mod('M2')],
+ [b('convocatorias'), 'M1', 'Crear, publicar, corregir con fe de erratas y cerrar la convocatoria de cada programa, con sus conceptos y documentos.', del_mod('M1')],
+ [b('solicitudes'), 'M2', 'Solicitud en línea, recepción, validación de documentos, avisos, modificación, turno y consulta por folio.', del_mod('M2')],
  [b('dictaminación'), 'M3', 'Visita en campo, dictamen técnico y dictamen jurídico.', hs('M3-S1', 'M3-S2', 'M3-S3')],
  [b('comité'), 'M3 y M4', 'Listado preliminar, sesiones, acuerdos, listas según el presupuesto y publicación de resultados.', hs('M3-S4', 'M4-S1', 'M4-S2', 'M4-S3')],
  [b('seguimiento'), 'M5, M6 y M7', 'Contrato, pagos, planta, comprobación, verificación, bajas y reintegros. Sabe en qué etapa va cada apoyo y a quién le toca el paso que sigue.', hs('M5-S1', 'M5-S2', 'M5-S3', 'M6-S1', 'M6-S2', 'M7-S1')],
  [b('informes'), 'M4 y M7', 'Padrón, informe anual y tablero, calculados de los mismos registros.', hs('M4-S3', 'M7-S2')],
- [b('reglas'), 'Todos', 'Plazos, folio, lista de documentos, calculadora, puntaje, orden de asignación, ministraciones, quórum y área del polígono. No guarda datos: recibe los parámetros del ejercicio.', 'Función común'],
+ [b('reglas'), 'Todos', 'Plazos, folio, lista de documentos, calculadora, puntaje, orden de asignación, ministraciones, quórum, votación, resultado de los dictámenes y área del polígono. No guarda datos: recibe los parámetros del ejercicio.', 'Función común'],
+ [b('archivos'), 'Todos', 'Guarda los documentos adjuntos y solo los muestra a quien atiende el expediente.', 'Función común'],
  [b('acuses'), 'Todos', 'Emite el acuse de cada paso con su sello digital y lo comprueba con su código.', 'Función común'],
  [b('cuentas'), 'Todos', 'Usuarios, perfiles, Delegación de adscripción y bitácora de cambios.', 'Función común']]))
 add(H2('3.2 Modelo de datos'))
@@ -150,19 +151,21 @@ add(P('Estas son las entidades del MVP. La solicitud se liga a la convocatoria d
 add(IMG('v9/er.png', 880, 'Figura 2. Modelo de datos del MVP.'))
 add(T([2600, 11080], ['Entidad', 'Qué guarda'], [
  [b('PROGRAMA'), 'Los seis programas y el formato de solicitud que usa cada uno.'],
- [b('CONVOCATORIA'), 'El ejercicio, con sus fechas de recepción, sus documentos y si está en borrador, publicada o cerrada.'],
+ [b('CONVOCATORIA'), 'La convocatoria de un solo programa: ejercicio, fechas de recepción, qué apoya, sus tres documentos y si está en borrador, publicada o cerrada.'],
  [b('CONCEPTO'), 'Conceptos y modalidades abiertos en la convocatoria, con su monto y unidad.'],
  [b('REQUISITO'), 'Catálogo de documentos del ejercicio, con su número en el formato y la regla de a quién aplica.'],
- [b('DIA_INHABIL'), 'Días que no cuentan para los plazos del ejercicio.'],
+ [b('FE_DE_ERRATAS'), 'Cada corrección de una convocatoria publicada: qué decía, qué debe decir, motivo, oficio y fecha.'],
+ [b('CRITERIO'), 'Los criterios de prioridad de cada programa, con sus puntos.'],
+ [b('ARCHIVO'), 'Los documentos adjuntos, con su nombre, tipo y fecha.'],
  [b('DELEGACION y MUNICIPIO'), 'Las nueve Delegaciones y los municipios que atiende cada una.'],
- [b('PERSONA y PREDIO'), 'Persona solicitante con su tipo y CURP, y predio con su municipio. Se reutilizan entre solicitudes.'],
- [b('SOLICITUD'), 'Folio, fecha de recepción, fecha límite, turno, dictamen jurídico y, si es refrendo, el folio anterior. En Guardabosques guarda también los datos de la persona propuesta.'],
- [b('SOLICITUD_CONCEPTO'), 'Cada concepto que pide la solicitud, con su superficie, su dictamen técnico, su puntaje y la lista en la que quedó.'],
- [b('DOCUMENTO'), 'Cada requisito que aplica a la solicitud, si se entregó y sus observaciones.'],
+ [b('PERSONA y PREDIO'), 'Persona solicitante con su nombre, apellidos, tipo y CURP, y predio con su municipio. Se reutilizan entre solicitudes.'],
+ [b('SOLICITUD'), 'Folio, fecha de recepción, fecha límite, turno, dictamen jurídico punto por punto y, si es refrendo, el folio anterior. En Guardabosques guarda también los datos de la persona propuesta.'],
+ [b('SOLICITUD_CONCEPTO'), 'Cada concepto que pide la solicitud, con su superficie, su dictamen técnico punto por punto, su puntaje y la lista en la que quedó.'],
+ [b('DOCUMENTO'), 'Cada requisito que aplica a la solicitud, su archivo, si es válido o inválido y el motivo.'],
  [b('AVISO'), 'Cada aviso a la persona, con fecha, medio y usuario.'],
  [b('PREREGISTRO'), 'La solicitud que la persona capturó en línea, con su clave, hasta que la Delegación la recibe.'],
  [b('VISITA'), 'Fecha, personal técnico, vértices del polígono, superficie calculada y medidas de cada concepto.'],
- [b('LISTADO y SESION_COMITE'), 'El listado preliminar que se emitió y la sesión que lo revisó: asistentes, votos, presupuesto y acuerdo.'],
+ [b('LISTADO y SESION_COMITE'), 'El listado preliminar que se emitió y la sesión que lo revisó: asistentes, votos, presupuesto, acuerdo y acta firmada.'],
  [b('APOYO y PAGO'), 'Cada apoyo aprobado con su contrato, verificación, baja o cierre, y cada una de sus ministraciones.'],
  [b('PLANTA'), 'Vale de salida, especie, piezas, vivero y fecha de entrega.'],
  [b('CONSTANCIA'), 'Cada acuse con su código, su fecha, quién lo emitió y la huella del anterior.'],
@@ -171,24 +174,26 @@ add(T([2600, 11080], ['Entidad', 'Qué guarda'], [
 add(H2('3.3 Reglas de negocio'))
 add(P('Son las reglas que el sistema calcula. Cada una sale de un documento oficial y se programa primero como prueba.'))
 add(T([700, 3300, 6280, 3400], ['ID', 'Regla', 'Cómo se aplica', 'Fuente'], [
- [b('RN-1'), 'Plazo para completar documentos', 'Cinco días hábiles contados desde el día hábil siguiente a la recepción, sin contar días inhábiles. Que se cuente desde el día siguiente es nuestra lectura: la convocatoria dice «a partir de la recepción».', 'CONV-085'],
+ [b('RN-1'), 'Plazo para completar documentos', 'Cinco días hábiles contados desde el día hábil siguiente a la recepción, sin contar sábados, domingos ni los días de descanso obligatorio. Que se cuente desde el día siguiente es nuestra lectura: la convocatoria dice «a partir de la recepción». Si la Delegación revisa después del plazo y encuentra un documento inválido, la persona tiene cinco días hábiles desde el aviso; también es lectura nuestra.', 'CONV-085'],
  [b('RN-2'), 'Tope del plazo', 'La fecha límite nunca pasa de la fecha de cierre de la convocatoria.', 'CONV-086, CONV-091'],
  [b('RN-3'), 'Desechamiento', 'Si al vencer el plazo faltan documentos, la solicitud queda desechada.', 'CONV-087'],
  [b('RN-4'), 'Delegación receptora', 'Solo la Delegación que atiende el municipio del predio puede registrar la solicitud.', 'CONV-076, CONV-078'],
  [b('RN-5'), 'Folio', 'PB + dos dígitos del año + dos de la Delegación + consecutivo. El número de dígitos del consecutivo no está publicado; usamos tres.', 'LST-021'],
  [b('RN-6'), 'Refrendo simplificado', 'Solo en PSAHEM, Capturando Carbono, Restauración (modalidad dos y Preservación) y Plantaciones (mantenimiento). Si la documentación legal tiene tres años o menos en archivo, se piden solicitud, CURP y lo actualizado.', 'FORM-012'],
  [b('RN-7'), 'Un guardabosque por núcleo', 'Un núcleo agrario tiene una sola persona designada por ejercicio.', 'PEGR-040'],
- [b('RN-8'), 'Puntaje del dictamen técnico', 'Se suman los puntos de la opción elegida en cada criterio de la tabla del programa; el máximo en PSAHEM es 100. La tabla no dice cuántos puntos tiene un predio fuera de un Área Natural Protegida: usamos 0 y es lectura nuestra.', 'PSAH-032, PSAH-033, PSAH-034, PSAH-035'],
- [b('RN-9'), 'Asignación según presupuesto', 'Las solicitudes factibles se ordenan del puntaje más alto al más bajo y, en empate, por fecha de registro. Donde las reglas no publican tabla de puntos, cuenta el orden de recepción. Cuando una solicitud ya no cabe en el presupuesto, esa y las que siguen pasan a la lista de espera; no saltar a una más chica es lectura nuestra.', 'PSAH-036, PSAH-037, CC-081, PLAN-063, PSAH-021, CC-039, PLAN-064'],
+ [b('RN-8'), 'Puntaje del dictamen técnico', 'Se suman los puntos de la opción elegida en cada criterio de la tabla del programa; el máximo en PSAHEM es 100. Las reglas de Capturando Carbono y Plantaciones Sustentables dan los criterios de prioridad pero no cuánto vale cada uno: damos un punto por cada criterio que se cumple y es lectura nuestra. La tabla no dice cuántos puntos tiene un predio fuera de un Área Natural Protegida: usamos 0 y es lectura nuestra.', 'PSAH-032, PSAH-033, PSAH-034, PSAH-035, CC-081, PLAN-063'],
+ [b('RN-9'), 'Asignación según presupuesto', 'Las solicitudes factibles se ordenan del puntaje más alto al más bajo y, en empate, por fecha de registro. Cuando una solicitud ya no cabe en el presupuesto, esa y las que siguen pasan a la lista de espera; no saltar a una más chica es lectura nuestra.', 'PSAH-036, PSAH-037, CC-081, PLAN-063, PSAH-021, CC-039, PLAN-064'],
  [b('RN-10'), 'Ministraciones', 'El apoyo se paga en dos partes: 70% después de firmar el contrato y 30% con el informe final y la verificación. En Capturando Carbono, hasta 5 hectáreas se paga en una sola exhibición.', 'PSAH-022, PSAH-023, PSAH-024, CC-018, CC-020, CC-021, PLAN-011, PLAN-012, PLAN-020'],
- [b('RN-11'), 'Plazo para firmar el contrato', 'Diez días hábiles desde la notificación, sin contar días inhábiles. Al vencer sin firma es causa de baja. Las reglas de PSAHEM remiten a los plazos de la convocatoria y no dan el número: usar diez también ahí es lectura nuestra.', 'CC-105, PLAN-089, PSAH-153, PSAH-120'],
+ [b('RN-11'), 'Plazo para firmar el contrato', 'Diez días hábiles desde la notificación. Al vencer sin firma es causa de baja. Las reglas de PSAHEM remiten a los plazos de la convocatoria y no dan el número: usar diez también ahí es lectura nuestra.', 'CC-105, PLAN-089, PSAH-153, PSAH-120'],
  [b('RN-12'), 'Segunda ministración según lo verificado', 'Con 100% de la superficie verificada se paga completa. Entre 70% y 100% se paga la parte proporcional: apoyo por porcentaje realizado menos lo ya pagado; esa fórmula es lectura nuestra de «la parte proporcional». Con menos de 70% no hay segundo pago y procede el reintegro.', 'CC-022, PLAN-012, CC-116, PLAN-091, PSAH-126'],
  [b('RN-13'), 'Recepción abierta', 'Solo se reciben solicitudes de una convocatoria publicada, dentro de sus fechas y antes de que sesione el comité del programa. Guardabosques recibe durante todo el ejercicio. El comité de PSAHEM y el de Capturando Carbono sesionan hasta que cierra la recepción.', 'CONV-091, CONV-092, PEGC-026'],
  [b('RN-14'), 'Superficie del polígono', 'Se calcula con los vértices en coordenadas UTM, con la fórmula del área de Gauss. La superficie factible no puede ser mayor que la medida.', 'PSAH-143, PSAH-028'],
- [b('RN-15'), 'Anticipación de la sesión', 'La sesión ordinaria se convoca con tres días hábiles de anticipación, y con cinco en Guardabosques; la extraordinaria, con un día.', 'CC-133, PLAN-109, PEGR-096'],
+ [b('RN-15'), 'Anticipación de la sesión', 'La sesión ordinaria se convoca con tres días hábiles de anticipación, y con cinco en Guardabosques; la extraordinaria, con un día. Los días se cuentan desde la fecha de la invitación.', 'CC-133, PLAN-109, PEGR-096'],
  [b('RN-16'), 'Quórum', 'La mitad más uno de los integrantes, con la presencia de quienes exige cada regla. Las reglas de PSAHEM remiten a un reglamento interno que no está publicado con ellas; ahí usamos los plazos y el quórum de los otros comités y es lectura nuestra.', 'CC-135, PLAN-111, PEGR-097, PSAH-135'],
  [b('RN-17'), 'Vale de planta', 'La planta se recoge en el vivero dentro de los 30 días siguientes al vale.', 'PLAN-079'],
- [b('RN-18'), 'Pagos de Guardabosques', 'Son cuatro ministraciones que suman $25,550. Cada una se paga según los reportes mensuales entregados en su periodo, y tres reportes sin entregar son causa de baja. Pagar la parte proporcional es lectura nuestra.', 'PEGR-009, PEGR-011, PEGR-065, PEGR-068, PEGR-073']], small=[3]))
+ [b('RN-18'), 'Pagos de Guardabosques', 'Son cuatro ministraciones que suman $25,550. Cada una se paga según los reportes mensuales entregados en su periodo, y tres reportes sin entregar son causa de baja. Pagar la parte proporcional es lectura nuestra.', 'PEGR-009, PEGR-011, PEGR-065, PEGR-068, PEGR-073'],
+ [b('RN-19'), 'Votación', 'Cada integrante presente con derecho a voto emite un voto: a favor, en contra o abstención. El sistema cuenta a los presentes y ese es el máximo de votos. Decide la mayoría y, en empate, la Presidencia.', 'CC-131, PLAN-107, PEGR-094'],
+ [b('RN-20'), 'Resultado del dictamen', 'El dictamen es favorable solo si todos los puntos revisados se cumplen. Si alguno no se cumple, el motivo se arma con el punto y la observación.', 'PSAH-146, PSAH-169']], small=[3]))
 add(P('La lista de documentos del formato FO-PB-501A se aplica así:', keep=True))
 add(T([900, 7880, 4900], ['Número', 'Documento', 'A quién aplica'], [
  [c(1), 'Identificación oficial vigente con fotografía', 'Todas las solicitudes'],
@@ -218,39 +223,41 @@ add(T([2800, 4200, 6680], ['Capa', 'Tecnología', 'Por qué'], [
 add(H2('3.6 Decisiones de arquitectura'))
 add(T([700, 3200, 3200, 6580], ['ID', 'Decisión', 'Alternativa descartada', 'Por qué'], [
  [b('DA-1'), 'Monolito modular', 'Microservicios', 'Un equipo chico y un solo despliegue. Los módulos tienen interfaces claras, así que se podrían separar después si hiciera falta.'],
- [b('DA-2'), 'Un sistema para los seis programas, configurado por ejercicio', 'Un sistema o módulo por programa', 'Los seis siguen las mismas etapas. Lo que cambia se guarda como parámetros (NEC-03), no como código.'],
+ [b('DA-2'), 'Un solo sistema, con una convocatoria independiente por programa', 'Un sistema o módulo por programa', 'Los programas comparten etapas y una plantilla común. Lo que cambia en cada uno se guarda como parámetros (NEC-03), no como código.'],
  [b('DA-3'), 'Reglas de negocio en un componente aparte', 'Reglas dentro de cada pantalla', 'Son las que cambian por ejercicio y se verifican contra la convocatoria; separadas se prueban solas.'],
- [b('DA-4'), 'Cuando se agreguen archivos escaneados, guardarlos en almacenamiento de archivos', 'Archivos dentro de la base de datos', 'La base queda ligera y los respaldos son más simples.'],
+ [b('DA-4'), 'Guardar los documentos adjuntos en la base de datos', 'Un almacenamiento de archivos aparte', 'El MVP corre sin instalar nada más y el respaldo es uno solo. En producción convendría un almacenamiento de archivos, para que la base no crezca con ellos.'],
  [b('DA-5'), 'Consulta pública separada y sin datos personales', 'Que la persona entre con usuario y contraseña', 'Cumple con la protección de datos (PSAH-055) y no obliga a crear cuentas.'],
  [b('DA-6'), 'Sin conexión automática con otras instituciones', 'Integrar con la Fiduciaria, CONAFOR o el RAN', 'Los documentos no describen ningún intercambio electrónico con ellas.'],
  [b('DA-7'), 'Node.js con Express y React', 'Python con Django, que era la propuesta inicial', 'Un solo lenguaje en el servidor y en las pantallas, y el MVP corre con un solo comando, sin instalar base de datos.']]))
 add(H2('3.7 Seguridad y perfiles'))
 add(T([3400, 7280, 3000], ['Perfil', 'Qué puede hacer', 'Historias'], [
- [b('Público'), 'Consultar la convocatoria, capturar su solicitud, consultar un folio, ver los resultados y comprobar un acuse. No necesita cuenta.', hs('M1-S3', 'M2-S1', 'M2-S3')],
+ [b('Público'), 'Consultar la convocatoria de cada programa, capturar su solicitud, corregir documentos, consultar un folio, ver los resultados y comprobar un acuse. No necesita cuenta.', hs('M1-S3', 'M2-S1', 'M2-S3')],
  [b('Oficina receptora'), 'Revisar y turnar las solicitudes de su Delegación, registrar la visita, notificar y registrar la firma del contrato, confirmar pagos, entregar planta y verificar actividades. Hay una cuenta por cada una de las nueve Delegaciones y ninguna ve lo de otra.', hs('M2-S2', 'M3-S1', 'M5-S1', 'M5-S3', 'M6-S1', 'M6-S2')],
- [b('Instancia ejecutora'), 'Crear y publicar la convocatoria, emitir el listado preliminar, registrar la sesión y las listas que aprueba el comité, publicar resultados, resolver bajas y emitir el informe anual.', hs('M1-S1', 'M1-S2', 'M3-S4', 'M4-S1', 'M4-S2', 'M4-S3', 'M7-S1', 'M7-S2')],
+ [b('Instancia ejecutora'), 'Crear y publicar las convocatorias, emitir el listado preliminar, registrar la sesión y las listas que aprueba el comité, publicar resultados, resolver bajas y emitir el informe anual.', hs('M1-S1', 'M1-S2', 'M3-S4', 'M4-S1', 'M4-S2', 'M4-S3', 'M7-S1', 'M7-S2')],
  [b('Área responsable del programa'), 'Emitir el dictamen técnico, preparar el contrato, solicitar las ministraciones y emitir el vale de planta.', hs('M3-S2', 'M5-S1', 'M5-S2', 'M6-S2')],
  [b('Unidad Jurídica'), 'Emitir el dictamen jurídico y consultar el padrón.', hs('M3-S3')],
  [b('Administración y Finanzas'), 'Dispersar las ministraciones solicitadas. No ve expedientes ni dictámenes.', hs('M5-S3')],
  [b('Responsable de sistemas'), 'Dar de alta usuarios y consultar la bitácora.', 'Función común']]))
 add(H2('3.8 Mock-ups'))
 add(P('Como el MVP ya está programado, usamos sus pantallas reales, con datos de ejemplo. Van en el orden del trámite y la tabla dice qué historia se ve en cada una.'))
-MOCK = [('m01_crear_convocatoria', 'Crear la convocatoria', 'Se eligen los programas y conceptos, las fechas de recepción y los documentos del ejercicio.', hs('M1-S1')),
-        ('m02_publicar_convocatoria', 'Publicar la convocatoria', 'La convocatoria con sus programas, montos, plazos y días inhábiles, y los botones para publicarla o cerrar la recepción.', hs('M1-S2')),
-        ('m03_convocatoria', 'Consultar la convocatoria', 'Programas, fechas, documentos que pide cada caso y mapa de las Delegaciones con su oficina y sus municipios.', hs('M1-S3')),
-        ('m04_solicitud_en_linea', 'Solicitud en línea', 'La persona llena su Solicitud Única. Con el folio de un ejercicio anterior se llenan los datos que ya están registrados, y el formulario pide solo lo del programa elegido.', hs('M2-S1')),
+MOCK = [('m00_programas', 'Portada por programa', 'Los cuatro programas, cada uno con su color y sus convocatorias.', hs('M1-S3')),
+        ('m01_crear_convocatoria', 'Crear la convocatoria', 'Primero se elige el programa; después, los conceptos, las fechas y los tres documentos.', hs('M1-S1')),
+        ('m02_publicar_convocatoria', 'Publicar la convocatoria', 'La convocatoria ya publicada, con la fe de erratas y el cierre de la recepción.', hs('M1-S2')),
+        ('m03_convocatoria', 'Consultar la convocatoria', 'Fechas, conceptos, documentos para descargar, lo que se pide en cada caso y la oficina que corresponde.', hs('M1-S3')),
+        ('m04_solicitud_en_linea', 'Solicitud en línea', 'La persona llena la Solicitud Única del programa y adjunta cada documento en su campo.', hs('M2-S1')),
         ('m05_preregistro', 'Solicitud guardada', 'Clave de la solicitud, oficina a la que se entrega y documentos que faltan por reunir.', hs('M2-S1')),
         ('m06_formato_oficial', 'Formato FO-PB-501A', 'La Solicitud Única con todas sus secciones, llena y lista para imprimir y firmar.', hs('M2-S1')),
         ('m07_formato_guardabosques', 'Formato de Guardabosques', 'La Solicitud Única del Programa Estatal de Guardabosques, con los datos de la persona propuesta y del núcleo agrario.', hs('M2-S1')),
-        ('m08_recibir_solicitud', 'Recibir la solicitud', 'Con la clave, la ventanilla trae lo que la persona capturó y marca los documentos que entrega.', hs('M2-S2')),
-        ('m09_revisar_solicitud', 'Revisar la solicitud', 'Folio, documentos, fecha límite, comprobante, avisos, modificación y turno al área responsable.', hs('M2-S2')),
+        ('m08_recibir_solicitud', 'Recibir la solicitud', 'Con la clave, la ventanilla trae lo que la persona capturó y los documentos que adjuntó.', hs('M2-S2')),
+        ('m09_revisar_solicitud', 'Revisar la solicitud', 'Cada documento con su estado, válido o inválido, y su motivo; además, la fecha límite, los avisos y el turno.', hs('M2-S2')),
         ('m10_bandeja', 'Bandeja de solicitudes', 'Las solicitudes de la Delegación, con las más próximas a vencer primero.', hs('M2-S2')),
         ('m11_visita', 'Visita en campo', 'Fecha, personal técnico, medidas y polígono del predio con su superficie calculada.', hs('M3-S1')),
-        ('m12_consulta', 'Consultar la solicitud', 'Etapa, resultado y pagos de la solicitud, sin datos personales.', hs('M2-S3')),
-        ('m13_dictamen_tecnico', 'Dictamen técnico', 'Lo solicitado junto a lo medido en campo, la calculadora y la tabla de puntos del programa.', hs('M3-S2')),
-        ('m14_dictamen_juridico', 'Dictamen jurídico', 'Los puntos legales que se revisan en el expediente.', hs('M3-S3')),
+        ('m12_consulta', 'Consultar la solicitud', 'Las etapas con su fecha y los acuses de la solicitud, sin datos personales.', hs('M2-S3')),
+        ('m13_dictamen_tecnico', 'Dictamen técnico', 'Cada punto con cumple o no cumple, la calculadora, los criterios de prioridad y el dictamen.', hs('M3-S2')),
+        ('m28_calculadora', 'Calculadora de masa forestal', 'Densidad o cobertura del predio, límites del concepto, apoyo y pagos.', hs('M3-S2')),
+        ('m14_dictamen_juridico', 'Dictamen jurídico', 'Cada punto legal con cumple o no cumple y sus observaciones.', hs('M3-S3')),
         ('m15_listado_preliminar', 'Listado preliminar', 'Solicitudes factibles en su orden y no factibles con su motivo.', hs('M3-S4')),
-        ('m16_sesion_comite', 'Sesión del comité', 'Asistencia, quórum, presupuesto, votos y acuerdo.', hs('M4-S1')),
+        ('m16_sesion_comite', 'Sesión del comité', 'Asistentes con voto y sin voto, quórum, presupuesto, votos y acuerdo.', hs('M4-S1')),
         ('m17_listas', 'Listas según el presupuesto', 'Personas beneficiarias, en espera y rechazadas, con lo asignado y lo disponible.', hs('M4-S2')),
         ('m18_resultados', 'Resultados públicos', 'Las listas por folio, sin nombres, con sus totales.', hs('M4-S3')),
         ('m19_padron', 'Padrón', 'Personas beneficiarias del ejercicio y listado de personas incumplidas.', hs('M4-S3', 'M7-S1')),
@@ -331,7 +338,7 @@ add(T([1000, 4900, 1100, 2880, 1300, 1000, 1500], ['ID', 'Historia', 'Servicio',
 # 6 iteraciones
 add(H1('6. Iteraciones'))
 TAREAS = {1: ['Preparar el repositorio, el servidor de pruebas y el modelo de datos.', 'Cargar el catálogo de Delegaciones, municipios y documentos.', 'Escribir primero las pruebas de plazos, folio, lista de documentos y Delegación receptora.',
-              'Programar las pantallas para crear, publicar y consultar la convocatoria.', 'Programar la solicitud en línea, el refrendo con el folio anterior y los formatos oficiales.', 'Programar la recepción en ventanilla, el comprobante, los avisos, la modificación y el turno.', 'Programar la consulta por folio, sin datos personales.', 'Configurar los usuarios, los permisos por Delegación y la bitácora.'],
+              'Programar las pantallas para crear, publicar, corregir y consultar la convocatoria de cada programa.', 'Programar la solicitud en línea, el refrendo con el folio anterior y los formatos oficiales.', 'Programar la recepción en ventanilla, la validación de documentos, el comprobante, los avisos, la modificación y el turno.', 'Programar la consulta por folio, sin datos personales.', 'Configurar los usuarios, los permisos por Delegación y la bitácora.'],
           2: ['Programar el registro de la visita y el cálculo de la superficie del polígono.', 'Programar la calculadora de masa forestal y la tabla de puntos.', 'Programar el dictamen técnico y el jurídico, cada uno con su perfil.', 'Programar el listado preliminar.', 'Programar la sesión del comité, con asistencia, votación, acuerdo y acta.',
               'Programar las listas según el presupuesto y la lista de espera.', 'Programar los resultados públicos y el padrón.'],
           3: ['Programar el contrato, la notificación, la firma y el cálculo de ministraciones.', 'Programar la solicitud, la dispersión y la confirmación de cada pago.', 'Programar el vale de salida y la entrega de planta.', 'Programar el informe final, la verificación y los reportes mensuales de Guardabosques.', 'Programar las bajas, los reintegros y la reasignación del presupuesto.',
