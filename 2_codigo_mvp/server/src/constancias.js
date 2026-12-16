@@ -42,5 +42,5 @@ export async function verificar(db, llave, codigo) {
   const c = (await db.query('select c.*, s.folio from constancias c join solicitudes s on s.id=c.solicitud_id where c.codigo=$1', [String(codigo || '').trim().toUpperCase()])).rows[0];
   if (!c) return null;
   const integro = huellaDe(c) === c.huella && codigoDe(llave, c.huella) === c.codigo;
-  return { codigo: c.codigo, integro, tipo: c.tipo, texto: TIPOS[c.tipo], folio: c.folio, fecha: c.fecha, emisor: c.emisor, datos: c.datos };
+  return { codigo: c.codigo, integro, tipo: c.tipo, texto: TIPOS[c.tipo], folio: c.folio, fecha: c.fecha, datos: c.datos };   // sin quién lo emitió: la consulta es pública
 }

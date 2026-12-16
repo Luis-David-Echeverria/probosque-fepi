@@ -18,6 +18,7 @@ const TEXTO = [   // [qué es, color del texto, color del fondo]
   ['texto secundario sobre tarjeta', v.gris, v.papel], ['subtítulos color corteza', v.corteza, v.papel], ['enlaces', v.pino, v.papel], ['enlaces sobre el fondo', v.pino, v.niebla],
   ['botón principal', BLANCO, v.pino], ['botón sobre la portada', v.tinta, v.liquen], ['título de la portada', BLANCO, PORTADA], ['texto de la portada', TEXTO_PORTADA, PORTADA],
   ['aviso de plazo', v.ambar, v['ambar-f']], ['error', v.rojo, v['rojo-f']], ['estado turnada', v.azul, v['azul-f']], ['estado completa', v.pino, v['verde-f']],
+  ...['psahem', 'cc', 'plan', 'peg'].map((p) => [`encabezado del programa ${p}`, BLANCO, v[p]]),
   ['resultado de la calculadora', BLANCO, v.tinta], ['resultado favorable', v.liquen, v.tinta],
 ];
 const NO_TEXTO = [   // bordes de campos y foco: 3 a 1

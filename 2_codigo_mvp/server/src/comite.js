@@ -131,10 +131,12 @@ export function montarComite(app, { db, q, uno, ruta, conSesion, exigir, hoy, an
     const pedida = req.query.convocatoria || (lista.find((c) => c.por_resolver) || lista[0])?.id, c = await elegida(pedida), h = await hoy();
     const comite = COMITES[c.programa], pre = await preliminar(c), l = await ultimoListado(c), sesiones = [];
     for (const s of await q('select id from sesiones_comite where convocatoria_id=$1 order by numero desc', [c.id])) sesiones.push(await sesion(s.id));
+    // por qué tiene sus puntos cada solicitud: los criterios de prioridad que sí suman. Solo lo ve el comité.
+    const criterios = await criteriosDe(c.programa), razones = Object.fromEntries(pre.factibles.map((f) => [clave(f), criterios.map((k) => { const o = k.opciones[f.respuestas?.[k.numero]]; return o?.[1] > 0 && `${k.texto}: ${o[0]}, ${o[1]}`; }).filter(Boolean)]));
     const convocada = sesiones.find((s) => s.estado === 'convocada'), presupuesto = Number(req.query.presupuesto) || 0;
     const simulada = convocada && presupuesto > 0 ? R.asignar(pre.factibles.filter((f) => enListado(convocada.listado).has(clave(f))), presupuesto) : null;
     res.json({ hoy: h, orden_dia: ORDEN_DIA, convocatorias: lista, convocatoria: { id: c.id, programa: c.programa, programa_nombre: c.programa_nombre, ejercicio: c.ejercicio, nombre: c.nombre, estado: c.estado, cierre: c.cierre, recepcion: c.recepcion },
-      comite, recibidas: pre.recibidas, sinDictamen: pre.sinDictamen, pendientes: pre.pendientes, preliminar: resumenListado(pre), criterios: await criteriosDe(c.programa),
+      comite, recibidas: pre.recibidas, sinDictamen: pre.sinDictamen, pendientes: pre.pendientes, preliminar: resumenListado(pre), razones,
       listado: l && pre.listas > 0 ? { id: l.id, fecha: l.fecha, vigente: huella(resumenListado(pre)) === huella(l.datos) } : null, sesiones,
       invitacion: { ordinaria: R.ultimaInvitacion(h, 'ordinaria', comite.dias), extraordinaria: R.ultimaInvitacion(h, 'extraordinaria', comite.dias) },
       simulada: simulada && { ...simulada, lista: simulada.lista.map((f) => ({ clave: clave(f), lista: f.lista, orden: f.orden, fecha_recepcion: f.fecha, ...publico(f) })) }, liberado: await seg.liberado(c) });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, fecha } from '../api.js';
-import { DatosAcuse, Error, Expediente } from './comunes.jsx';
+import { Acuses, DatosAcuse, Error } from './comunes.jsx';
 
 // Comprobación pública de un acuse. El código hace el papel del sello: solo lo genera el sistema y deja de coincidir si alguien cambia el acuse.
 export default function Verificar() {
@@ -28,12 +28,12 @@ export default function Verificar() {
         <p className="sub">Acuse de</p><h2>{v.texto}</h2>
         <dl className="datos">
           <div><dt>Folio de la solicitud</dt><dd className="mono">{v.folio}</dd></div><div><dt>Fecha</dt><dd>{fecha(v.fecha, true)}</dd></div>
-          <div><dt>Lo emitió</dt><dd>{v.emisor}</dd></div><div><dt>Sello digital</dt><dd className="mono">{v.codigo}</dd></div>
+          <div><dt>Sello digital</dt><dd className="mono">{v.codigo}</dd></div>
         </dl>
         <DatosAcuse datos={v.datos} />
         <div className="fila fin no-imprimir"><button className="btn fantasma" onClick={() => window.print()}>Imprimir acuse</button></div>
       </article>}
-      {exp?.acuses?.length > 0 && <div className="tarjeta no-imprimir"><h2>Expediente del folio {exp.folio}</h2><Expediente acuses={exp.acuses} /></div>}
+      {exp?.acuses?.length > 0 && <div className="tarjeta no-imprimir"><h2>Acuses del folio {exp.folio}</h2><Acuses acuses={exp.acuses} /></div>}
     </section>
   );
 }

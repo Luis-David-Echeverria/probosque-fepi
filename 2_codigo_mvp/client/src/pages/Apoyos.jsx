@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, cantidad, fecha, pesos } from '../api.js';
-import { Campo, Error } from './comunes.jsx';
+import { Campo, CORTOS, Error } from './comunes.jsx';
 
 // Seguimiento de los apoyos aprobados: contrato, firma, pagos, informe final, verificación y cierre (HU-14, HU-15, HU-16, HU-17 y HU-19).
 // El sistema dice en qué etapa va cada apoyo y a quién le toca el siguiente paso; cada quien solo puede dar el suyo.
@@ -12,35 +12,36 @@ const AVANCE = { contrato: 0, notificar: 1, firmar: 1, firma_vencida: 1, solicit
 const avanceDe = (a) => { const e = a.etapa; if (a.baja_fecha) return -1; if (a.programa !== 'PEG') return AVANCE[e.clave] + (e.pago === 2 ? 3 : 0); return e.clave === 'cerrado' ? 7 : e.clave === 'informar' ? 6 : e.pago ? e.pago + 1 : AVANCE[e.clave] ?? 1; };
 const MEDIOS = ['Teléfono', 'Correo electrónico', 'Visita domiciliaria', 'En ventanilla'];
 export default function Apoyos({ usuario }) {
-  const [lista, setLista] = useState(null); const [error, setError] = useState(''); const [abierto, setAbierto] = useState(null); const [f, setF] = useState({}); const [vista, setVista] = useState(null);
+  const [todos, setLista] = useState(null); const [error, setError] = useState(''); const [abierto, setAbierto] = useState(null); const [f, setF] = useState({}); const [vista, setVista] = useState(null), [programa, setPrograma] = useState('');
   const cargar = () => api('/apoyos').then(setLista).catch((x) => setError(x.message));
   useEffect(() => { cargar(); }, []);
-  if (!lista) return error ? <Error texto={error} /> : <p className="nota">Cargando…</p>;
+  if (!todos) return error ? <Error texto={error} /> : <p className="nota">Cargando…</p>;
+  const lista = todos.filter((a) => !programa || a.programa === programa);
   const plantaMia = (a) => a.programa === 'PLAN' && !a.baja_fecha && !a.cerrada && ((usuario.perfil === 'area' && !a.planta) || (usuario.perfil === 'ventanilla' && a.planta && !a.planta.entregada));
   const mio = (a) => a.etapa.toca === usuario.perfil && (usuario.perfil === 'ejecutora' || !['firma_vencida', 'incumplimiento', 'reintegro'].includes(a.etapa.clave));
-  const abrir = (a, modo) => { setError(''); setAbierto(abierto === `${a.id}${modo}` ? null : `${a.id}${modo}`); setF({ medio: a.etapa.clave === 'dispersar' ? 'transferencia' : MEDIOS[0], pct: '', minuta: false, documento_bancario: false, motivo: '', acuerdo: '', esperados: 3, entregados: 3, especie: '', piezas: '', vivero: '' }); };
+  const abrir = (a, modo) => { setError(''); setAbierto(abierto === `${a.id}${modo}` ? null : `${a.id}${modo}`); setF({ medio: a.etapa.clave !== 'dispersar' ? MEDIOS[0] : a.programa === 'PSAHEM' ? 'cheque' : 'transferencia', justificacion: '', pct: '', minuta: false, documento_bancario: false, motivo: '', acuerdo: '', esperados: 3, entregados: 3, especie: '', piezas: '', vivero: '' }); };
   const enviar = async (a, ruta, cuerpo) => { setError(''); try { await api(`/apoyos/${a.id}/${ruta}`, { metodo: 'POST', cuerpo }); setAbierto(null); await cargar(); } catch (x) { setError(x.message); } };
   const pon = (campo) => (e) => setF({ ...f, [campo]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const toca = (a) => mio(a) || plantaMia(a), VISTAS = [['mios', 'Te tocan', toca], ['curso', 'En curso', (a) => !a.cerrada && !a.baja_fecha], ['cerrados', 'Cerrados', (a) => !!a.cerrada], ['bajas', 'Bajas', (a) => !!a.baja_fecha], ['todos', 'Todos', () => true]];
   const actual = vista || (lista.some(toca) ? 'mios' : 'todos'), orden = lista.filter(VISTAS.find(([k]) => k === actual)[2]);
   return (
     <section>
-      <h1>Apoyos aprobados</h1>
+      <div className="fila entre"><h1>Apoyos aprobados</h1><label className="campo en-linea"><span>Programa</span><select value={programa} onChange={(e) => { setPrograma(e.target.value); setAbierto(null); }}><option value="">Todos</option>{Object.entries(CORTOS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label></div>
       <div className="filtros">{VISTAS.map(([k, n, cond]) => <button key={k} className={actual === k ? 'on' : ''} onClick={() => { setVista(k); setAbierto(null); }}>{n} <b>{lista.filter(cond).length}</b></button>)}</div>
       <Error texto={!abierto ? error : ''} />
       {orden.length === 0 && <p className="tarjeta nota">No hay apoyos en esta vista.</p>}
       {orden.map((a) => {
         const e = a.etapa, peg = a.programa === 'PEG', n = avanceDe(a), tramos = peg ? TRAMOS_PEG : TRAMOS, pagado = a.pagos.filter((p) => p.dispersada).reduce((t, p) => t + p.monto, 0);
         return (
-          <article className={`tarjeta apoyo ${toca(a) ? 'toca' : ''}`} key={a.id}>
+          <article className={`tarjeta apoyo con-borde ${a.programa}`} key={a.id}>
             <header className="fila entre">
-              <div><h2><Link className="mono" to={['ventanilla', 'ejecutora'].includes(usuario.perfil) ? `/solicitudes/${a.solicitud_id}` : `/verificar?folio=${a.folio}`}>{a.folio}</Link> · {a.concepto}</h2>
+              <div><span className={`etiqueta ${a.programa}`}>{CORTOS[a.programa]}</span><h2><Link className="mono" to={['ventanilla', 'ejecutora'].includes(usuario.perfil) ? `/solicitudes/${a.solicitud_id}` : `/verificar?folio=${a.folio}`}>{a.folio}</Link> · {a.concepto}</h2>
                 <p className="sub">{a.propuesta ? `${a.propuesta}, por ${a.persona}` : a.persona} · {a.municipio}, Delegación {a.delegacion_nombre}{a.contrato ? ` · contrato ${a.contrato}` : ''}</p></div>
               <span className={`estado ${a.baja_fecha ? 'no_factible' : e.clave === 'cerrado' ? 'factible' : ['firma_vencida', 'incumplimiento'].includes(e.clave) ? 'no_factible' : 'espera'}`}>{e.texto}{e.pago ? ` ${e.pago}` : ''}</span>
             </header>
             {!a.baja_fecha && <ol className={`tramos-apoyo ${peg ? 'siete' : ''}`} aria-label="Avance del apoyo">{tramos.map((t, i) => <li key={t} className={i < n ? 'hecho' : i === n ? 'actual' : ''}>{t}</li>)}</ol>}
             <dl className="datos cifras chicas">
-              <div><dt>Apoyo aprobado</dt><dd>{pesos(a.monto)}</dd></div>{!peg && <div><dt>Superficie</dt><dd>{cantidad(a.sup_factible, a.programa)}</dd></div>}<div><dt>Pagado</dt><dd>{pesos(pagado)}</dd></div>
+              <div><dt>Apoyo aprobado</dt><dd>{a.monto === 0 ? 'Solo planta' : pesos(a.monto)}</dd></div>{!peg && <div><dt>Superficie</dt><dd>{cantidad(a.sup_factible, a.programa)}</dd></div>}<div><dt>Pagado</dt><dd>{pesos(pagado)}</dd></div>
               {a.limite_firma && !a.firmada && !a.baja_fecha && <div><dt>Firma a más tardar</dt><dd>{fecha(a.limite_firma)}</dd></div>}
               {a.pct != null && <div><dt>Realizado en campo</dt><dd>{a.pct}%</dd></div>}
               {a.baja_fecha && <div><dt>Por reintegrar</dt><dd>{a.reintegro_fecha ? 'Reintegrado' : pesos(a.reintegro)}</dd></div>}
@@ -67,7 +68,8 @@ export default function Apoyos({ usuario }) {
               {e.clave === 'notificar' && <Campo etiqueta="Medio por el que se notificó" ayuda="Tiene 10 días hábiles para firmar."><select value={f.medio} onChange={pon('medio')}>{MEDIOS.map((m) => <option key={m}>{m}</option>)}</select></Campo>}
               {e.clave === 'firmar' && <><p>Contrato de Adhesión <b>{a.contrato}</b></p>
                 {a.programa !== 'PSAHEM' && <label className="marca-linea"><input type="checkbox" checked={f.documento_bancario} onChange={pon('documento_bancario')} /> Entregó la copia del documento bancario</label>}</>}
-              {e.clave === 'dispersar' && <Campo etiqueta="Medio de pago"><select value={f.medio} onChange={pon('medio')}><option value="transferencia">Transferencia</option><option value="cheque">Cheque</option></select></Campo>}
+              {e.clave === 'dispersar' && <div className="rejilla"><Campo etiqueta="Medio de pago"><select value={f.medio} onChange={pon('medio')}>{a.programa !== 'PSAHEM' && <option value="transferencia">Transferencia</option>}<option value="cheque">Cheque</option></select></Campo>
+                {a.programa !== 'PSAHEM' && f.medio === 'cheque' && <Campo etiqueta="Causa justificada del cheque" ancho="doble"><input value={f.justificacion} onChange={pon('justificacion')} /></Campo>}</div>}
               {e.clave === 'reportes' && <div className="rejilla"><Campo etiqueta="Reportes que tocaban en el periodo"><input type="number" min="1" max="6" value={f.esperados} onChange={pon('esperados')} /></Campo><Campo etiqueta="Reportes entregados"><input type="number" min="0" max="6" value={f.entregados} onChange={pon('entregados')} /></Campo></div>}
               {e.clave === 'verificar' && <><Campo etiqueta="Superficie con actividades realizadas (%)" ayuda="El mínimo es 70%."><input className="corto" type="number" min="0" max="100" value={f.pct} onChange={pon('pct')} /></Campo>
                 <label className="marca-linea"><input type="checkbox" checked={f.minuta} onChange={pon('minuta')} /> Hay minuta de verificación firmada por la persona beneficiaria y el técnico</label></>}
