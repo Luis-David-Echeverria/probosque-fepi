@@ -44,6 +44,25 @@ export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, ho
   const acuses = (id) => q('select codigo, tipo, fecha, emisor, datos from constancias where solicitud_id=$1 order by id', [id]).then((l) => l.map((x) => ({ ...x, texto: C.TIPOS[x.tipo] })));
   const oficina = (clave, nombre) => ({ clave, nombre, direccion: OFICINAS[clave]?.[0] ?? null, telefono: OFICINAS[clave]?.[1] ?? null });
 
+  // Visitas en campo: cada expediente turnado se asigna a un técnico de su Delegación y se atienden en el orden en que se turnaron.
+  const COLA = `x.tecnico_id=$1 and not exists (select 1 from visitas v where v.solicitud_id=x.id)`;
+  async function turnoDe(s) {
+    const { nombre } = await uno('select nombre from usuarios where id=$1', [s.tecnico_id]);
+    const { antes } = await uno(`select count(*)::int as antes from solicitudes x where ${COLA} and (x.turnada_en, x.id) < ($2, $3)`, [s.tecnico_id, s.turnada_en, s.id]);
+    return { tecnico: nombre, turno: antes + 1 };   // el turno solo importa mientras la visita está pendiente
+  }
+  // Le toca al técnico de la Delegación con menos visitas pendientes; en empate, al que se dio de alta primero.
+  const siguienteTecnico = (delegacion) => uno(`select u.id, u.nombre from usuarios u where u.perfil='tecnico' and u.activo and u.delegacion=$1
+    order by (select count(*) from solicitudes x where x.tecnico_id=u.id and not exists (select 1 from visitas v where v.solicitud_id=x.id)), u.id limit 1`, [delegacion]);
+  app.get('/api/visitas', conSesion('tecnico'), ruta(async (req, res) => {
+    const filas = await q(`select x.id, x.folio, x.turnada_en, p.nombre as persona, pr.nombre as predio, pr.localidad, m.nombre as municipio, e.programa, v.fecha as visitada,
+        (select string_agg(k.nombre || case when k.params->>'unidad' is null then ' · ' || sc.superficie || ' ha' else '' end, '; ' order by k.id) from solicitud_conceptos sc join conceptos k on k.id=sc.concepto_id where sc.solicitud_id=x.id) as conceptos
+      from solicitudes x join personas p on p.id=x.persona_id join predios pr on pr.id=x.predio_id join municipios m on m.id=pr.municipio_id join convocatorias e on e.id=x.convocatoria_id
+      left join visitas v on v.solicitud_id=x.id where x.tecnico_id=$1 order by x.turnada_en, x.id`, [req.usuario.id]);
+    const pendientes = filas.filter((f) => !f.visitada).map((f, i) => ({ ...f, turno: i + 1 }));
+    res.json({ pendientes, realizadas: filas.filter((f) => f.visitada).reverse() });
+  }));
+
   async function detalle(id, usuario) {
     const s = await uno(`select s.*, p.tipo, p.nombre as persona, p.partes, p.curp, pr.nombre as predio, pr.localidad, pr.certificado, pr.municipio_id, m.nombre as municipio,
         d.nombre as delegacion_nombre, c.cierre, c.ejercicio, c.programa, c.nombre as convocatoria, g.nombre as programa_nombre
@@ -51,6 +70,7 @@ export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, ho
       join delegaciones d on d.clave=s.delegacion join convocatorias c on c.id=s.convocatoria_id join programas g on g.clave=c.programa where s.id=$1`, [Number(id) || 0]);
     exigir(s, 'La solicitud no existe.', 404);
     exigir(usuario.perfil !== 'ventanilla' || s.delegacion === usuario.delegacion, 'Esa solicitud es de otra Delegación.', 403);
+    exigir(usuario.perfil !== 'tecnico' || s.tecnico_id === usuario.id, 'Esa visita no está asignada a ti.', 403);
     s.conceptos = await q('select k.id, k.clave, k.nombre, k.programa, k.params, sc.superficie, sc.datos, sc.tecnico, sc.sup_factible from solicitud_conceptos sc join conceptos k on k.id=sc.concepto_id where sc.solicitud_id=$1 order by k.id', [s.id]);
     s.documentos = await q(`select d.id, d.entregado, d.estado, d.motivo, d.archivo_id as archivo, a.nombre as archivo_nombre, a.tipo as archivo_tipo, r.numero, r.descripcion
       from documentos d join requisitos r on r.id=d.requisito_id left join archivos a on a.id=d.archivo_id where d.solicitud_id=$1 order by r.numero`, [s.id]);
@@ -59,6 +79,7 @@ export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, ho
     s.acuses = await acuses(s.id);
     s.apoyos = await seg.cargar('where a.solicitud_id=$1', [s.id], await hoy());
     s.visita = await uno('select fecha, tecnico, poligono, superficie_poligono, conceptos, observaciones from visitas where solicitud_id=$1', [s.id]) || null;
+    if (s.tecnico_id) s.asignacion = await turnoDe(s);
     if (s.visita) s.visita.diferencia = R.diferenciaPoligono(s.visita.superficie_poligono, s.visita.conceptos.reduce((t, m) => t + m.superficie, 0));
     return s;
   }
@@ -230,7 +251,7 @@ export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, ho
     const filas = await q(`select s.id, s.folio, s.delegacion, s.fecha_recepcion, s.fecha_limite, s.turnada_en, p.nombre as persona, pr.nombre as predio, e.ejercicio, e.programa, e.nombre as convocatoria, ${CUENTA},
         (s.turnada_en is not null and e.programa<>'PEG' and not exists (select 1 from visitas v where v.solicitud_id=s.id)) as por_visitar
       from solicitudes s join personas p on p.id=s.persona_id join predios pr on pr.id=s.predio_id join convocatorias e on e.id=s.convocatoria_id
-      where ($1::text is null or s.delegacion=$1) order by s.fecha_limite, s.id`, [u.perfil === 'ventanilla' ? u.delegacion : null]);
+      where ($1::text is null or s.delegacion=$1) and ($2::int is null or s.tecnico_id=$2) order by s.fecha_limite, s.id`, [u.perfil === 'ventanilla' ? u.delegacion : null, u.perfil === 'tecnico' ? u.id : null]);
     res.json(filas.map((f) => ({ ...f, estado: estadoDe(f, h) }))
       .sort((a, b) => b.ejercicio - a.ejercicio || ESTADOS.indexOf(a.estado) - ESTADOS.indexOf(b.estado) || a.fecha_limite.localeCompare(b.fecha_limite)));
   }));
@@ -340,8 +361,10 @@ export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, ho
   app.post('/api/solicitudes/:id/turnar', conSesion('ventanilla'), ruta(async (req, res) => {   // HU-05
     const s = await detalle(req.params.id, req.usuario), h = await hoy(), sellado = await sello();
     exigir(s.estado === 'completa', 'Solo se turnan expedientes completos, con todos sus documentos válidos.');
+    const tecnico = s.programa !== 'PEG' ? await siguienteTecnico(s.delegacion) : null;   // Guardabosques no lleva visita
     await db.transaction(async (tx) => {
-      await tx.query('update solicitudes set turnada_en=$1 where id=$2', [h, s.id]);
+      await tx.query('update solicitudes set turnada_en=$1, tecnico_id=$2 where id=$3', [h, tecnico?.id ?? null, s.id]);
+      if (tecnico) await anotar(tx, req.usuario, 'asignar visita', 'solicitud', s.folio, tecnico.nombre);
       await C.sellar(tx, sellado, { solicitud_id: s.id, folio: s.folio, tipo: 'turno', fecha: h, usuario: req.usuario, datos: { documentos: s.documentos.length } });
       await avisar(tx, s.id, h, `Los documentos de tu solicitud ${s.folio} están completos y pasó a revisión.`, req.usuario);
       await anotar(tx, req.usuario, 'turnar', 'solicitud', s.folio, 'al área responsable');

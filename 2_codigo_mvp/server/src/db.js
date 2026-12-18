@@ -80,6 +80,8 @@ create table if not exists informes (id serial primary key, ejercicio int not nu
 -- cuenta de la persona solicitante: a qué persona pertenece y la muestra de su firma, como trazos
 alter table usuarios add column if not exists persona_id int references personas;
 alter table usuarios add column if not exists firma jsonb;
+-- técnico de campo al que se asignó la visita del predio
+alter table solicitudes add column if not exists tecnico_id int references usuarios;
 `;
 
 export function hashClave(clave, sal = randomBytes(16).toString('hex')) {
@@ -94,6 +96,7 @@ export async function abrir(dir) {
   await db.exec(ESQUEMA);
   const { rows } = await db.query('select count(*)::int as n from delegaciones');
   if (rows[0].n === 0) await sembrar(db);
+  else for (const u of S.USUARIOS) await altaUsuario(db, u);   // cuentas del personal que se agregaron después a una base que ya existía
   if (process.env.DATOS_EJEMPLO === '1') await (await import('./ejemplo.js')).cargarEjemplo(db);
   return db;
 }
@@ -110,6 +113,10 @@ export async function insertarConvocatoria(tx, c, conceptos, requisitos) {
   return rows[0];
 }
 
+async function altaUsuario(tx, [u, n, p, d]) {
+  const { sal, hash } = hashClave(S.CLAVE_DEMO);
+  await tx.query('insert into usuarios (usuario, nombre, perfil, delegacion, sal, hash) values ($1,$2,$3,$4,$5,$6) on conflict (usuario) do nothing', [u, n, p, d, sal, hash]);
+}
 async function sembrar(db) {
   await db.transaction(async (tx) => {
     for (const [c, n] of S.DELEGACIONES) await tx.query('insert into delegaciones values ($1,$2)', [c, n]);
@@ -120,9 +127,6 @@ async function sembrar(db) {
     for (const [programa, lista] of Object.entries(S.CRITERIOS_2026)) for (const [numero, texto, opciones] of lista)
       await tx.query('insert into criterios (programa, numero, texto, opciones) values ($1,$2,$3,$4)', [programa, numero, texto, JSON.stringify(opciones)]);
     for (const c of S.CONVOCATORIAS_2026) await insertarConvocatoria(tx, c, S.conceptosDe(c.programa), S.requisitosDe(c.programa));
-    for (const [u, n, p, d] of S.USUARIOS) {
-      const { sal, hash } = hashClave(S.CLAVE_DEMO);
-      await tx.query('insert into usuarios (usuario, nombre, perfil, delegacion, sal, hash) values ($1,$2,$3,$4,$5,$6)', [u, n, p, d, sal, hash]);
-    }
+    for (const u of S.USUARIOS) await altaUsuario(tx, u);
   });
 }

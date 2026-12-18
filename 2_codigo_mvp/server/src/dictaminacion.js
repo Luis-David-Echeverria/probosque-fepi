@@ -45,14 +45,16 @@ export function montarDictaminacion(app, { db, q, uno, ruta, conSesion, exigir, 
   };
 
   // ---------- visita en campo: la registra la Delegación que recibió la solicitud (CC-088, PLAN-076, PSAH-100)
-  app.post('/api/solicitudes/:id/visita', conSesion('ventanilla'), ruta(async (req, res) => {
-    const s = await detalle(req.params.id, req.usuario), b = req.body || {}, h = await hoy(), sellado = await sello();
+  // La hace el técnico de campo asignado, en el orden en que se le turnaron. La ventanilla la puede capturar como respaldo.
+  app.post('/api/solicitudes/:id/visita', conSesion('ventanilla', 'tecnico'), ruta(async (req, res) => {
+    const s = await detalle(req.params.id, req.usuario), b = req.body || {}, h = await hoy(), sellado = await sello(), esTecnico = req.usuario.perfil === 'tecnico';
     exigir(s.estado === 'turnada', 'La visita se registra cuando el expediente ya está turnado.');
+    exigir(!esTecnico || s.visita || s.asignacion.turno === 1, 'Primero registra la visita que se te turnó antes.');
     const conceptos = await q('select k.id, k.nombre, k.programa, k.params, sc.superficie, sc.tecnico from solicitud_conceptos sc join conceptos k on k.id=sc.concepto_id where sc.solicitud_id=$1 order by k.id', [s.id]);
     exigir(conceptos.some((k) => pideVisita(k.programa)), 'Este programa no lleva visita en campo.');
     exigir(!conceptos.some((k) => k.tecnico), 'El expediente ya tiene dictamen técnico; la visita no se puede cambiar.');
     exigir(FECHA.test(b.fecha || '') && b.fecha >= s.fecha_recepcion && b.fecha <= h, 'La fecha de la visita va de la recepción de la solicitud al día de hoy.');
-    const tecnico = String(b.tecnico || '').trim(); exigir(tecnico.length > 2, 'Captura el nombre de quien hizo la visita.');
+    const tecnico = esTecnico ? req.usuario.nombre : String(b.tecnico || '').trim(); exigir(tecnico.length > 2, 'Captura el nombre de quien hizo la visita.');
     const poligono = (b.poligono || []).map(([x, y]) => [Number(x), Number(y)]);
     exigir(poligono.length === 0 || (poligono.length >= 3 && poligono.every(([x, y]) => x > 0 && y > 0)), 'El polígono necesita al menos tres vértices con sus coordenadas X, Y.');
     const medidos = conceptos.map((k) => {

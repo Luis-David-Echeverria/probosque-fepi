@@ -141,6 +141,10 @@ export const USUARIOS = [
   ['ejecutora', 'Instancia ejecutora', 'ejecutora', null], ['admin', 'Responsable de sistemas', 'admin', null],
   ['area.tecnica', 'Área responsable del programa', 'area', null], ['juridica', 'Unidad Jurídica', 'juridica', null],
   ['finanzas', 'Dirección de Administración y Finanzas', 'finanzas', null],
+  // personal técnico de campo de cada Delegación: hace las visitas a los predios, en el orden en que se turnan
+  ['tecnico.toluca', 'Técnico de campo Toluca 1', 'tecnico', '01'], ['tecnico2.toluca', 'Técnico de campo Toluca 2', 'tecnico', '01'], ['tecnico.naucalpan', 'Técnico de campo Naucalpan', 'tecnico', '02'], ['tecnico.texcoco', 'Técnico de campo Texcoco', 'tecnico', '03'],
+  ['tecnico.tejupilco', 'Técnico de campo Tejupilco', 'tecnico', '04'], ['tecnico.atlacomulco', 'Técnico de campo Atlacomulco', 'tecnico', '05'], ['tecnico.coatepec', 'Técnico de campo Coatepec Harinas', 'tecnico', '06'],
+  ['tecnico.valle', 'Técnico de campo Valle de Bravo', 'tecnico', '07'], ['tecnico.amecameca', 'Técnico de campo Amecameca', 'tecnico', '08'], ['tecnico.jilotepec', 'Técnico de campo Jilotepec', 'tecnico', '09'],
 ];
 export const CLAVE_DEMO = 'probosque2026';
 

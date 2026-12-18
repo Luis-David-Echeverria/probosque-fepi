@@ -109,7 +109,7 @@ export function crearApp(db) {
     res.json({ tipos: TIPOS_PERSONA, grupos: GRUPOS, delegaciones: await q('select * from delegaciones order by clave'), municipios: await q('select * from municipios order by nombre'), programas: await q('select * from programas'),
       convocatorias: (await convocatorias()).map(resumida), conceptos: await conceptosVigentes(), fichas: FICHAS, hoy: await hoy() });
   }));
-  app.get('/api/personas', conSesion(), ruta(async (req, res) => {   // HU-04
+  app.get('/api/personas', conSesion('ventanilla'), ruta(async (req, res) => {   // HU-04
     const t = `%${String(req.query.q || '').trim()}%`;
     if (t.length < 5) return res.json([]);
     const personas = await q('select id, tipo, nombre, partes, curp from personas where curp ilike $1 or nombre ilike $1 order by nombre limit 8', [t]);
@@ -148,12 +148,13 @@ export function crearApp(db) {
     const b = req.body || {};
     exigir(/^[a-z0-9._-]{3,30}$/.test(b.usuario || ''), 'El usuario lleva de 3 a 30 letras minúsculas, números o puntos.');
     exigir(String(b.clave || '').length >= 8, 'La contraseña debe tener al menos 8 caracteres.');
-    exigir(['ventanilla', 'ejecutora', 'admin', 'area', 'juridica', 'finanzas'].includes(b.perfil), 'Elige un perfil.');
-    exigir(b.perfil !== 'ventanilla' || b.delegacion, 'El perfil de ventanilla necesita una Delegación.');
+    exigir(['ventanilla', 'tecnico', 'ejecutora', 'admin', 'area', 'juridica', 'finanzas'].includes(b.perfil), 'Elige un perfil.');
+    const conDelegacion = ['ventanilla', 'tecnico'].includes(b.perfil);
+    exigir(!conDelegacion || b.delegacion, 'Ese perfil necesita una Delegación.');
     exigir(!(await uno('select 1 as x from usuarios where usuario=$1', [b.usuario])), 'Ese usuario ya existe.');
     const { sal, hash } = hashClave(b.clave);
     await db.query('insert into usuarios (usuario, nombre, perfil, delegacion, sal, hash) values ($1,$2,$3,$4,$5,$6)',
-      [b.usuario, b.nombre || b.usuario, b.perfil, b.perfil === 'ventanilla' ? b.delegacion : null, sal, hash]);
+      [b.usuario, b.nombre || b.usuario, b.perfil, conDelegacion ? b.delegacion : null, sal, hash]);
     await anotar(db, req.usuario, 'crear', 'usuario', b.usuario, b.perfil);
     res.status(201).json({ ok: true });
   }));

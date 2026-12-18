@@ -26,7 +26,7 @@ export function Croquis({ vertices }) {
     </svg>);
 }
 
-export function FormularioVisita({ s, hoy, guardar }) {
+export function FormularioVisita({ s, hoy, guardar, sinNombre }) {
   const v = s.visita;
   const [f, setF] = useState({ fecha: v?.fecha || hoy, tecnico: enPartes(v?.tecnico), observaciones: v?.observaciones || '', vertices: (v?.poligono || []).map((x) => x.join(', ')).join('\n'),
     conceptos: s.conceptos.map((k) => ({ id: k.id, superficie: k.superficie, zona: k.datos?.zona || 'templada', cobertura: '', arboles: '', ...v?.conceptos.find((x) => x.id === k.id) })) });
@@ -38,7 +38,7 @@ export function FormularioVisita({ s, hoy, guardar }) {
       <div className="rejilla">
         <Campo etiqueta="Fecha de la visita"><input type="date" value={f.fecha} min={s.fecha_recepcion} max={hoy} onChange={pon('fecha')} required /></Campo>
       </div>
-      <Persona etiqueta="Quién hizo la visita" valor={f.tecnico} alCambiar={(tecnico) => setF({ ...f, tecnico })} obligatorio />
+      {!sinNombre && <Persona etiqueta="Quién hizo la visita" valor={f.tecnico} alCambiar={(tecnico) => setF({ ...f, tecnico })} obligatorio />}
       {s.conceptos.map((k) => {
         const d = f.conceptos.find((x) => x.id === k.id), metodo = k.params?.metodo;
         return (

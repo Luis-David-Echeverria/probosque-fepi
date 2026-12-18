@@ -21,13 +21,14 @@ import Resultados from './pages/Resultados.jsx';
 import Tablero from './pages/Tablero.jsx';
 import Apoyos from './pages/Apoyos.jsx';
 import Verificar from './pages/Verificar.jsx';
+import Visitas from './pages/Visitas.jsx';
 const MasaForestal = lazy(() => import('./pages/MasaForestal.jsx'));   // trae el mapa y los límites municipales: se carga solo al abrirla
 
 // Título de la pestaña según la pantalla, para quien navega con lector de pantalla o con varias pestañas.
-const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/masa-forestal', 'Masa forestal'], ['/entrar', 'Entrar'], ['/resultados', 'Resultados'], ['/dictamen', 'Dictaminación'], ['/comite', 'Comité'], ['/padron', 'Padrón'], ['/informe', 'Informe anual'], ['/tablero', 'Tablero'], ['/apoyos', 'Apoyos aprobados'], ['/verificar', 'Verificar un acuse'], ['/solicitudes/nueva', 'Nueva solicitud'],
+const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/masa-forestal', 'Masa forestal'], ['/entrar', 'Entrar'], ['/resultados', 'Resultados'], ['/dictamen', 'Dictaminación'], ['/comite', 'Comité'], ['/padron', 'Padrón'], ['/informe', 'Informe anual'], ['/tablero', 'Tablero'], ['/apoyos', 'Apoyos aprobados'], ['/visitas', 'Visitas en campo'], ['/verificar', 'Verificar un acuse'], ['/solicitudes/nueva', 'Nueva solicitud'],
   ['/solicitudes', 'Solicitudes'], ['/configuracion', 'Convocatorias'], ['/administracion', 'Usuarios y bitácora'], ['/programas', 'Programa'], ['/convocatorias', 'Convocatoria'], ['/', 'Programas']];
-const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', admin: 'Sistemas', area: 'Área responsable', juridica: 'Unidad Jurídica', finanzas: 'Administración y Finanzas' };
-const INICIO = { ventanilla: '/solicitudes', ejecutora: '/tablero', admin: '/administracion', area: '/dictamen', juridica: '/dictamen', finanzas: '/apoyos' };
+const PERFILES = { tecnico: 'Técnico de campo', ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', admin: 'Sistemas', area: 'Área responsable', juridica: 'Unidad Jurídica', finanzas: 'Administración y Finanzas' };
+const INICIO = { tecnico: '/visitas', ventanilla: '/solicitudes', ejecutora: '/tablero', admin: '/administracion', area: '/dictamen', juridica: '/dictamen', finanzas: '/apoyos' };
 
 export default function App() {
   const [s, setS] = useState(sesion.leer());
@@ -55,6 +56,7 @@ export default function App() {
             {u && <span className="sep" aria-hidden="true" />}
             {es('ejecutora') && <NavLink to="/tablero">Tablero</NavLink>}
             {es('ejecutora', 'admin') && <NavLink to="/configuracion">Convocatorias</NavLink>}
+            {es('tecnico') && <NavLink to="/visitas">Visitas</NavLink>}
             {es('ventanilla', 'ejecutora') && <NavLink to="/solicitudes" end>Solicitudes</NavLink>}
             {es('area', 'juridica', 'ejecutora') && <NavLink to="/dictamen">Dictaminación</NavLink>}
             {es('area') && <NavLink to="/calculadora">Calculadora</NavLink>}
@@ -94,7 +96,8 @@ export default function App() {
           <Route path="/solicitudes/nueva" element={<Privada perfiles={['ventanilla']}><Nueva usuario={u} /></Privada>} />
           <Route path="/solicitudes/:id/editar" element={<Privada perfiles={['ventanilla']}><Nueva usuario={u} /></Privada>} />
           <Route path="/solicitudes/:id/formato" element={<Privada perfiles={['ventanilla', 'ejecutora', 'area', 'juridica']}><FormatoSolicitud /></Privada>} />
-          <Route path="/solicitudes/:id" element={<Privada perfiles={['ventanilla', 'ejecutora', 'area', 'juridica']}><Solicitud usuario={u} /></Privada>} />
+          <Route path="/solicitudes/:id" element={<Privada perfiles={['ventanilla', 'tecnico', 'ejecutora', 'area', 'juridica']}><Solicitud usuario={u} /></Privada>} />
+          <Route path="/visitas" element={<Privada perfiles={['tecnico']}><Visitas /></Privada>} />
           <Route path="/configuracion" element={<Privada perfiles={['ejecutora', 'admin']}><Configuracion /></Privada>} />
           <Route path="/configuracion/:id" element={<Privada perfiles={['ejecutora', 'admin']}><EditarConvocatoria /></Privada>} />
           <Route path="/administracion" element={<Privada perfiles={['ejecutora', 'admin']}><Administracion usuario={u} /></Privada>} />

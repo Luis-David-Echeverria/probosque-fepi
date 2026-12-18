@@ -47,12 +47,14 @@ export const TablaDocumentos = ({ documentos }) => (
 
 export default function Solicitud({ usuario }) {
   const { id } = useParams(); const [params] = useSearchParams();
-  const [s, setS] = useState(null), [hoy, setHoy] = useState(''), [visitando, setVisitando] = useState(false), [error, setError] = useState(''), [ok, setOk] = useState(''), [aviso, setAviso] = useState({ medio: MEDIOS[0], texto: '' });
+  const [s, setS] = useState(null), [hoy, setHoy] = useState(''), [visitando, setVisitando] = useState(!!params.get('visita')), [error, setError] = useState(''), [ok, setOk] = useState(''), [aviso, setAviso] = useState({ medio: MEDIOS[0], texto: '' });
   useEffect(() => { api('/yo').then((y) => setHoy(y.hoy)).catch(() => {}); api(`/solicitudes/${id}`).then(setS).catch((x) => setError(x.message)); }, [id]);
   const arriba = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const hacer = async (ruta, opciones) => { setError(''); setOk(''); try { const r = await api(`/solicitudes/${id}${ruta}`, opciones); setS(r); return r; } catch (x) { setError(x.message); arriba(); return null; } };
   if (!s) return error ? <Error texto={error} /> : <p className="nota">Cargando…</p>;
-  const faltan = s.documentos.filter((d) => !d.entregado || d.estado === 'invalido'), ventanilla = usuario.perfil === 'ventanilla', dictamina = ['area', 'juridica'].includes(usuario.perfil), editable = ventanilla && EDITABLE.includes(s.estado);
+  const faltan = s.documentos.filter((d) => !d.entregado || d.estado === 'invalido'), ventanilla = usuario.perfil === 'ventanilla', tecnico = usuario.perfil === 'tecnico', dictamina = ['area', 'juridica'].includes(usuario.perfil), editable = ventanilla && EDITABLE.includes(s.estado);
+  // La visita la registra el técnico asignado cuando le llega el turno; la ventanilla, solo si el expediente no tiene técnico.
+  const visita = tecnico ? !!s.visita || s.asignacion?.turno === 1 : ventanilla && !s.asignacion;
   const visitable = s.estado === 'turnada' && s.programa !== 'PEG', dictaminada = s.conceptos.some((k) => k.tecnico), recepcion = s.acuses.find((a) => a.tipo === 'recepcion');
   const de = (k) => (s.conceptos.length > 1 ? `, ${k}` : '');
   const pdfs = [...s.conceptos.filter((k) => k.tecnico).map((k) => [`dictamen-tecnico/${s.id}/${k.id}`, `Dictamen técnico${de(k.nombre)}`]), ...(s.juridico ? [[`dictamen-juridico/${s.id}`, 'Dictamen jurídico']] : []),
@@ -63,7 +65,7 @@ export default function Solicitud({ usuario }) {
   };
   return (
     <section>
-      <p className="no-imprimir"><Link to={dictamina ? '/dictamen' : '/solicitudes'}>← {dictamina ? 'Dictaminación' : 'Solicitudes'}</Link></p>
+      <p className="no-imprimir"><Link to={dictamina ? '/dictamen' : tecnico ? '/visitas' : '/solicitudes'}>← {dictamina ? 'Dictaminación' : tecnico ? 'Visitas' : 'Solicitudes'}</Link></p>
       <Programa clave={s.programa} nombre={s.programa_nombre}><p>{s.convocatoria}</p></Programa>
       {params.get('nuevo') && !ok && <p className="aviso ok no-imprimir">Solicitud recibida con el folio {s.folio}.</p>}
       {ok && <p className="aviso ok no-imprimir" role="status">{ok}</p>}
@@ -83,16 +85,16 @@ export default function Solicitud({ usuario }) {
           <div className="sello-digital">{recepcion ? <b>Sello digital {recepcion.codigo}</b> : 'Sello de la Delegación'}</div></div>
       </article>
       <div className="fila fin no-imprimir">
-        <Link className="btn fantasma" to={`/solicitudes/${id}/formato`}>Ver la Solicitud Única</Link>
+        {!tecnico && <Link className="btn fantasma" to={`/solicitudes/${id}/formato`}>Ver la Solicitud Única</Link>}
         <button className="btn fantasma" onClick={() => window.print()}>Imprimir acuse</button>
         {editable && <Link className="btn fantasma" to={`/solicitudes/${id}/editar`}>Modificar</Link>}
         {ventanilla && s.estado === 'completa' && <button className="btn" onClick={async () => { if (await hacer('/turnar', { metodo: 'POST' })) arriba(); }}>Turnar al área responsable</button>}
       </div>
       {editable ? <Validacion s={s} guardar={validar} /> : <div className="tarjeta no-imprimir"><h2>Documentos</h2><TablaDocumentos documentos={s.documentos} /></div>}
       {visitable && <div className="tarjeta no-imprimir">
-        <div className="fila entre"><h2>Visita en campo</h2>{ventanilla && !dictaminada && <button className="btn fantasma chico" onClick={() => setVisitando(!visitando)}>{visitando ? 'Cancelar' : s.visita ? 'Corregir la visita' : 'Registrar la visita'}</button>}</div>
-        {visitando ? <FormularioVisita s={s} hoy={hoy} guardar={async (cuerpo) => { if (await hacer('/visita', { metodo: 'POST', cuerpo })) setVisitando(false); }} />
-          : s.visita ? <DatosVisita visita={s.visita} conceptos={s.conceptos} /> : <p className="nota">Pendiente.</p>}
+        <div className="fila entre"><h2>Visita en campo</h2>{visita && !dictaminada && <button className="btn fantasma chico" onClick={() => setVisitando(!visitando)}>{visitando ? 'Cancelar' : s.visita ? 'Corregir la visita' : 'Registrar la visita'}</button>}</div>
+        {visitando && visita && !dictaminada && hoy ? <FormularioVisita s={s} hoy={hoy} sinNombre={tecnico} guardar={async (cuerpo) => { if (await hacer('/visita', { metodo: 'POST', cuerpo })) setVisitando(false); }} />
+          : s.visita ? <DatosVisita visita={s.visita} conceptos={s.conceptos} /> : <p className="nota">{s.asignacion ? `Asignada a ${s.asignacion.tecnico}, turno ${s.asignacion.turno}.` : 'Pendiente.'}</p>}
       </div>}
       {pdfs.length > 0 && <div className="tarjeta no-imprimir">
         <h2>Documentos del expediente</h2>
@@ -100,12 +102,12 @@ export default function Solicitud({ usuario }) {
       </div>}
       <div className="tarjeta no-imprimir">
         <h2>Acuses</h2>
-        {s.apoyos.map((a) => <p className="aviso ok" key={a.id}>{a.concepto}: {a.etapa.texto.toLowerCase()}{a.etapa.pago ? ` ${a.etapa.pago}` : ''}.{usuario.perfil !== 'juridica' && <> <Link to="/apoyos">Ver en Apoyos</Link></>}</p>)}
+        {s.apoyos.map((a) => <p className="aviso ok" key={a.id}>{a.concepto}: {a.etapa.texto.toLowerCase()}{a.etapa.pago ? ` ${a.etapa.pago}` : ''}.{!['juridica', 'tecnico'].includes(usuario.perfil) && <> <Link to="/apoyos">Ver en Apoyos</Link></>}</p>)}
         <Acuses acuses={s.acuses} conEmisor />
       </div>
       <div className="tarjeta no-imprimir">
         <h2>Avisos a la persona solicitante</h2>
-        {!dictamina && s.estado !== 'desechada' && <form className="fila" onSubmit={async (e) => { e.preventDefault(); if (await hacer('/avisos', { metodo: 'POST', cuerpo: aviso })) setAviso({ ...aviso, texto: '' }); }}>
+        {!dictamina && !tecnico && s.estado !== 'desechada' && <form className="fila" onSubmit={async (e) => { e.preventDefault(); if (await hacer('/avisos', { metodo: 'POST', cuerpo: aviso })) setAviso({ ...aviso, texto: '' }); }}>
           <Campo etiqueta="Medio"><select value={aviso.medio} onChange={(e) => setAviso({ ...aviso, medio: e.target.value })}>{MEDIOS.map((m) => <option key={m}>{m}</option>)}</select></Campo>
           <Campo etiqueta="Qué se le avisó" ancho="crece"><input value={aviso.texto} onChange={(e) => setAviso({ ...aviso, texto: e.target.value })} placeholder="Se le informó que falta el acta de asamblea" /></Campo>
           <button className="btn al-campo" disabled={!aviso.texto.trim()}>Registrar aviso</button></form>}
