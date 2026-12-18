@@ -80,6 +80,9 @@ create table if not exists informes (id serial primary key, ejercicio int not nu
 -- cuenta de la persona solicitante: a qué persona pertenece y la muestra de su firma, como trazos
 alter table usuarios add column if not exists persona_id int references personas;
 alter table usuarios add column if not exists firma jsonb;
+-- nómina: lote de ministraciones que Finanzas dispersa en una sola operación
+create table if not exists nominas (id serial primary key, numero text not null unique, fecha text not null, medio text not null, justificacion text, total double precision not null, usuario_id int references usuarios);
+alter table pagos add column if not exists nomina_id int references nominas;
 -- informe final que la persona beneficiaria envía desde su cuenta
 alter table apoyos add column if not exists informe_archivo text references archivos;
 alter table apoyos add column if not exists informe_en text;

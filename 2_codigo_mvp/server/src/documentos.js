@@ -52,6 +52,16 @@ export function montarDocumentos(app, { q, uno, ruta, conSesion, exigir, detalle
     enviar(res, d, `dictamen-juridico-${f.folio}`);
   }));
 
+  // Nómina: el lote de pagos que Finanzas dispersó en una sola operación.
+  app.get('/api/documentos/nomina/:id', conSesion('finanzas', 'ejecutora'), ruta(async (req, res) => {
+    const n = await seg.nomina(req.params.id), d = new Pdf({ titulo: `Nómina ${n.numero}`, pie: `Nómina de pagos ${n.numero}` });
+    d.encabezado('Nómina de pagos', n.numero).datos([['Fecha', R.enPalabras(n.fecha)], ['Medio de pago', n.medio === 'cheque' ? 'Cheque' : 'Transferencia'], ['Causa justificada', n.justificacion], ['Pagos', n.pagos.length], ['Total', pesos(n.total)]]);
+    d.tabla([['No.', 0.8], ['Folio', 2], ['Persona beneficiaria', 4.4], ['Contrato', 2.6], ['Ministración', 1.9], ['Monto', 2.3, 'der']],
+      [...n.pagos.map((p, i) => [i + 1, p.folio, p.persona, p.contrato, ORDINAL[p.numero - 1], pesos(p.monto)]), ['', '', '', '', 'Total', pesos(n.total)]]);
+    d.firmas([{ nombre: n.elaboro || '', cargo: 'Elaboró' }, { nombre: 'Dirección de Administración y Finanzas', cargo: 'Autorizó' }]);
+    enviar(res, d, `nomina-${n.numero}`);
+  }));
+
   // Contrato de Adhesión: lo abre el personal y la persona beneficiaria desde su cuenta. Lleva las actividades comprometidas y los pagos.
   app.get('/api/documentos/contrato/:apoyo', conSesion('ventanilla', 'area', 'finanzas', 'ejecutora', 'solicitante'), ruta(async (req, res) => {
     const a = (await seg.cargar('where a.id=$1', [Number(req.params.apoyo) || 0], await hoy()))[0]; exigir(a, 'Ese apoyo no existe.', 404);

@@ -23,11 +23,12 @@ import Apoyos from './pages/Apoyos.jsx';
 import Verificar from './pages/Verificar.jsx';
 import Visitas from './pages/Visitas.jsx';
 import CrearCuenta from './pages/CrearCuenta.jsx';
+import Nomina from './pages/Nomina.jsx';
 import MiCuenta from './pages/MiCuenta.jsx';
 const MasaForestal = lazy(() => import('./pages/MasaForestal.jsx'));   // trae el mapa y los límites municipales: se carga solo al abrirla
 
 // Título de la pestaña según la pantalla, para quien navega con lector de pantalla o con varias pestañas.
-const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/masa-forestal', 'Masa forestal'], ['/entrar', 'Entrar'], ['/resultados', 'Resultados'], ['/dictamen', 'Dictaminación'], ['/comite', 'Comité'], ['/padron', 'Padrón'], ['/informe', 'Informe anual'], ['/tablero', 'Tablero'], ['/apoyos', 'Apoyos aprobados'], ['/visitas', 'Visitas en campo'], ['/mi-cuenta', 'Mi cuenta'], ['/cuenta/crear', 'Crear mi cuenta'], ['/verificar', 'Verificar un acuse'], ['/solicitudes/nueva', 'Nueva solicitud'],
+const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/masa-forestal', 'Masa forestal'], ['/entrar', 'Entrar'], ['/resultados', 'Resultados'], ['/dictamen', 'Dictaminación'], ['/comite', 'Comité'], ['/padron', 'Padrón'], ['/informe', 'Informe anual'], ['/tablero', 'Tablero'], ['/apoyos', 'Apoyos aprobados'], ['/visitas', 'Visitas en campo'], ['/nomina', 'Nómina de pagos'], ['/mi-cuenta', 'Mi cuenta'], ['/cuenta/crear', 'Crear mi cuenta'], ['/verificar', 'Verificar un acuse'], ['/solicitudes/nueva', 'Nueva solicitud'],
   ['/solicitudes', 'Solicitudes'], ['/configuracion', 'Convocatorias'], ['/administracion', 'Usuarios y bitácora'], ['/programas', 'Programa'], ['/convocatorias', 'Convocatoria'], ['/', 'Programas']];
 const PERFILES = { solicitante: 'Solicitante', tecnico: 'Técnico de campo', ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', admin: 'Sistemas', area: 'Área responsable', juridica: 'Unidad Jurídica', finanzas: 'Administración y Finanzas' };
 const INICIO = { solicitante: '/mi-cuenta', tecnico: '/visitas', ventanilla: '/solicitudes', ejecutora: '/tablero', admin: '/administracion', area: '/dictamen', juridica: '/dictamen', finanzas: '/apoyos' };
@@ -65,6 +66,7 @@ export default function App() {
             {es('area') && <NavLink to="/calculadora">Calculadora</NavLink>}
             {es('area', 'ejecutora') && <NavLink to="/comite">Comité</NavLink>}
             {es('ventanilla', 'area', 'finanzas', 'ejecutora') && <NavLink to="/apoyos">Apoyos</NavLink>}
+            {es('finanzas', 'ejecutora') && <NavLink to="/nomina">Nómina</NavLink>}
             {es('area', 'juridica', 'ejecutora') && <NavLink to="/padron">Padrón</NavLink>}
             {es('ejecutora') && <NavLink to="/informe">Informe</NavLink>}
             {es('ejecutora', 'admin') && <NavLink to="/administracion">{u.perfil === 'admin' ? 'Usuarios y bitácora' : 'Bitácora'}</NavLink>}
@@ -102,6 +104,7 @@ export default function App() {
           <Route path="/solicitudes/:id" element={<Privada perfiles={['ventanilla', 'tecnico', 'ejecutora', 'area', 'juridica']}><Solicitud usuario={u} /></Privada>} />
           <Route path="/cuenta/crear" element={<CrearCuenta alEntrar={entrar} />} />
           <Route path="/mi-cuenta" element={<Privada perfiles={['solicitante']}><MiCuenta /></Privada>} />
+          <Route path="/nomina" element={<Privada perfiles={['finanzas', 'ejecutora']}><Nomina usuario={u} /></Privada>} />
           <Route path="/visitas" element={<Privada perfiles={['tecnico']}><Visitas /></Privada>} />
           <Route path="/configuracion" element={<Privada perfiles={['ejecutora', 'admin']}><Configuracion /></Privada>} />
           <Route path="/configuracion/:id" element={<Privada perfiles={['ejecutora', 'admin']}><EditarConvocatoria /></Privada>} />
