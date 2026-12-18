@@ -215,3 +215,20 @@ textarea { font: inherit; padding: .6rem .75rem; border: 1.5px solid var(--borde
 .renglon { display: inline-block; min-width: 3.2rem; border-bottom: 1px solid #000; text-align: center; font-weight: 650; padding: 0 .3rem; } .renglon.largo { min-width: 60%; text-align: left; } .marca-x { white-space: pre; }
 .firmas-f { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin: 2.4rem 0 .6rem; text-align: center; } .firmas-f div { border-top: 1px solid #000; padding-top: .25rem; } .formato footer { border-top: 1px solid #777; padding-top: .5rem; margin-top: 1rem; font-size: .74rem; }
 @media print { .formato { box-shadow: none; padding: 0; margin: 0; max-width: none; font-size: 8.4pt; } .formato .salto { break-before: page; } .formato table, .firmas-f, .firmas div { break-inside: avoid; } .formato h2, .formato .equis { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+
+/* masa forestal */
+.mf-filtros { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: .2rem 1rem; overflow: visible; } @media (max-width: 760px) { .mf-filtros { grid-template-columns: 1fr 1fr; } }
+.mf-mapa { height: min(70vh, 540px); border-radius: 10px; position: relative; z-index: 0; isolation: isolate; font: inherit; background: var(--niebla); }
+.mf-pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1.5rem; margin-top: .9rem; } .mf-pie .marca-linea { margin: 0; }
+.mf-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; font-size: .88rem; color: var(--gris); } .mf-leyenda b { color: var(--tinta); font-weight: 600; }
+.mf-leyenda span { display: inline-flex; align-items: center; gap: .4rem; } .mf-leyenda i, .mf-clase { display: inline-block; width: .85rem; height: .85rem; border-radius: 3px; border: 1px solid rgba(23, 38, 29, .25); }
+.mf-clase { margin-right: .55rem; vertical-align: -1px; } .mf-leyenda i.gana { background: var(--hoja); } .mf-leyenda i.pierde { background: var(--rojo); }
+.mf-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.1rem; margin-bottom: 1.1rem; }
+.mf-cifras > div { display: flex; flex-direction: column; background: var(--papel); border-radius: var(--r); padding: 1.1rem 1.3rem; box-shadow: var(--sombra); border-top: 4px solid var(--pino); }
+.mf-cifras > .pierde { border-top-color: var(--rojo); } .mf-cifras > .gana { border-top-color: var(--hoja); }
+.mf-cifras span, .mf-cifras small { color: var(--gris); font-size: .9rem; } .mf-cifras b { font-family: var(--titulos); font-size: 1.7rem; letter-spacing: -.02em; line-height: 1.2; }
+.mf-grafica { display: block; width: 100%; height: auto; } .mf-grafica text { font-size: 12px; fill: var(--gris); } .mf-grafica .guia { stroke: var(--linea); }
+.mf-grafica .periodo { fill: var(--verde-f); } .mf-grafica .linea { fill: none; stroke: var(--pino); stroke-width: 2.5; stroke-linejoin: round; }
+.mf-grafica .punto { fill: var(--pino); } .mf-grafica .punto.fuerte { fill: var(--papel); stroke: var(--pino); stroke-width: 3; }
+.mf-grafica .gana { fill: var(--hoja); } .mf-grafica .pierde { fill: var(--rojo); } .mf-grafica .fuera { opacity: .3; }
+.tarjeta > h3:first-child { margin-top: 0; }

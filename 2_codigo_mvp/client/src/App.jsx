@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Routes, Route, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api, sesion } from './api.js';
 import Inicio from './pages/Inicio.jsx';
@@ -21,9 +21,10 @@ import Resultados from './pages/Resultados.jsx';
 import Tablero from './pages/Tablero.jsx';
 import Apoyos from './pages/Apoyos.jsx';
 import Verificar from './pages/Verificar.jsx';
+const MasaForestal = lazy(() => import('./pages/MasaForestal.jsx'));   // trae el mapa y los límites municipales: se carga solo al abrirla
 
 // Título de la pestaña según la pantalla, para quien navega con lector de pantalla o con varias pestañas.
-const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/entrar', 'Entrar'], ['/resultados', 'Resultados'], ['/dictamen', 'Dictaminación'], ['/comite', 'Comité'], ['/padron', 'Padrón'], ['/informe', 'Informe anual'], ['/tablero', 'Tablero'], ['/apoyos', 'Apoyos aprobados'], ['/verificar', 'Verificar un acuse'], ['/solicitudes/nueva', 'Nueva solicitud'],
+const TITULOS = [['/solicitud-en-linea', 'Solicitud en línea'], ['/consulta', 'Consultar folio'], ['/calculadora', 'Calculadora'], ['/masa-forestal', 'Masa forestal'], ['/entrar', 'Entrar'], ['/resultados', 'Resultados'], ['/dictamen', 'Dictaminación'], ['/comite', 'Comité'], ['/padron', 'Padrón'], ['/informe', 'Informe anual'], ['/tablero', 'Tablero'], ['/apoyos', 'Apoyos aprobados'], ['/verificar', 'Verificar un acuse'], ['/solicitudes/nueva', 'Nueva solicitud'],
   ['/solicitudes', 'Solicitudes'], ['/configuracion', 'Convocatorias'], ['/administracion', 'Usuarios y bitácora'], ['/programas', 'Programa'], ['/convocatorias', 'Convocatoria'], ['/', 'Programas']];
 const PERFILES = { ventanilla: 'Ventanilla', ejecutora: 'Instancia ejecutora', admin: 'Sistemas', area: 'Área responsable', juridica: 'Unidad Jurídica', finanzas: 'Administración y Finanzas' };
 const INICIO = { ventanilla: '/solicitudes', ejecutora: '/tablero', admin: '/administracion', area: '/dictamen', juridica: '/dictamen', finanzas: '/apoyos' };
@@ -49,6 +50,7 @@ export default function App() {
             {!u && <NavLink to="/solicitud-en-linea">Solicitud en línea</NavLink>}
             {!u && <NavLink to="/consulta">Consultar folio</NavLink>}
             <NavLink to="/resultados">Resultados</NavLink>
+            <NavLink to="/masa-forestal">Masa forestal</NavLink>
             {!u && <NavLink to="/verificar">Verificar acuse</NavLink>}
             {u && <span className="sep" aria-hidden="true" />}
             {es('ejecutora') && <NavLink to="/tablero">Tablero</NavLink>}
@@ -77,6 +79,7 @@ export default function App() {
           <Route path="/consulta" element={<Consulta />} />
           <Route path="/calculadora" element={<Privada perfiles={['area']}><Calculadora /></Privada>} />
           <Route path="/resultados" element={<Resultados />} />
+          <Route path="/masa-forestal" element={<Suspense fallback={null}><MasaForestal /></Suspense>} />
           <Route path="/verificar" element={<Verificar />} />
           <Route path="/verificar/:codigo" element={<Verificar />} />
           <Route path="/apoyos" element={<Privada perfiles={['ventanilla', 'area', 'finanzas', 'ejecutora']}><Apoyos usuario={u} /></Privada>} />
