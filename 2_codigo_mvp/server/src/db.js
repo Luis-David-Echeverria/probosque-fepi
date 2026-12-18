@@ -75,6 +75,11 @@ create table if not exists pagos (id serial primary key, apoyo_id int not null r
 create table if not exists plantas (id serial primary key, apoyo_id int not null unique references apoyos, especie text not null, piezas int not null, vivero text not null, vale text not null, emitido text not null,
   limite text not null, entregada text);
 create table if not exists informes (id serial primary key, ejercicio int not null, fecha text not null, usuario_id int references usuarios, datos jsonb not null);
+
+-- columnas que llegaron después: se agregan también a una base que ya existía
+-- cuenta de la persona solicitante: a qué persona pertenece y la muestra de su firma, como trazos
+alter table usuarios add column if not exists persona_id int references personas;
+alter table usuarios add column if not exists firma jsonb;
 `;
 
 export function hashClave(clave, sal = randomBytes(16).toString('hex')) {

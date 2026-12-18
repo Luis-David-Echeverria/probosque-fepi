@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, cantidad, fecha } from '../api.js';
-import { Acuses, Adjuntar, Archivo, Campo, Error, Estado, Programa } from './comunes.jsx';
+import { Acuses, Adjuntar, Archivo, Campo, Documento, Error, Estado, Programa } from './comunes.jsx';
 import { DatosVisita, FormularioVisita } from './Visita.jsx';
 const MEDIOS = ['Teléfono', 'Correo electrónico', 'Visita domiciliaria', 'En ventanilla', 'Otro'];
 const EDITABLE = ['pendiente', 'por_validar', 'completa'];
@@ -54,6 +54,9 @@ export default function Solicitud({ usuario }) {
   if (!s) return error ? <Error texto={error} /> : <p className="nota">Cargando…</p>;
   const faltan = s.documentos.filter((d) => !d.entregado || d.estado === 'invalido'), ventanilla = usuario.perfil === 'ventanilla', dictamina = ['area', 'juridica'].includes(usuario.perfil), editable = ventanilla && EDITABLE.includes(s.estado);
   const visitable = s.estado === 'turnada' && s.programa !== 'PEG', dictaminada = s.conceptos.some((k) => k.tecnico), recepcion = s.acuses.find((a) => a.tipo === 'recepcion');
+  const de = (k) => (s.conceptos.length > 1 ? `, ${k}` : '');
+  const pdfs = [...s.conceptos.filter((k) => k.tecnico).map((k) => [`dictamen-tecnico/${s.id}/${k.id}`, `Dictamen técnico${de(k.nombre)}`]), ...(s.juridico ? [[`dictamen-juridico/${s.id}`, 'Dictamen jurídico']] : []),
+    ...s.apoyos.filter((a) => a.contrato).map((a) => [`contrato/${a.id}`, `Contrato de Adhesión ${a.contrato}`])];
   const validar = async (documentos) => {
     const r = await hacer('/documentos', { metodo: 'PUT', cuerpo: { documentos } }); if (!r) return;
     setOk(r.estado === 'completa' ? 'Todos los documentos son válidos: ya puedes turnar el expediente.' : r.avisos.length > s.avisos.length ? 'Validación guardada y persona solicitante notificada.' : 'Validación guardada.'); arriba();
@@ -90,6 +93,10 @@ export default function Solicitud({ usuario }) {
         <div className="fila entre"><h2>Visita en campo</h2>{ventanilla && !dictaminada && <button className="btn fantasma chico" onClick={() => setVisitando(!visitando)}>{visitando ? 'Cancelar' : s.visita ? 'Corregir la visita' : 'Registrar la visita'}</button>}</div>
         {visitando ? <FormularioVisita s={s} hoy={hoy} guardar={async (cuerpo) => { if (await hacer('/visita', { metodo: 'POST', cuerpo })) setVisitando(false); }} />
           : s.visita ? <DatosVisita visita={s.visita} conceptos={s.conceptos} /> : <p className="nota">Pendiente.</p>}
+      </div>}
+      {pdfs.length > 0 && <div className="tarjeta no-imprimir">
+        <h2>Documentos del expediente</h2>
+        <ul className="avisos">{pdfs.map(([ruta, texto]) => <li key={ruta}><Documento ruta={ruta} texto={texto} /></li>)}</ul>
       </div>}
       <div className="tarjeta no-imprimir">
         <h2>Acuses</h2>

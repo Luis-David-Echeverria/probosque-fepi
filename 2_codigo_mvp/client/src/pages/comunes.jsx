@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { abrirArchivo, ESTADOS, fecha, pesos, subirArchivo } from '../api.js';
+import { abrirArchivo, abrirDocumento, ESTADOS, fecha, pesos, subirArchivo } from '../api.js';
 export const Estado = ({ valor }) => <span className={`estado ${valor}`}>{ESTADOS[valor] || valor}</span>;
 export const Error = ({ texto }) => texto ? <p className="error" role="alert">{texto}</p> : null;
 export const Campo = ({ etiqueta, ayuda, children, ancho }) => (
@@ -41,6 +41,11 @@ export function Archivo({ id, nombre, publico, texto }) {
   if (!id) return null;
   if (publico) return <a className="archivo" href={`/api/publico/archivos/${id}`} target="_blank" rel="noreferrer">{texto || nombre}</a>;
   return <><button type="button" className="archivo" onClick={() => { setError(''); abrirArchivo(id, nombre).catch((x) => setError(x.message)); }}>{texto || nombre}</button>{error && <small className="error-chico" role="alert">{error}</small>}</>;
+}
+// Enlace a un PDF que arma el sistema con lo registrado: dictámenes, contrato o nómina.
+export function Documento({ ruta, texto, nombre }) {
+  const [error, setError] = useState('');
+  return <><button type="button" className="archivo" onClick={() => { setError(''); abrirDocumento(`/documentos/${ruta}`, nombre || `${texto}.pdf`).catch((x) => setError(x.message)); }}>{texto}</button>{error && <small className="error-chico" role="alert">{error}</small>}</>;
 }
 // Documentos que se piden, cada uno con su archivo. valor: { numero: {recibido, id, nombre} }. En ventanilla también se marca lo que se recibió en papel.
 export function DocumentosPorEntregar({ docs, valor, alCambiar, ventanilla }) {

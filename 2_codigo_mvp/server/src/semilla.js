@@ -271,3 +271,21 @@ export const FICHAS = {
   PEG: { pagos: '$25,550 al año por Guardabosque, hasta en cuatro ministraciones, con la entrega de los reportes mensuales.', fuente: 'PEGC-006, PEGC-007, PEGR-011',
     orden: 'Se elige una persona por núcleo agrario.', fuenteOrden: 'PEGR-040' },
 };
+
+// Actividades que la persona beneficiaria se compromete a realizar y que se escriben en el Contrato de Adhesión, por concepto o por programa.
+// Salen de las reglas de operación 2026 de cada programa: PSAHEM, obligaciones XIII, II y VII; Capturando Carbono, obligaciones IX a XI;
+// Plantaciones, apartado 7.2, conceptos I a III; Guardabosques, 8.1.7 g), h), j) y m).
+export const ACTIVIDADES = {
+  PSAHEM: ['Realizar, en coordinación con PROBOSQUE, las actividades de protección, conservación y mantenimiento de las áreas forestales convenidas.',
+    'Acudir a las visitas de verificación o seguimiento a las que se le convoque.',
+    'Avisar por escrito, en no más de 15 días hábiles, de cualquier conflicto, siniestro o afectación al predio que impida realizar las actividades.'],
+  CC: ['Conservar el predio en buenas condiciones con las actividades que mantengan o incrementen los almacenes de carbono.',
+    'Mantener la vigilancia para conservar la densidad arbórea del predio.', 'Realizar con el personal de PROBOSQUE el monitoreo de la captura de carbono.'],
+  PFC: ['Plantar el 100% de la superficie aprobada con la densidad definida.'],
+  'PFC-MANT': ['Reponer la planta muerta.', 'Realizar dos actividades adicionales: cajeteo, deshierbe, combate de plagas y enfermedades, fertilización, podas, aplicación de hidrogel, riegos de auxilio o vigilancia.'],
+  'NAV-MANT': ['Reponer la planta navideña con la planta que entrega PROBOSQUE.'],
+  PLAN: ['Informar a la Delegación Regional Forestal el término de las actividades.'],
+  PEG: ['Realizar recorridos sistemáticos de vigilancia y actividades de protección, conservación y restauración en su área de influencia.',
+    'Denunciar las irregularidades que detecte: tala, incendios, plagas y cambio de uso de suelo.', 'Entregar cada mes el reporte de actividades en la Delegación Regional Forestal.'],
+};
+export const actividadesDe = (clave, programa) => [...(ACTIVIDADES[clave] || []), ...(clave !== programa ? ACTIVIDADES[programa] || [] : [])];
