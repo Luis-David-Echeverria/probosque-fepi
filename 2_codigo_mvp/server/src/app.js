@@ -14,6 +14,7 @@ import { CUENTA, EN_LINEA, ESTADOS, estadoDe, montarSolicitudes } from './solici
 import { montarDictaminacion } from './dictaminacion.js';
 import { montarComite } from './comite.js';
 import { montarInformes } from './informes.js';
+import { montarMasaForestal } from './masaForestal.js';
 
 class Falla extends Error { constructor(estado, mensaje) { super(mensaje); this.estado = estado; } }
 const exigir = (cond, mensaje, estado = 400) => { if (!cond) throw new Falla(estado, mensaje); };
@@ -123,6 +124,7 @@ export function crearApp(db) {
   const { criteriosDe } = montarDictaminacion(app, { ...ctx, detalle });
   const comite = montarComite(app, { ...ctx, criteriosDe, seg });
   montarInformes(app, { ...ctx, seg });
+  montarMasaForestal(app, ctx);
 
   // ---------- tablero de la instancia ejecutora (HU-20)
   app.get('/api/tablero', conSesion('ejecutora', 'admin'), ruta(async (req, res) => {

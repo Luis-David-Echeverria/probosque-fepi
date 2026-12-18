@@ -53,6 +53,8 @@ Son capturas del MVP corriendo, con datos de ejemplo. El mismo script recorre lo
 
 El mapa de Delegaciones del MVP se genera con `python mapa/generar_mapa.py ruta/al/México.json`. El archivo de límites municipales se descarga una vez del repositorio PhantomInsights/mexico-geojson (`2023/states/México.json`, licencia MIT, datos de CONABIO/INEGI). El script comprueba que los 125 nombres coincidan con el catálogo de la convocatoria antes de escribir los trazos.
 
+Los datos de la pantalla «Masa forestal» se bajan con `python masa_forestal/descargar.py ruta/al/México.json`: superficies por clase y año de MapBiomas México (CC-BY) y los mismos límites municipales, en latitud y longitud. Tarda unos diez minutos y comprueba que la pérdida y la ganancia cuadren con las superficies.
+
 ## Pendientes
 
 - Lo que falta en el MVP está en el Plan, sección 1.5.

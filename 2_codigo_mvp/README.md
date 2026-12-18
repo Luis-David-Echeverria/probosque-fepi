@@ -117,6 +117,17 @@ Cada paso del trámite guarda un acuse en el expediente y le calcula un código,
 
 El sello sustituye al sello de goma y a la firma de quien recibe en el acuse y el comprobante. No sustituye la firma de la persona en el Contrato de Adhesión ni la minuta de verificación. Es propuesta nuestra: ningún documento oficial describe un sello electrónico para estos programas, y no es una firma electrónica avanzada. La llave se guarda en la base de datos o en la variable `SELLO`.
 
+## Masa forestal
+
+La pantalla pública «Masa forestal» sigue el modelo de Geobosques, la plataforma del Ministerio del Ambiente del Perú: se elige el estado o un municipio y dos años, y muestra el bosque de cada año, la pérdida y la ganancia anual, el cambio entre las dos fechas y la cobertura y uso del suelo. El mapa (Leaflet) colorea los 125 municipios por bosque, por pérdida o por cambio neto, y puede encimar el bosque del año final.
+
+- **Datos:** MapBiomas México, Colección 1.1 (licencia CC-BY), de 1985 a 2025 y a 30 m. Están guardados en `server/masa/masaForestal.json`, así que la pantalla no depende de MapBiomas para dar cifras. Se actualizan con `python 3_generadores/masa_forestal/descargar.py ruta/al/México.json`.
+- **Bosque:** suma de las clases bosque templado, bosque tropical seco, bosque tropical húmedo y manglar. La pérdida de un año es lo que pasó de bosque a otra clase respecto del año anterior; la ganancia, lo contrario.
+- **Límite conocido:** MapBiomas no reporta los cambios entre bosque y «Hielo y nieve», así que en la alta montaña (Tlalmanalco, Amecameca, Atlautla, Toluca) la pérdida de un año puede quedar por debajo del cambio de superficie; la diferencia nunca pasa del 1 % del municipio y el script de descarga lo comprueba.
+- **Con conexión:** el fondo del mapa (OpenStreetMap o imagen de satélite de Esri) y la capa de bosque de MapBiomas se piden a sus servicios. Sin conexión quedan los municipios coloreados, las cifras y las gráficas.
+- **Alcance:** son cifras de cartografía satelital, sirven para ver la tendencia y no sustituyen la medición en campo. Elegir MapBiomas como equivalente mexicano de Geobosques es decisión nuestra: PROBOSQUE no publica una serie anual por municipio.
+- La «Calculadora» del área responsable se conserva: revisa los criterios de un predio y estima su apoyo, y la usa el dictamen.
+
 ## Línea visual y accesibilidad
 
 La interfaz usa la línea visual «bosque de oyamel»: verde oyamel para actuar, musgo para resaltar, corteza para lo secundario, papel de fondo, azul de agua para informar, resina para avisos y rojo madroño para errores. Los colores están en `client/src/estilos.css`.
@@ -163,6 +174,8 @@ server/src/archivos.js        documentos adjuntos
 server/oficiales/             convocatorias, reglas y formatos que se publican
 server/src/dictaminacion.js   visita y dictámenes
 server/src/comite.js          listado preliminar, sesión, listas y resultados
+server/src/masaForestal.js    bosque, pérdida y ganancia por municipio y por año
+server/masa/                  superficies de MapBiomas México ya descargadas
 server/src/seguimiento.js     contrato, pagos, planta, verificación, bajas y cierre
 server/src/informes.js        padrón, informe anual y tablero
 server/src/constancias.js     acuses con sello digital
