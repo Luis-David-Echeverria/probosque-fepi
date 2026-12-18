@@ -4,3 +4,4 @@ __pycache__/
 ~$*
 .env
 3_generadores/v9/hojas/
+3_generadores/masa_forestal/.cache.json
