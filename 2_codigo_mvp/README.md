@@ -35,10 +35,12 @@ Contraseña de todos: `probosque2026`
 | Usuario | Perfil | Qué puede hacer |
 |---|---|---|
 | `ventanilla.toluca`, `.naucalpan`, `.texcoco`, `.tejupilco`, `.atlacomulco`, `.coatepec`, `.valle`, `.amecameca`, `.jilotepec` | Oficina receptora de cada Delegación | Validar los documentos y turnar las solicitudes, registrar la visita, la firma del contrato, la entrega de planta, los informes y la verificación. Solo ve su Delegación |
+| `tecnico.toluca`, `tecnico2.toluca`, `tecnico.naucalpan`… uno por Delegación | Técnico de campo | Registrar las visitas en campo que se le asignan, en el orden en que se turnaron |
 | `ejecutora` | Instancia ejecutora | Crear y publicar las convocatorias, emitir el listado preliminar, llevar el comité, publicar resultados, resolver bajas y emitir el informe anual |
 | `area.tecnica` | Área responsable del programa | Emitir el dictamen técnico, generar el contrato, solicitar las ministraciones y emitir el vale de planta |
 | `juridica` | Unidad Jurídica | Emitir el dictamen jurídico |
-| `finanzas` | Administración y Finanzas | Dispersar los pagos solicitados |
+| `finanzas` | Administración y Finanzas | Dispersar los pagos solicitados, uno por uno o en una nómina |
+| (la crea cada persona) | Solicitante | Ver sus solicitudes, su contrato y sus pagos, dejar la muestra de su firma y enviar su informe final |
 | `admin` | Sistemas | Crear usuarios y ver la bitácora |
 
 El sistema trabaja con la fecha de hoy. Las convocatorias 2026 de PSAHEM, Capturando Carbono y Plantaciones ya cerraron; para recibir solicitudes se crea una segunda convocatoria, como permite la Base SÉPTIMA. La de Guardabosques recibe todo el año.
@@ -50,10 +52,10 @@ El paso a paso con los datos que se capturan está en `GUION_DEMO.md`. En resume
 1. Con `ejecutora`, en «Convocatorias», crea la de un programa, adjunta su documento y publícala.
 2. Sin entrar, abre el programa, llena la solicitud, adjunta los documentos y guarda la clave.
 3. Con la ventanilla de la Delegación que te indicó, trae los datos con la clave, recibe, valida cada documento y turna.
-4. En la misma solicitud, registra la visita en campo. Guardabosques no la lleva.
+4. Con el técnico de campo de esa Delegación, en «Visitas», registra la visita con el polígono del predio. Guardabosques no la lleva.
 5. Con `area.tecnica`, emite el dictamen técnico. Con `juridica`, el jurídico.
 6. Con `ejecutora`, cierra la recepción (PSAHEM y Capturando Carbono lo piden). En «Comité», emite el listado preliminar, convoca la sesión, regístrala con su presupuesto, adjunta el acta firmada y publica los resultados.
-7. En «Apoyos», cada perfil ve el paso que le toca: contrato (`area.tecnica`), firma (ventanilla), pago (`area.tecnica` lo solicita y `finanzas` lo dispersa), informe, verificación y cierre.
+7. En «Apoyos», cada perfil ve el paso que le toca: contrato (`area.tecnica`), firma (ventanilla), pago (`area.tecnica` lo solicita y `finanzas` lo dispersa, también por lote en «Nómina»), informe, verificación y cierre.
 8. Con `ejecutora`, en «Informe», emite el informe anual.
 
 El recorrido de los cuatro programas también corre solo, en las pantallas, con `node ../3_generadores/mockups/capturas.js` y el sistema encendido con datos de ejemplo. Se detiene si algún paso no funciona.
@@ -117,6 +119,16 @@ Cada paso del trámite guarda un acuse en el expediente y le calcula un código,
 
 El sello sustituye al sello de goma y a la firma de quien recibe en el acuse y el comprobante. No sustituye la firma de la persona en el Contrato de Adhesión ni la minuta de verificación. Es propuesta nuestra: ningún documento oficial describe un sello electrónico para estos programas, y no es una firma electrónica avanzada. La llave se guarda en la base de datos o en la variable `SELLO`.
 
+## Documentos en PDF, visitas, cuenta y nómina
+
+Cinco cosas que pidió la revisión del 17 de diciembre de 2026:
+
+- **Documentos del expediente en PDF.** El dictamen técnico, el dictamen jurídico y el Contrato de Adhesión se arman con lo ya registrado y llevan el código del acuse de ese paso. El contrato incluye las actividades comprometidas, que salen de las reglas de operación de cada programa (`ACTIVIDADES` en `server/src/semilla.js`). El PDF lo escribe un generador propio, sin dependencias (`server/src/pdf.js`). **La redacción de los tres formatos es nuestra:** los documentos oficiales no traen su plantilla.
+- **Polígono sobre el satélite.** Los vértices de la visita, en UTM zona 14 norte, se convierten a latitud y longitud y se dibujan con Leaflet sobre la imagen de satélite de Esri. Si la superficie del polígono difiere más de 10% de la superficie medida, sale un aviso en la visita, en el expediente y en el dictamen técnico. **El 10% es decisión nuestra:** las reglas no fijan una tolerancia. La imagen de fondo necesita internet; sin ella queda el polígono.
+- **Técnico de campo.** Al turnar un expediente, la visita se asigna al técnico de esa Delegación con menos visitas pendientes. Cada técnico ve solo las suyas y las registra en el orden en que se turnaron. La ventanilla solo registra la visita si el expediente no tiene técnico. **El reparto y el orden son decisión nuestra:** las reglas dicen que la visita la hace la Delegación, no cómo se reparte.
+- **Cuenta de la persona solicitante.** Se crea con un folio propio y la CURP o la clave del pre-registro. Muestra sus solicitudes con sus pasos, el contrato en PDF, los pagos y los acuses; guarda la muestra de su firma, que se dibuja en el contrato una vez firmado, y recibe el informe final en línea. La Delegación sigue dando el paso de recibir el informe y de registrar la firma presencial: la muestra no sustituye a la firma.
+- **Nómina.** Finanzas elige los pagos ya solicitados y los dispersa en un lote, con su número y su PDF. Cada pago conserva su acuse y sus reglas: PSAHEM con cheque y los demás por transferencia.
+
 ## Masa forestal
 
 La pantalla pública «Masa forestal» sigue el modelo de Geobosques, la plataforma del Ministerio del Ambiente del Perú: se elige el estado o un municipio y dos años, y muestra el bosque de cada año, la pérdida y la ganancia anual, el cambio entre las dos fechas y la cobertura y uso del suelo. El mapa (Leaflet) colorea los 125 municipios por bosque, por pérdida o por cambio neto, y puede encimar el bosque del año final.
@@ -153,7 +165,6 @@ Lo que no hace el MVP (Plan del MVP, sección 1.5):
 
 - Restauración Hidrológico-Forestal y Manejo Forestal Sustentable, con su proyecto técnico y sus prestadores de servicios.
 - Descargar el expediente en un solo archivo: cada documento se abre por separado.
-- Imprimir el contrato: se registra con su número, fechas y montos.
 - Mandar correos: los avisos se registran y la persona los ve con su folio.
 - Guardar fotos, ubicación o sobrevivencia de la planta en la verificación.
 - Suspender un apoyo por un tiempo: solo se resuelven bajas.
@@ -169,14 +180,17 @@ server/src/ejemplo.js         datos ficticios de demostración
 server/src/db.js              esquema y carga inicial
 server/src/app.js             API: sesiones, permisos y usuarios
 server/src/convocatorias.js   crear, publicar, corregir y cerrar las convocatorias
-server/src/solicitudes.js     solicitud en línea, recepción, validación y consulta por folio
+server/src/solicitudes.js     solicitud en línea, recepción, validación, consulta por folio, visitas asignadas y cuenta de la persona solicitante
 server/src/archivos.js        documentos adjuntos
 server/oficiales/             convocatorias, reglas y formatos que se publican
 server/src/dictaminacion.js   visita y dictámenes
+server/src/geo.js             polígono del predio: UTM a latitud y longitud, superficie y aviso
+server/src/documentos.js      dictámenes, contrato y nómina en PDF
+server/src/pdf.js             generador de PDF propio
 server/src/comite.js          listado preliminar, sesión, listas y resultados
 server/src/masaForestal.js    bosque, pérdida y ganancia por municipio y por año
 server/masa/                  superficies de MapBiomas México ya descargadas
-server/src/seguimiento.js     contrato, pagos, planta, verificación, bajas y cierre
+server/src/seguimiento.js     contrato, pagos, nómina, planta, verificación, bajas y cierre
 server/src/informes.js        padrón, informe anual y tablero
 server/src/constancias.js     acuses con sello digital
 server/test/                  pruebas
