@@ -27,9 +27,9 @@ export function montarDocumentos(app, { q, uno, ruta, conSesion, exigir, detalle
     const f = await fila(req, req.params.concepto); exigir(f.tecnico, 'Ese concepto todavía no tiene dictamen técnico.', 404);
     const a = await acuse(f.id, 'dictamen_tecnico', f.concepto), d = new Pdf({ titulo: `Dictamen técnico ${f.folio}`, pie: `Dictamen técnico · ${f.folio}${a ? ` · ${a.codigo}` : ''}` });
     d.encabezado('Dictamen técnico', `Folio ${f.folio}`).seccion('Datos del expediente').datos(generales(f));
-    const m = f.visita_conceptos?.find((x) => x.id === f.concepto_id);
+    const m = f.visita_conceptos?.find((x) => x.id === f.concepto_id), dif = R.diferenciaPoligono(f.superficie_poligono, (f.visita_conceptos || []).reduce((t, x) => t + x.superficie, 0));
     if (f.visita_fecha) d.seccion('Visita en campo').datos([['Fecha', R.enPalabras(f.visita_fecha)], ['Realizó la visita', f.visita_tecnico], ['Superficie solicitada', ha(f.superficie)], ['Superficie medida', m && ha(m.superficie)],
-      ['Superficie del polígono', f.superficie_poligono && ha(f.superficie_poligono)], ['Tipo de vegetación', m?.zona && ZONAS[m.zona]], ['Cobertura arbolada', m?.cobertura != null && `${m.cobertura}%`], ['Árboles', m?.arboles != null && Number(m.arboles).toLocaleString('es-MX')], ['Observaciones', f.visita_observaciones]]);
+      ['Superficie del polígono', f.superficie_poligono && `${ha(f.superficie_poligono)}${dif?.avisa ? `, ${dif.pct}% de diferencia con la superficie medida` : ''}`], ['Tipo de vegetación', m?.zona && ZONAS[m.zona]], ['Cobertura arbolada', m?.cobertura != null && `${m.cobertura}%`], ['Árboles', m?.arboles != null && Number(m.arboles).toLocaleString('es-MX')], ['Observaciones', f.visita_observaciones]]);
     const revision = puntosTecnicos(f, null);
     d.seccion('Puntos revisados').tabla([['Punto', 6], ['Resultado', 1.6], ['Observación', 4]], revision.map((p, i) => [`${i + 1}. ${p.texto}`, f.tecnico_puntos?.[p.clave] ? 'Cumple' : 'No cumple', f.tecnico_notas?.[p.clave] || '']));
     if (f.tecnico === 'factible' && f.respuestas) {

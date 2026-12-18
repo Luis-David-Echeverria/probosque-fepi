@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { fecha } from '../api.js';
+import { areaPoligono, diferenciaPoligono, enElEstado } from '../../../server/src/geo.js';
+const MapaPredio = lazy(() => import('./MapaPredio.jsx'));   // trae el mapa: se carga solo cuando hay un polígono que mostrar
 import { Campo, Persona, nombreCompleto } from './comunes.jsx';
 
 // Visita en campo: lo que la Delegación midió en el predio. De aquí salen la superficie y las medidas que usa el dictamen técnico.
@@ -7,7 +9,12 @@ const ZONAS = [['templada', 'Bosque templado'], ['tropical', 'Bosque tropical ca
 // Al corregir una visita ya guardada, los dos últimos nombres son los apellidos.
 const enPartes = (t) => { const p = (t || '').split(' ').filter(Boolean); return p.length > 2 ? { nombre: p.slice(0, -2).join(' '), ap1: p.at(-2), ap2: p.at(-1) } : { nombre: p[0] || '', ap1: p[1] || '' }; };
 const leerVertices = (texto) => texto.split('\n').map((l) => l.trim().split(/[\s,;]+/).map(Number)).filter((v) => v.length >= 2 && v.every((n) => !isNaN(n)));
-const areaDe = (v) => (v.length < 3 ? null : Math.round(Math.abs(v.reduce((t, [x, y], i) => { const [a, b] = v[(i + 1) % v.length]; return t + x * b - a * y; }, 0)) / 2 / 100) / 100);
+// El polígono se pone sobre el satélite si sus coordenadas caen en el Estado de México; si no, queda el croquis.
+export function Poligono({ vertices }) {
+  if (!vertices || vertices.length < 3) return null;
+  return vertices.every(enElEstado) ? <Suspense fallback={<Croquis vertices={vertices} />}><MapaPredio vertices={vertices} /></Suspense> : <Croquis vertices={vertices} />;
+}
+export const AvisoPoligono = ({ d }) => (d?.avisa ? <p className="error" role="alert">El polígono mide {d.area} ha y la superficie medida es de {d.medida} ha: difieren {d.pct}%.</p> : null);
 
 export function Croquis({ vertices }) {
   if (!vertices || vertices.length < 3) return null;
@@ -25,7 +32,7 @@ export function FormularioVisita({ s, hoy, guardar }) {
     conceptos: s.conceptos.map((k) => ({ id: k.id, superficie: k.superficie, zona: k.datos?.zona || 'templada', cobertura: '', arboles: '', ...v?.conceptos.find((x) => x.id === k.id) })) });
   const pon = (campo) => (e) => setF({ ...f, [campo]: e.target.value });
   const ponK = (id, campo) => (e) => setF({ ...f, conceptos: f.conceptos.map((k) => (k.id === id ? { ...k, [campo]: e.target.value } : k)) });
-  const vertices = leerVertices(f.vertices), area = areaDe(vertices);
+  const vertices = leerVertices(f.vertices), area = areaPoligono(vertices), diferencia = diferenciaPoligono(area, f.conceptos.reduce((t, k) => t + (Number(k.superficie) || 0), 0));
   return (
     <form onSubmit={(e) => { e.preventDefault(); guardar({ ...f, tecnico: nombreCompleto(f.tecnico), poligono: vertices }); }}>
       <div className="rejilla">
@@ -46,8 +53,9 @@ export function FormularioVisita({ s, hoy, guardar }) {
       })}
       <div className="dos">
         <Campo etiqueta="Vértices del polígono (X, Y en UTM)" ayuda="Un vértice por renglón."><textarea rows="6" value={f.vertices} onChange={pon('vertices')} placeholder={'430000, 2130000\n430350, 2130000\n430350, 2130200'} /></Campo>
-        {area != null && <div className="croquis-caja"><Croquis vertices={vertices} /><p className="nota"><b>{area} ha</b> dentro del polígono.</p></div>}
+        {area != null && <div className="croquis-caja"><Poligono vertices={vertices} /><p className="nota"><b>{area} ha</b> dentro del polígono.</p></div>}
       </div>
+      <AvisoPoligono d={diferencia} />
       <Campo etiqueta="Observaciones"><input value={f.observaciones} onChange={pon('observaciones')} /></Campo>
       <div className="fila fin"><button className="btn">Guardar la visita</button></div>
     </form>);
@@ -60,7 +68,8 @@ export function DatosVisita({ visita, conceptos }) {
       <div><p><b>{fecha(visita.fecha, true)}</b> · {visita.tecnico}</p>
         <ul className="avisos">{visita.conceptos.map((m) => <li key={m.id}>{conceptos.find((k) => k.id === m.id)?.nombre}: {medidaTexto(m)}</li>)}</ul>
         {visita.superficie_poligono && <p className="nota">Superficie del polígono: {visita.superficie_poligono} ha.</p>}
+        <AvisoPoligono d={visita.diferencia} />
         {visita.observaciones && <p className="nota">{visita.observaciones}</p>}</div>
-      <Croquis vertices={visita.poligono} />
+      <Poligono vertices={visita.poligono} />
     </div>);
 }

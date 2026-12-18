@@ -59,6 +59,7 @@ export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, ho
     s.acuses = await acuses(s.id);
     s.apoyos = await seg.cargar('where a.solicitud_id=$1', [s.id], await hoy());
     s.visita = await uno('select fecha, tecnico, poligono, superficie_poligono, conceptos, observaciones from visitas where solicitud_id=$1', [s.id]) || null;
+    if (s.visita) s.visita.diferencia = R.diferenciaPoligono(s.visita.superficie_poligono, s.visita.conceptos.reduce((t, m) => t + m.superficie, 0));
     return s;
   }
 
