@@ -1,5 +1,6 @@
 // M2: solicitudes. Pre-registro en línea, recepción y validación de documentos en ventanilla, expediente y consulta pública por folio.
 import { randomBytes } from 'node:crypto';
+import { hashClave } from './db.js';
 import * as R from './reglas.js';
 import * as C from './constancias.js';
 import { archivoValido } from './archivos.js';
@@ -40,7 +41,7 @@ const datosDe = (d) => {
 };
 const textoConcepto = (x) => (x.k.params?.unidad ? x.k.nombre : `${x.k.nombre}: ${x.sup} ha`);
 
-export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, hoy, anotar, avisar, convocatoriaPorId, convocatoriaDe, sello, seg }) {
+export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, hoy, anotar, avisar, convocatoriaPorId, convocatoriaDe, sello, seg, abrirSesion }) {
   const acuses = (id) => q('select codigo, tipo, fecha, emisor, datos from constancias where solicitud_id=$1 order by id', [id]).then((l) => l.map((x) => ({ ...x, texto: C.TIPOS[x.tipo] })));
   const oficina = (clave, nombre) => ({ clave, nombre, direccion: OFICINAS[clave]?.[0] ?? null, telefono: OFICINAS[clave]?.[1] ?? null });
 
@@ -71,6 +72,7 @@ export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, ho
     exigir(s, 'La solicitud no existe.', 404);
     exigir(usuario.perfil !== 'ventanilla' || s.delegacion === usuario.delegacion, 'Esa solicitud es de otra Delegación.', 403);
     exigir(usuario.perfil !== 'tecnico' || s.tecnico_id === usuario.id, 'Esa visita no está asignada a ti.', 403);
+    exigir(usuario.perfil !== 'solicitante' || s.persona_id === usuario.persona_id, 'Esa solicitud no es tuya.', 403);
     s.conceptos = await q('select k.id, k.clave, k.nombre, k.programa, k.params, sc.superficie, sc.datos, sc.tecnico, sc.sup_factible from solicitud_conceptos sc join conceptos k on k.id=sc.concepto_id where sc.solicitud_id=$1 order by k.id', [s.id]);
     s.documentos = await q(`select d.id, d.entregado, d.estado, d.motivo, d.archivo_id as archivo, a.nombre as archivo_nombre, a.tipo as archivo_tipo, r.numero, r.descripcion
       from documentos d join requisitos r on r.id=d.requisito_id left join archivos a on a.id=d.archivo_id where d.solicitud_id=$1 order by r.numero`, [s.id]);
@@ -162,14 +164,68 @@ export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, ho
       from solicitudes s join convocatorias c on c.id=s.convocatoria_id join programas g on g.clave=c.programa where s.folio=$1`, [limpio(folio).toUpperCase()]);
     exigir(s, 'No encontramos una solicitud con ese folio.', 404); return s;
   };
-  app.get('/api/publico/folio/:folio', ruta(async (req, res) => {
-    const s = await porFolio(req.params.folio), h = await hoy(), est = estadoDe(s, h);
+  // Lo que se le muestra a la persona de su solicitud: pasos, lo que falta, la resolución, avisos y acuses.
+  async function seguimientoDe(s, h) {
+    const est = estadoDe(s, h);
     const faltantes = await q(`select r.numero, r.descripcion, d.estado, d.motivo from documentos d join requisitos r on r.id=d.requisito_id where d.solicitud_id=$1 and (not d.entregado or d.estado='invalido') order by r.numero`, [s.id]);
     const resultado = await q(`select k.nombre as concepto, sc.lista, sc.monto, case when sc.lista='no_factible' then concat_ws('. ', sc.motivo, s.motivo_juridico) end as motivo from solicitud_conceptos sc join conceptos k on k.id=sc.concepto_id
       join solicitudes s on s.id=sc.solicitud_id join asignaciones a on a.sesion_id=sc.sesion_id and a.publicada where sc.solicitud_id=$1 and sc.lista is not null`, [s.id]);
     const apoyos = (await seg.cargar('where a.solicitud_id=$1', [s.id], h)).map((a) => ({ concepto: a.concepto, etapa: a.etapa.texto, clave: a.etapa.clave, limite_firma: a.limite_firma }));
-    res.json({ folio: s.folio, programa: s.programa, programa_nombre: s.programa_nombre, convocatoria: s.convocatoria, fecha_recepcion: s.fecha_recepcion, fecha_limite: s.fecha_limite, estado: est, faltantes, resultado, apoyos, pasos: await pasosDe(s, est, h),
-      avisos: await q('select fecha, texto from avisos where solicitud_id=$1 and medio=$2 order by id desc', [s.id, EN_LINEA]), acuses: (await acuses(s.id)).map(({ codigo, texto, fecha }) => ({ codigo, texto, fecha })) });
+    return { folio: s.folio, programa: s.programa, programa_nombre: s.programa_nombre, convocatoria: s.convocatoria, fecha_recepcion: s.fecha_recepcion, fecha_limite: s.fecha_limite, estado: est, faltantes, resultado, apoyos, pasos: await pasosDe(s, est, h),
+      avisos: await q('select fecha, texto from avisos where solicitud_id=$1 and medio=$2 order by id desc', [s.id, EN_LINEA]), acuses: (await acuses(s.id)).map(({ codigo, texto, fecha }) => ({ codigo, texto, fecha })) };
+  }
+  app.get('/api/publico/folio/:folio', ruta(async (req, res) => res.json(await seguimientoDe(await porFolio(req.params.folio), await hoy()))));
+
+  // ---------- cuenta de la persona solicitante: ve sus solicitudes, su contrato y sus pagos, deja la muestra de su firma y envía su informe final
+  // Se crea con un folio propio y la clave del pre-registro o la CURP, la misma comprobación que para corregir documentos en línea.
+  const esSuya = (id, clave) => uno(`select s.persona_id, p.nombre from solicitudes s join personas p on p.id=s.persona_id left join preregistros r on r.solicitud_id=s.id
+    where s.id=$1 and (r.clave=$2 or p.curp=$2 or s.formato->>'propuesta_curp'=$2)`, [id, clave]);
+  app.post('/api/publico/cuenta', ruta(async (req, res) => {
+    const b = req.body || {}, s = await porFolio(b.folio), clave = limpio(b.clave).toUpperCase(), usuario = limpio(b.usuario).toLowerCase();
+    const suya = clave && await esSuya(s.id, clave); exigir(suya, 'La clave o la CURP no corresponde a este folio.', 403);
+    exigir(/^[a-z0-9._-]{3,30}$/.test(usuario), 'El usuario lleva de 3 a 30 letras minúsculas, números o puntos.');
+    exigir(String(b.contrasena || '').length >= 8, 'La contraseña debe tener al menos 8 caracteres.');
+    exigir(!(await uno('select 1 as x from usuarios where persona_id=$1', [suya.persona_id])), 'Ya tienes una cuenta: entra con tu usuario.', 409);
+    exigir(!(await uno('select 1 as x from usuarios where usuario=$1', [usuario])), 'Ese usuario ya existe.', 409);
+    const { sal, hash } = hashClave(String(b.contrasena));
+    const u = await uno(`insert into usuarios (usuario, nombre, perfil, sal, hash, persona_id) values ($1,$2,'solicitante',$3,$4,$5) returning *`, [usuario, suya.nombre, sal, hash, suya.persona_id]);
+    await anotar(db, u, 'crear cuenta', 'usuario', usuario, 'solicitante');
+    res.status(201).json(await abrirSesion(u));
+  }));
+  const miApoyo = async (req) => {
+    const a = (await seg.cargar('where a.id=$1 and s.persona_id=$2', [Number(req.params.id) || 0, req.usuario.persona_id], await hoy()))[0];
+    exigir(a, 'Ese apoyo no existe.', 404); return a;
+  };
+  app.get('/api/mi-cuenta', conSesion('solicitante'), ruta(async (req, res) => {
+    const h = await hoy(), u = req.usuario, solicitudes = [];
+    const filas = await q(`select s.id, s.folio, s.fecha_recepcion, s.fecha_limite, s.turnada_en, s.juridico, s.juridico_en, c.programa, c.nombre as convocatoria, g.nombre as programa_nombre, pr.nombre as predio, ${CUENTA}
+      from solicitudes s join convocatorias c on c.id=s.convocatoria_id join programas g on g.clave=c.programa join predios pr on pr.id=s.predio_id where s.persona_id=$1 order by s.id desc`, [u.persona_id]);
+    for (const s of filas) {
+      const apoyos = (await seg.cargar('where a.solicitud_id=$1', [s.id], h)).map((a) => ({ id: a.id, concepto: a.concepto, programa: a.programa, contrato: a.contrato, monto: a.monto, superficie: a.sup_factible, etapa: a.etapa.texto, clave: a.etapa.clave,
+        limite_firma: a.limite_firma, firmada: a.firmada, comprobada: a.comprobada, cerrada: a.cerrada, baja: a.baja_fecha, informe: a.informe_archivo && { id: a.informe_archivo, nombre: a.informe_nombre, fecha: a.informe_en },
+        pagos: a.pagos.map(({ numero, monto, dispersada, medio, recibida, cancelada }) => ({ numero, monto, dispersada, medio, recibida, cancelada })) }));
+      solicitudes.push({ id: s.id, predio: s.predio, ...(await seguimientoDe(s, h)), apoyos });
+    }
+    res.json({ nombre: u.nombre, firma: (await uno('select firma from usuarios where id=$1', [u.id])).firma, solicitudes });
+  }));
+  // Muestra de la firma: trazos dibujados en una caja de 300 por 100. Se dibuja en el contrato cuando ya está firmado.
+  app.put('/api/mi-cuenta/firma', conSesion('solicitante'), ruta(async (req, res) => {
+    const trazos = req.body?.trazos, punto = (p) => Array.isArray(p) && p.length === 2 && p[0] >= 0 && p[0] <= 300 && p[1] >= 0 && p[1] <= 100;
+    exigir(Array.isArray(trazos) && trazos.length > 0 && trazos.length <= 40 && trazos.every((t) => Array.isArray(t) && t.length > 1 && t.length <= 400 && t.every(punto)), 'Dibuja tu firma en el recuadro.');
+    await db.query('update usuarios set firma=$1 where id=$2', [JSON.stringify(trazos.map((t) => t.map(([x, y]) => [Math.round(x), Math.round(y)]))), req.usuario.id]);
+    await anotar(db, req.usuario, 'muestra de firma', 'usuario', req.usuario.usuario);
+    res.json({ ok: true });
+  }));
+  // Informe final de actividades: la persona lo envía en línea y la Delegación lo recibe en su paso de siempre.
+  app.post('/api/mi-cuenta/apoyos/:id/informe', conSesion('solicitante'), ruta(async (req, res) => {
+    const a = await miApoyo(req), h = await hoy(), archivo = await uno('select id from archivos where id=$1 and usuario_id=$2', [String(req.body?.archivo || ''), req.usuario.id]);
+    exigir(a.firmada && !a.baja_fecha && !a.cerrada, 'El informe se envía con el contrato firmado y el apoyo vigente.');
+    exigir(!a.comprobada, 'La Delegación ya recibió tu informe.'); exigir(archivo, 'Adjunta tu informe.');
+    await db.transaction(async (tx) => {
+      await tx.query('update apoyos set informe_archivo=$1, informe_en=$2 where id=$3', [archivo.id, h, a.id]);
+      await anotar(tx, req.usuario, 'informe final en línea', 'apoyo', a.folio, a.concepto);
+    });
+    res.status(201).json({ ok: true });
   }));
   // La persona corrige en línea un documento que faltó o no fue válido. El folio es público, así que además se pide la clave del pre-registro o la CURP.
   app.post('/api/publico/folio/:folio/documentos', ruta(async (req, res) => {
@@ -251,7 +307,8 @@ export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, ho
     const filas = await q(`select s.id, s.folio, s.delegacion, s.fecha_recepcion, s.fecha_limite, s.turnada_en, p.nombre as persona, pr.nombre as predio, e.ejercicio, e.programa, e.nombre as convocatoria, ${CUENTA},
         (s.turnada_en is not null and e.programa<>'PEG' and not exists (select 1 from visitas v where v.solicitud_id=s.id)) as por_visitar
       from solicitudes s join personas p on p.id=s.persona_id join predios pr on pr.id=s.predio_id join convocatorias e on e.id=s.convocatoria_id
-      where ($1::text is null or s.delegacion=$1) and ($2::int is null or s.tecnico_id=$2) order by s.fecha_limite, s.id`, [u.perfil === 'ventanilla' ? u.delegacion : null, u.perfil === 'tecnico' ? u.id : null]);
+      where ($1::text is null or s.delegacion=$1) and ($2::int is null or s.tecnico_id=$2) and ($3::int is null or s.persona_id=$3) order by s.fecha_limite, s.id`,
+      [u.perfil === 'ventanilla' ? u.delegacion : null, u.perfil === 'tecnico' ? u.id : null, u.perfil === 'solicitante' ? u.persona_id : null]);
     res.json(filas.map((f) => ({ ...f, estado: estadoDe(f, h) }))
       .sort((a, b) => b.ejercicio - a.ejercicio || ESTADOS.indexOf(a.estado) - ESTADOS.indexOf(b.estado) || a.fecha_limite.localeCompare(b.fecha_limite)));
   }));

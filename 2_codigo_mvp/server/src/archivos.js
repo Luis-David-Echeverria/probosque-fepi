@@ -42,8 +42,10 @@ export function montarArchivos(app, { uno, db, ruta, conSesion, exigir, hoy }) {
   // Un documento personal solo lo abre el personal, y la ventanilla solo los de su Delegación.
   app.get('/api/archivos/:id', conSesion(), ruta(async (req, res) => {
     const a = await uno('select * from archivos where id=$1', [req.params.id]), u = req.usuario; exigir(a, 'Ese documento no existe.', 404);
+    exigir(u.perfil !== 'solicitante' || a.publico || a.usuario_id === u.id, 'Ese documento no es tuyo.', 403);   // una persona solicitante solo abre lo que ella subió
     if (u.perfil === 'ventanilla' && !a.publico && a.usuario_id !== u.id) {
-      const de = await uno('select s.delegacion from documentos d join solicitudes s on s.id=d.solicitud_id where d.archivo_id=$1 and s.delegacion=$2', [a.id, u.delegacion]) || await uno(`select delegacion from preregistros where datos::text like '%' || $1 || '%' and delegacion=$2`, [a.id, u.delegacion]);
+      const de = await uno('select s.delegacion from documentos d join solicitudes s on s.id=d.solicitud_id where d.archivo_id=$1 and s.delegacion=$2', [a.id, u.delegacion]) || await uno(`select delegacion from preregistros where datos::text like '%' || $1 || '%' and delegacion=$2`, [a.id, u.delegacion])
+        || await uno('select s.delegacion from apoyos x join solicitudes s on s.id=x.solicitud_id where x.informe_archivo=$1 and s.delegacion=$2', [a.id, u.delegacion]);
       exigir(de, 'Ese documento es de otra Delegación.', 403);
     }
     await enviar(a, res);

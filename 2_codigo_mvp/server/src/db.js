@@ -80,6 +80,9 @@ create table if not exists informes (id serial primary key, ejercicio int not nu
 -- cuenta de la persona solicitante: a qué persona pertenece y la muestra de su firma, como trazos
 alter table usuarios add column if not exists persona_id int references personas;
 alter table usuarios add column if not exists firma jsonb;
+-- informe final que la persona beneficiaria envía desde su cuenta
+alter table apoyos add column if not exists informe_archivo text references archivos;
+alter table apoyos add column if not exists informe_en text;
 -- técnico de campo al que se asignó la visita del predio
 alter table solicitudes add column if not exists tecnico_id int references usuarios;
 `;

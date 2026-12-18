@@ -238,3 +238,7 @@ textarea { font: inherit; padding: .6rem .75rem; border: 1.5px solid var(--borde
 .mp-vertice { background: none; border: 0; box-shadow: none; color: #fff; font-weight: 700; text-shadow: 0 0 3px #000, 0 0 3px #000; padding: 0; }
 .mp-vertice::before { display: none; }
 .visita:has(.mp-mapa) { grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr); } @media (max-width: 720px) { .visita:has(.mp-mapa) { grid-template-columns: 1fr; } }
+
+/* Recuadro de la firma de muestra */
+.firma-caja { width: 100%; max-width: 480px; aspect-ratio: 3 / 1; display: block; background: #fff; border: 1.5px dashed var(--linea); border-radius: 10px; touch-action: none; cursor: crosshair; }
+.firma-caja line { stroke: var(--linea); stroke-width: 1; } .firma-caja path { fill: none; stroke: var(--tinta); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

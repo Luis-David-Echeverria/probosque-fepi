@@ -18,7 +18,7 @@ export default function Administracion({ usuario }) {
       {admin && <div className="tarjeta">
         <h2>Usuarios</h2>
         <table className="tabla"><thead><tr><th>Usuario</th><th>Nombre</th><th>Perfil</th><th>Delegación</th></tr></thead>
-          <tbody>{usuarios.map((u) => <tr key={u.id}><td className="mono">{u.usuario}</td><td>{u.nombre}</td><td>{PERFILES[u.perfil]}</td><td>{u.delegacion ? nombreDel(u.delegacion) : 'Todas'}</td></tr>)}</tbody></table>
+          <tbody>{usuarios.map((u) => <tr key={u.id}><td className="mono">{u.usuario}</td><td>{u.nombre}</td><td>{PERFILES[u.perfil] || 'Solicitante'}</td><td>{u.delegacion ? nombreDel(u.delegacion) : 'Todas'}</td></tr>)}</tbody></table>
         <form onSubmit={crear}>
           <Persona etiqueta="Nuevo usuario" valor={f.persona} alCambiar={(persona) => setF({ ...f, persona })} obligatorio />
           <div className="rejilla">

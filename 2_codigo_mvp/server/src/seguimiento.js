@@ -7,7 +7,7 @@ const QUIEN = { area: 'el área responsable del programa', ventanilla: 'la Deleg
 
 export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, hoy, anotar, avisar, convocatoriaPorId, sello }) {
   const APOYOS = `select a.*, s.folio, s.delegacion, d.nombre as delegacion_nombre, p.nombre as persona, m.nombre as municipio, k.nombre as concepto, k.programa,
-      sc.sup_factible, c.ejercicio, s.convocatoria_id, k.params, s.formato->>'propuesta' as propuesta
+      sc.sup_factible, c.ejercicio, s.convocatoria_id, k.params, s.formato->>'propuesta' as propuesta, (select nombre from archivos where id=a.informe_archivo) as informe_nombre
     from apoyos a join solicitudes s on s.id=a.solicitud_id join solicitud_conceptos sc on sc.solicitud_id=a.solicitud_id and sc.concepto_id=a.concepto_id
     join conceptos k on k.id=a.concepto_id join personas p on p.id=s.persona_id join predios pr on pr.id=s.predio_id join municipios m on m.id=pr.municipio_id
     join delegaciones d on d.clave=s.delegacion join convocatorias c on c.id=s.convocatoria_id`;

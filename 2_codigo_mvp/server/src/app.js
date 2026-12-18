@@ -45,27 +45,30 @@ export function crearApp(db) {
   // ---------- sesión y permisos (función común)
   const conSesion = (...perfiles) => (req, res, next) => (async () => {
     const token = (req.headers.authorization || '').replace(/^Bearer /, '');
-    const u = token && await uno('select u.id, u.usuario, u.nombre, u.perfil, u.delegacion from sesiones s join usuarios u on u.id=s.usuario_id where s.token=$1 and u.activo', [token]);
+    const u = token && await uno('select u.id, u.usuario, u.nombre, u.perfil, u.delegacion, u.persona_id from sesiones s join usuarios u on u.id=s.usuario_id where s.token=$1 and u.activo', [token]);
     exigir(u, 'Inicia sesión para continuar.', 401);
     exigir(!perfiles.length || perfiles.includes(u.perfil), 'Tu perfil no tiene permiso para esto.', 403);
     req.usuario = u; next();
   })().catch(next);
 
+  async function abrirSesion(u) {
+    const token = randomBytes(24).toString('hex');
+    await db.query('insert into sesiones values ($1,$2,$3)', [token, u.id, new Date().toISOString()]);
+    return { token, usuario: { id: u.id, usuario: u.usuario, nombre: u.nombre, perfil: u.perfil, delegacion: u.delegacion } };
+  }
   app.post('/api/login', ruta(async (req, res) => {
     const { usuario, clave } = req.body || {};
     const u = await uno('select * from usuarios where usuario=$1 and activo', [String(usuario || '')]);
     const ok = u && timingSafeEqual(Buffer.from(u.hash, 'hex'), scryptSync(String(clave || ''), u.sal, 32));
     exigir(ok, 'Usuario o contraseña incorrectos.', 401);
-    const token = randomBytes(24).toString('hex');
-    await db.query('insert into sesiones values ($1,$2,$3)', [token, u.id, new Date().toISOString()]);
-    res.json({ token, usuario: { id: u.id, usuario: u.usuario, nombre: u.nombre, perfil: u.perfil, delegacion: u.delegacion } });
+    res.json(await abrirSesion(u));
   }));
   app.post('/api/logout', conSesion(), ruta(async (req, res) => {
     await db.query('delete from sesiones where token=$1', [req.headers.authorization.replace(/^Bearer /, '')]); res.json({ ok: true });
   }));
   app.get('/api/yo', conSesion(), ruta(async (req, res) => res.json({ usuario: req.usuario, hoy: await hoy() })));
 
-  const ctx = { db, q, uno, ruta, conSesion, exigir, hoy, anotar, avisar, convocatorias, convocatoriaPorId, convocatoriaDe, sello };
+  const ctx = { db, q, uno, ruta, conSesion, exigir, hoy, anotar, avisar, convocatorias, convocatoriaPorId, convocatoriaDe, sello, abrirSesion };
   montarArchivos(app, ctx);
   const seg = montarSeguimiento(app, ctx);
   montarConvocatorias(app, ctx);
