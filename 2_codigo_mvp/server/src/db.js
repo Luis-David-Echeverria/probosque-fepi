@@ -104,8 +104,16 @@ export async function abrir(dir) {
   if (rows[0].n === 0) await sembrar(db);
   else for (const u of S.USUARIOS) await altaUsuario(db, u);   // cuentas del personal que se agregaron después a una base que ya existía
   if (process.env.DATOS_EJEMPLO === '1') await (await import('./ejemplo.js')).cargarEjemplo(db);
+  // expedientes turnados que siguen sin visita y sin técnico (datos de ejemplo o anteriores a los técnicos): se reparten en el orden en que se turnaron
+  const sueltos = await db.query(`select s.id, s.delegacion from solicitudes s join convocatorias c on c.id=s.convocatoria_id where s.turnada_en is not null and s.tecnico_id is null and c.programa<>'PEG'
+    and not exists (select 1 from visitas v where v.solicitud_id=s.id) order by s.turnada_en, s.id`);
+  for (const s of sueltos.rows) { const t = await siguienteTecnico(db, s.delegacion); if (t) await db.query('update solicitudes set tecnico_id=$1 where id=$2', [t.id, s.id]); }
   return db;
 }
+
+// Técnico de campo al que le toca la siguiente visita de una Delegación: el que tiene menos pendientes; en empate, el que se dio de alta primero.
+export const siguienteTecnico = async (tx, delegacion) => (await tx.query(`select u.id, u.nombre from usuarios u where u.perfil='tecnico' and u.activo and u.delegacion=$1
+  order by (select count(*) from solicitudes x where x.tecnico_id=u.id and not exists (select 1 from visitas v where v.solicitud_id=x.id)), u.id limit 1`, [delegacion])).rows[0] || null;
 
 // Da de alta una convocatoria con los conceptos y requisitos de su programa. La usan la semilla, los datos de ejemplo y la pantalla de la ejecutora.
 export async function insertarConvocatoria(tx, c, conceptos, requisitos) {

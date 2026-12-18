@@ -47,7 +47,7 @@ export class Pdf {
   seccion(texto) { this.cabe(40); this.y -= 6; return this.parrafo(texto, { tam: 11, negrita: true, despues: 4 }); }
   // pares: [[etiqueta, valor]]; los vacíos no se escriben
   datos(pares, anchoEtiqueta = 150) {
-    for (const [k, v] of pares.filter(([, x]) => x != null && x !== '')) {
+    for (const [k, v] of pares.filter(([, x]) => x != null && x !== '' && x !== false)) {
       const lineas = partir(String(v), DER - IZQ - anchoEtiqueta, 10);
       this.cabe(14 * lineas.length); this.poner(k, IZQ, this.y - 14, 10, true);
       for (const l of lineas) { this.y -= 14; this.poner(l, IZQ + anchoEtiqueta, this.y, 10); }

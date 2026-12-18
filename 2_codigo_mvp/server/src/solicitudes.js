@@ -1,6 +1,6 @@
 // M2: solicitudes. Pre-registro en línea, recepción y validación de documentos en ventanilla, expediente y consulta pública por folio.
 import { randomBytes } from 'node:crypto';
-import { hashClave } from './db.js';
+import { hashClave, siguienteTecnico } from './db.js';
 import * as R from './reglas.js';
 import * as C from './constancias.js';
 import { archivoValido } from './archivos.js';
@@ -52,9 +52,7 @@ export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, ho
     const { antes } = await uno(`select count(*)::int as antes from solicitudes x where ${COLA} and (x.turnada_en, x.id) < ($2, $3)`, [s.tecnico_id, s.turnada_en, s.id]);
     return { tecnico: nombre, turno: antes + 1 };   // el turno solo importa mientras la visita está pendiente
   }
-  // Le toca al técnico de la Delegación con menos visitas pendientes; en empate, al que se dio de alta primero.
-  const siguienteTecnico = (delegacion) => uno(`select u.id, u.nombre from usuarios u where u.perfil='tecnico' and u.activo and u.delegacion=$1
-    order by (select count(*) from solicitudes x where x.tecnico_id=u.id and not exists (select 1 from visitas v where v.solicitud_id=x.id)), u.id limit 1`, [delegacion]);
+
   app.get('/api/visitas', conSesion('tecnico'), ruta(async (req, res) => {
     const filas = await q(`select x.id, x.folio, x.turnada_en, p.nombre as persona, pr.nombre as predio, pr.localidad, m.nombre as municipio, e.programa, v.fecha as visitada,
         (select string_agg(k.nombre || case when k.params->>'unidad' is null then ' · ' || sc.superficie || ' ha' else '' end, '; ' order by k.id) from solicitud_conceptos sc join conceptos k on k.id=sc.concepto_id where sc.solicitud_id=x.id) as conceptos
@@ -418,7 +416,7 @@ export function montarSolicitudes(app, { db, q, uno, ruta, conSesion, exigir, ho
   app.post('/api/solicitudes/:id/turnar', conSesion('ventanilla'), ruta(async (req, res) => {   // HU-05
     const s = await detalle(req.params.id, req.usuario), h = await hoy(), sellado = await sello();
     exigir(s.estado === 'completa', 'Solo se turnan expedientes completos, con todos sus documentos válidos.');
-    const tecnico = s.programa !== 'PEG' ? await siguienteTecnico(s.delegacion) : null;   // Guardabosques no lleva visita
+    const tecnico = s.programa !== 'PEG' ? await siguienteTecnico(db, s.delegacion) : null;   // Guardabosques no lleva visita
     await db.transaction(async (tx) => {
       await tx.query('update solicitudes set turnada_en=$1, tecnico_id=$2 where id=$3', [h, tecnico?.id ?? null, s.id]);
       if (tecnico) await anotar(tx, req.usuario, 'asignar visita', 'solicitud', s.folio, tecnico.nombre);
