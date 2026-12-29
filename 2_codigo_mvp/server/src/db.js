@@ -75,6 +75,19 @@ create table if not exists pagos (id serial primary key, apoyo_id int not null r
 create table if not exists plantas (id serial primary key, apoyo_id int not null unique references apoyos, especie text not null, piezas int not null, vivero text not null, vale text not null, emitido text not null,
   limite text not null, entregada text);
 create table if not exists informes (id serial primary key, ejercicio int not null, fecha text not null, usuario_id int references usuarios, datos jsonb not null);
+
+-- columnas que llegaron después: se agregan también a una base que ya existía
+-- cuenta de la persona solicitante: a qué persona pertenece y la muestra de su firma, como trazos
+alter table usuarios add column if not exists persona_id int references personas;
+alter table usuarios add column if not exists firma jsonb;
+-- nómina: lote de ministraciones que Finanzas dispersa en una sola operación
+create table if not exists nominas (id serial primary key, numero text not null unique, fecha text not null, medio text not null, justificacion text, total double precision not null, usuario_id int references usuarios);
+alter table pagos add column if not exists nomina_id int references nominas;
+-- informe final que la persona beneficiaria envía desde su cuenta
+alter table apoyos add column if not exists informe_archivo text references archivos;
+alter table apoyos add column if not exists informe_en text;
+-- técnico de campo al que se asignó la visita del predio
+alter table solicitudes add column if not exists tecnico_id int references usuarios;
 `;
 
 export function hashClave(clave, sal = randomBytes(16).toString('hex')) {
@@ -89,9 +102,18 @@ export async function abrir(dir) {
   await db.exec(ESQUEMA);
   const { rows } = await db.query('select count(*)::int as n from delegaciones');
   if (rows[0].n === 0) await sembrar(db);
+  else for (const u of S.USUARIOS) await altaUsuario(db, u);   // cuentas del personal que se agregaron después a una base que ya existía
   if (process.env.DATOS_EJEMPLO === '1') await (await import('./ejemplo.js')).cargarEjemplo(db);
+  // expedientes turnados que siguen sin visita y sin técnico (datos de ejemplo o anteriores a los técnicos): se reparten en el orden en que se turnaron
+  const sueltos = await db.query(`select s.id, s.delegacion from solicitudes s join convocatorias c on c.id=s.convocatoria_id where s.turnada_en is not null and s.tecnico_id is null and c.programa<>'PEG'
+    and not exists (select 1 from visitas v where v.solicitud_id=s.id) order by s.turnada_en, s.id`);
+  for (const s of sueltos.rows) { const t = await siguienteTecnico(db, s.delegacion); if (t) await db.query('update solicitudes set tecnico_id=$1 where id=$2', [t.id, s.id]); }
   return db;
 }
+
+// Técnico de campo al que le toca la siguiente visita de una Delegación: el que tiene menos pendientes; en empate, el que se dio de alta primero.
+export const siguienteTecnico = async (tx, delegacion) => (await tx.query(`select u.id, u.nombre from usuarios u where u.perfil='tecnico' and u.activo and u.delegacion=$1
+  order by (select count(*) from solicitudes x where x.tecnico_id=u.id and not exists (select 1 from visitas v where v.solicitud_id=x.id)), u.id limit 1`, [delegacion])).rows[0] || null;
 
 // Da de alta una convocatoria con los conceptos y requisitos de su programa. La usan la semilla, los datos de ejemplo y la pantalla de la ejecutora.
 export async function insertarConvocatoria(tx, c, conceptos, requisitos) {
@@ -105,6 +127,10 @@ export async function insertarConvocatoria(tx, c, conceptos, requisitos) {
   return rows[0];
 }
 
+async function altaUsuario(tx, [u, n, p, d]) {
+  const { sal, hash } = hashClave(S.CLAVE_DEMO);
+  await tx.query('insert into usuarios (usuario, nombre, perfil, delegacion, sal, hash) values ($1,$2,$3,$4,$5,$6) on conflict (usuario) do nothing', [u, n, p, d, sal, hash]);
+}
 async function sembrar(db) {
   await db.transaction(async (tx) => {
     for (const [c, n] of S.DELEGACIONES) await tx.query('insert into delegaciones values ($1,$2)', [c, n]);
@@ -115,9 +141,6 @@ async function sembrar(db) {
     for (const [programa, lista] of Object.entries(S.CRITERIOS_2026)) for (const [numero, texto, opciones] of lista)
       await tx.query('insert into criterios (programa, numero, texto, opciones) values ($1,$2,$3,$4)', [programa, numero, texto, JSON.stringify(opciones)]);
     for (const c of S.CONVOCATORIAS_2026) await insertarConvocatoria(tx, c, S.conceptosDe(c.programa), S.requisitosDe(c.programa));
-    for (const [u, n, p, d] of S.USUARIOS) {
-      const { sal, hash } = hashClave(S.CLAVE_DEMO);
-      await tx.query('insert into usuarios (usuario, nombre, perfil, delegacion, sal, hash) values ($1,$2,$3,$4,$5,$6)', [u, n, p, d, sal, hash]);
-    }
+    for (const u of S.USUARIOS) await altaUsuario(tx, u);
   });
 }

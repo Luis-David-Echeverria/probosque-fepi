@@ -7,7 +7,7 @@ const QUIEN = { area: 'el área responsable del programa', ventanilla: 'la Deleg
 
 export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, hoy, anotar, avisar, convocatoriaPorId, sello }) {
   const APOYOS = `select a.*, s.folio, s.delegacion, d.nombre as delegacion_nombre, p.nombre as persona, m.nombre as municipio, k.nombre as concepto, k.programa,
-      sc.sup_factible, c.ejercicio, s.convocatoria_id, k.params, s.formato->>'propuesta' as propuesta
+      sc.sup_factible, c.ejercicio, s.convocatoria_id, k.params, s.formato->>'propuesta' as propuesta, (select nombre from archivos where id=a.informe_archivo) as informe_nombre
     from apoyos a join solicitudes s on s.id=a.solicitud_id join solicitud_conceptos sc on sc.solicitud_id=a.solicitud_id and sc.concepto_id=a.concepto_id
     join conceptos k on k.id=a.concepto_id join personas p on p.id=s.persona_id join predios pr on pr.id=s.predio_id join municipios m on m.id=pr.municipio_id
     join delegaciones d on d.clave=s.delegacion join convocatorias c on c.id=s.convocatoria_id`;
@@ -194,6 +194,33 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
     return (await cargar('where a.id=$1', [id], h))[0];
   }
 
+  // ---------- nómina: Finanzas dispersa en un solo lote las ministraciones que el área ya solicitó. Cada pago conserva su acuse.
+  const fila = (a, p) => ({ pago_id: p.id, apoyo_id: a.id, folio: a.folio, persona: a.propuesta || a.persona, programa: a.programa, concepto: a.concepto, contrato: a.contrato, delegacion: a.delegacion_nombre, numero: p.numero, monto: p.monto, solicitada: p.solicitada });
+  async function porPagar() {
+    return (await cargar('', [], await hoy())).filter((a) => a.etapa.clave === 'dispersar').map((a) => fila(a, a.pagos.find((p) => p.numero === a.etapa.pago)));
+  }
+  async function nomina(id) {
+    const n = await uno('select n.*, u.nombre as elaboro from nominas n left join usuarios u on u.id=n.usuario_id where n.id=$1', [Number(id) || 0]); exigir(n, 'Esa nómina no existe.', 404);
+    const apoyos = await cargar('where a.id in (select apoyo_id from pagos where nomina_id=$1)', [n.id], await hoy());
+    return { ...n, pagos: apoyos.flatMap((a) => a.pagos.filter((p) => p.nomina_id === n.id).map((p) => fila(a, p))) };
+  }
+  async function dispersarNomina(u, b = {}) {
+    const ids = [...new Set((b.pagos || []).map(Number))], pendientes = await porPagar(), lote = pendientes.filter((p) => ids.includes(p.pago_id)), justificacion = String(b.justificacion || '').trim();
+    exigir(lote.length > 0 && lote.length === ids.length, 'Elige los pagos de la nómina entre los que ya están solicitados.');
+    exigir(['transferencia', 'cheque'].includes(b.medio), 'Elige si la nómina se paga por transferencia o con cheque.');
+    // PSAHEM paga con cheque; los demás por transferencia y, solo con causa justificada, con cheque
+    const fuera = lote.find((p) => (p.programa === 'PSAHEM') !== (b.medio === 'cheque') && !(b.medio === 'cheque' && justificacion.length > 4));
+    exigir(!fuera, fuera?.programa === 'PSAHEM' ? `El pago de ${fuera?.folio} es de PSAHEM, que se entrega con cheque.` : `Escribe la causa justificada para pagar con cheque el folio ${fuera?.folio}.`);
+    const h = await hoy(), { n } = await uno('select count(*)::int as n from nominas where fecha like $1', [`${h.slice(0, 4)}%`]), total = Math.round(lote.reduce((t, p) => t + p.monto, 0) * 100) / 100;
+    const { id } = await uno('insert into nominas (numero, fecha, medio, justificacion, total, usuario_id) values ($1,$2,$3,$4,$5,$6) returning id', [`NOM-${h.slice(0, 4)}-${String(n + 1).padStart(3, '0')}`, h, b.medio, justificacion || null, total, u.id]);
+    for (const p of lote) { await avanzar(p.apoyo_id, u, { medio: b.medio, justificacion }); await db.query('update pagos set nomina_id=$1 where id=$2', [id, p.pago_id]); }
+    await anotar(db, u, 'dispersar nómina', 'nomina', id, `${lote.length} pagos, ${total}`);
+    return nomina(id);
+  }
+  app.get('/api/nominas', conSesion('finanzas', 'ejecutora'), ruta(async (req, res) => res.json({ por_pagar: await porPagar(),
+    nominas: await q('select n.id, n.numero, n.fecha, n.medio, n.total, (select count(*)::int from pagos p where p.nomina_id=n.id) as pagos from nominas n order by n.id desc') })));
+  app.post('/api/nominas', conSesion('finanzas'), ruta(async (req, res) => res.status(201).json(await dispersarNomina(req.usuario, req.body))));
+
   app.get('/api/apoyos', conSesion('ventanilla', 'area', 'finanzas', 'ejecutora'), ruta(async (req, res) => {
     const u = req.usuario;
     res.json(await cargar('where ($1::text is null or s.delegacion=$1)', [u.perfil === 'ventanilla' ? u.delegacion : null], await hoy()));
@@ -205,5 +232,5 @@ export function montarSeguimiento(app, { db, q, uno, ruta, conSesion, exigir, ho
   app.post('/api/apoyos/:id/reintegro', conSesion('ejecutora'), ruta(async (req, res) => res.json(await reintegro(req.params.id, req.usuario))));
   app.post('/api/comite/:convocatoria/reasignar', conSesion('ejecutora'), ruta(async (req, res) => res.status(201).json(await reasignar(req.params.convocatoria, req.usuario, req.body))));
 
-  return { cargar, abrirApoyo, avanzar, baja, reintegro, liberado, reasignar, resumen, emitirVale, entregarPlanta };
+  return { cargar, abrirApoyo, avanzar, baja, reintegro, liberado, reasignar, resumen, emitirVale, entregarPlanta, nomina, dispersarNomina };
 }

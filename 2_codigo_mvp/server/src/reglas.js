@@ -163,11 +163,7 @@ export function recepcion(c, fecha, sesionada = false) {
 }
 
 // RN-14. Superficie de un polígono a partir de sus vértices en coordenadas UTM (metros), con la fórmula del área de Gauss. Devuelve hectáreas.
-export function areaPoligono(vertices) {
-  if (!Array.isArray(vertices) || vertices.length < 3) return null;
-  const doble = vertices.reduce((t, [x, y], i) => { const [a, b] = vertices[(i + 1) % vertices.length]; return t + x * b - a * y; }, 0);
-  return Math.round(Math.abs(doble) / 2 / 100) / 100;
-}
+export { areaPoligono, diferenciaPoligono } from './geo.js';
 
 // RN-15. Fecha más próxima en la que puede sesionar el comité, contada desde la invitación: días hábiles de anticipación si es ordinaria, un día si es extraordinaria (CC-133, PLAN-109, PEGR-096).
 export const primeraSesion = (invitacion, tipo, dias) => (tipo === 'ordinaria' ? fechaLimite(invitacion, dias, null) : masDias(invitacion, 1));

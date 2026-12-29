@@ -21,8 +21,10 @@ export async function subirArchivo(archivo, ruta) {
   return { id: datos.id, nombre: datos.nombre };
 }
 // Abre en otra pestaña un documento del expediente, que solo se entrega con la sesión iniciada.
-export async function abrirArchivo(id, nombre) {
-  const ventana = window.open('', '_blank'), r = await fetch(`/api/archivos/${id}`, { headers: { authorization: `Bearer ${sesion.leer()?.token}` } });
+export const abrirArchivo = (id, nombre) => abrirDocumento(`/archivos/${id}`, nombre);
+// Lo mismo para cualquier ruta que entregue un documento, como los PDF que arma el sistema.
+export async function abrirDocumento(ruta, nombre) {
+  const ventana = window.open('', '_blank'), r = await fetch(`/api${ruta}`, { headers: { authorization: `Bearer ${sesion.leer()?.token}` } });
   if (!r.ok) { ventana?.close(); throw new Error((await r.json().catch(() => ({}))).error || 'No se pudo abrir el documento.'); }
   const url = URL.createObjectURL(await r.blob()); setTimeout(() => URL.revokeObjectURL(url), 60000);
   if (ventana && !/\.docx$/i.test(nombre || '')) { ventana.location = url; return; }

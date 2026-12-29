@@ -12,13 +12,16 @@ La contraseña es la misma para todas: `probosque2026`
 |---|---|---|
 | (sin entrar) | La persona solicitante | Ver convocatorias, llenar la solicitud, corregir documentos, consultar el folio |
 | `ejecutora` | Instancia ejecutora | Convocatorias, comité, resultados, bajas e informe |
-| `ventanilla.texcoco` | Delegación Texcoco | Validar documentos, visitar, firmar y verificar |
+| `ventanilla.texcoco` | Delegación Texcoco | Validar documentos, turnar, firmar y verificar |
+| `tecnico.texcoco` | Técnico de campo de Texcoco | Registrar la visita en campo que se le asignó |
 | `area.tecnica` | Área responsable del programa | Dictamen técnico, calculadora, contrato y solicitud de pagos |
 | `juridica` | Unidad Jurídica | Dictamen jurídico |
-| `finanzas` | Administración y Finanzas | Pagos |
+| `finanzas` | Administración y Finanzas | Pagos y nómina |
 | `ventanilla.toluca` | Delegación Toluca | Solo para el ejemplo rápido de la sección 5 |
 
-Hay una ventanilla por Delegación: `toluca`, `naucalpan`, `texcoco`, `tejupilco`, `atlacomulco`, `coatepec`, `valle`, `amecameca` y `jilotepec`. También está `admin`, que crea usuarios y ve la bitácora.
+Hay una ventanilla por Delegación: `toluca`, `naucalpan`, `texcoco`, `tejupilco`, `atlacomulco`, `coatepec`, `valle`, `amecameca` y `jilotepec`. Hay un técnico de campo por Delegación, con los mismos nombres: `tecnico.toluca`, `tecnico.texcoco`… Toluca tiene además `tecnico2.toluca`. También está `admin`, que crea usuarios y ve la bitácora.
+
+La persona solicitante puede crear su propia cuenta en **Entrar → «Crear mi cuenta de solicitante»**, con su folio y su CURP o su clave de pre-registro.
 
 ## 2. Antes de empezar
 
@@ -34,6 +37,7 @@ Hay una ventanilla por Delegación: `toluca`, `naucalpan`, `texcoco`, `tejupilco
    - Pestaña 4: `area.tecnica`
    - Pestaña 5: `juridica`
    - Pestaña 6: `finanzas`
+   - Pestaña 7: `tecnico.texcoco`
 5. **Al cambiar de pestaña, recarguen con F5** para ver lo que hizo la anterior.
 6. Ya empezada la demo, no la dejen 15 minutos sin tocar, porque se reinicia y se pierde el avance.
 
@@ -95,9 +99,11 @@ En «Documentos», adjunta tu PDF en cada campo. «Guardar mi solicitud» y **co
 > «No es una palomita: cada documento es válido o inválido, con su motivo. Si algo está mal, la persona lo corrige en línea y el expediente no avanza hasta que cumple.»
 
 ### Paso 5. Registrar la visita en campo
-**Misma pantalla → «Registrar la visita»** · M3-S1
+**Pestaña 7, `tecnico.texcoco` → Visitas (F5) → «Registrar la visita»** · M3-S1
 
-Quién hizo la visita: `Elena` / `Ejemplo` / `Espinosa`. Superficie medida: `11`. Número de árboles: `9500`. Vértices, uno por renglón:
+Al turnar, el sistema asignó la visita al técnico de la Delegación. Las visitas se atienden en el orden en que se turnaron: solo la del turno 1 tiene el botón.
+
+Superficie medida: `11`. Número de árboles: `9500`. Vértices, uno por renglón:
 
 ```
 430000, 2130000
@@ -106,7 +112,11 @@ Quién hizo la visita: `Elena` / `Ejemplo` / `Espinosa`. Superficie medida: `11`
 430000, 2130332
 ```
 
+El polígono aparece sobre la imagen de satélite. Si su superficie difiere más de 10% de la medida, sale un aviso en rojo: para verlo, cambia `11` por `15` y regrésalo a `11`.
+
 «Guardar la visita».
+
+> «La visita la hace el técnico de campo con su propia cuenta, en el orden en que le llegan, y el polígono se ve sobre el satélite.»
 
 ### Paso 6. Emitir el dictamen técnico
 **Pestaña 4, `area.tecnica` → Dictaminación (F5)** · M3-S2
@@ -117,12 +127,16 @@ Quién hizo la visita: `Elena` / `Ejemplo` / `Espinosa`. Superficie medida: `11`
 
 > «La persona técnica revisa punto por punto y el sistema arma el dictamen al final. Si un solo punto no cumple, sale no factible y dice cuál fue.»
 
+Abre el folio desde Dictaminación: en **«Documentos del expediente»** está el **Dictamen técnico en PDF**.
+
 ### Paso 7. Emitir el dictamen jurídico
 **Pestaña 5, `juridica` → Dictaminación (F5)** · M3-S3
 
 Abre el folio, marca **Cumple** en todo y «Emitir dictamen».
 
 > «Sin los dos dictámenes la solicitud no llega al comité.»
+
+En el expediente queda también el **Dictamen jurídico en PDF**.
 
 ### Paso 8. Cerrar la recepción y emitir el listado preliminar
 **Pestaña 2, `ejecutora`** · M3-S4
@@ -155,11 +169,11 @@ En la pestaña 1 → **Resultados (F5)** está el folio, sin nombres.
 
 | | Pestaña | Qué haces |
 |---|---|---|
-| 1 | 4, `area.tecnica` | «Generar el contrato» |
+| 1 | 4, `area.tecnica` | «Generar el contrato». Abre **«Contrato de Adhesión»**: es el PDF con las actividades comprometidas y los pagos |
 | 2 | 3, `ventanilla.texcoco` | «Notificar y citar a firma» → Guardar |
 | 3 | 3, `ventanilla.texcoco` | «Registrar la firma del contrato» → marca el documento bancario → Guardar |
 | 4 | 4, `area.tecnica` | «Solicitar la ministración 1» |
-| 5 | 6, `finanzas` | «Dispersar el pago 1» → Guardar |
+| 5 | 6, `finanzas` | **Nómina** → marca el pago → «Dispersar la nómina» → «Ver PDF» |
 | 6 | 3, `ventanilla.texcoco` | «Confirmar que se recibió el pago 1» |
 | 7 | 3, `ventanilla.texcoco` | «Recibir el informe final» |
 | 8 | 3, `ventanilla.texcoco` | «Registrar la verificación en campo» → `100` → marca la minuta → Guardar |
@@ -173,6 +187,8 @@ En la pestaña 1 → **Resultados (F5)** está el folio, sin nombres.
 **Pestaña 1 → Consultar folio** · M2-S3
 
 Escribe el folio. Se ve cada etapa con su fecha y, aparte, los acuses. Abre el último: debe decir «Acuse auténtico».
+
+Después, **Entrar → «Crear mi cuenta de solicitante»**: folio, la CURP de la solicitud (`EEAA850315MMCJRN01`) o la clave de pre-registro, un usuario y una contraseña. En **Mi cuenta** están la solicitud, el contrato en PDF, los pagos, el informe final y la firma de muestra, que se dibuja y aparece en el contrato firmado.
 
 > «La persona ve qué se aprobó y cuándo, sin ver el expediente interno ni quién dictaminó.»
 

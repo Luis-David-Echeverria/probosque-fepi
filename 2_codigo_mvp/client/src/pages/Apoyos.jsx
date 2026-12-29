@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, cantidad, fecha, pesos } from '../api.js';
-import { Campo, CORTOS, Error } from './comunes.jsx';
+import { Archivo, Campo, CORTOS, Documento, Error } from './comunes.jsx';
 
 // Seguimiento de los apoyos aprobados: contrato, firma, pagos, informe final, verificación y cierre (HU-14, HU-15, HU-16, HU-17 y HU-19).
 // El sistema dice en qué etapa va cada apoyo y a quién le toca el siguiente paso; cada quien solo puede dar el suyo.
@@ -55,6 +55,8 @@ export default function Apoyos({ usuario }) {
             {a.planta && <p className="nota">Vale {a.planta.vale}: {a.planta.piezas.toLocaleString('es-MX')} piezas de {a.planta.especie} en {a.planta.vivero}, {a.planta.entregada ? `entregadas el ${fecha(a.planta.entregada)}` : `por recoger a más tardar el ${fecha(a.planta.limite)}`}.</p>}
             {e.toca && !mio(a) && !['firma_vencida', 'incumplimiento'].includes(e.clave) && <p className="nota">Siguiente paso: {e.texto.toLowerCase()}{e.pago ? ` ${e.pago}` : ''}. Le toca a: {QUIEN[e.toca]}.</p>}
             <div className="fila fin no-imprimir">
+              {a.contrato && <Documento ruta={`contrato/${a.id}`} texto="Contrato de Adhesión" />}
+              {a.informe_archivo && usuario.perfil !== 'finanzas' && <Archivo id={a.informe_archivo} nombre={a.informe_nombre} texto="Informe final enviado en línea" />}
               {usuario.perfil === 'ejecutora' && e.clave === 'reintegro' && <button className="btn" onClick={() => enviar(a, 'reintegro')}>Registrar el depósito del reintegro</button>}
               {usuario.perfil === 'ejecutora' && !a.baja_fecha && !a.cerrada && <button className="btn fantasma" onClick={() => abrir(a, 'baja')}>Dar de baja</button>}
               {usuario.perfil === 'area' && plantaMia(a) && <button className="btn fantasma" onClick={() => abrir(a, 'planta')}>Emitir el vale de planta</button>}
